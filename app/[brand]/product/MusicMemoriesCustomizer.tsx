@@ -9,7 +9,8 @@ import { SONG_CATALOG, getSongById } from '../../../data/songs'
 import { CustomizerPanel, useIsMobile } from '../_components/CustomizerPanel'
 import { useNestedItems } from '../_components/NestedItems/useNestedItems'
 import type { QuickAddProduct } from '../_components/QuickAddPanel'
-import { ViewInRoom, ViewInRoomButton, ViewInRoomQr } from '../_components/ViewInRoom'
+import { ViewInRoom, ViewInRoomButton, ViewInRoomQr, ViewInRoomV2 } from '../_components/ViewInRoom'
+import type { ArVersion } from '../_config/viewInRoomDemo'
 import pdp from './ProductDetailPage.module.css'
 import styles from './MusicMemoriesCustomizer.module.css'
 
@@ -51,6 +52,8 @@ interface MusicMemoriesCustomizerProps {
   singleStep?: boolean
   /** Desktop: goes up each time the gallery's View in Room button is pressed — opens the QR code. */
   viewInRoomRequest?: number
+  /** V1: the camera with the floor line. V2 (?ar=v2): Google model-viewer, the phone's own AR. */
+  arVersion?: ArVersion
 }
 
 type FrameType = 'canvas' | 'metal' | 'acrylic'
@@ -411,7 +414,7 @@ function SongCombo({ id, songId, onSelect, onClear }: SongComboProps) {
 
 // ─── Main component ──────────────────────────────────────────────────────────
 
-export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [], addItem, openCart, onLivePreviewChange, headerSlot, inlineSteps = false, singleStep = false, viewInRoomRequest = 0 }: MusicMemoriesCustomizerProps) {
+export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [], addItem, openCart, onLivePreviewChange, headerSlot, inlineSteps = false, singleStep = false, viewInRoomRequest = 0, arVersion = 'v1' }: MusicMemoriesCustomizerProps) {
   // Rating shown beside the price — same numbers the category card and the
   // PDP reviews section read from the product registry.
   const productRating = product.rating ?? 0
@@ -477,15 +480,16 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   const [artworkImage, setArtworkImage] = useState<string | null>(null)
 
   useEffect(() => {
+    // The artwork is always ready, so View in Room works from the PDP's
+    // gallery before the shopper has personalized anything
+    const svg = serializerRef.current?.querySelector('svg')
+    if (svg) setArtworkImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`)
     if (phase === 'default' || (inlineSteps && !interacted)) {
       setPreviewImage(null)
-      setArtworkImage(null)
       onLivePreviewChange?.(null)
       return
     }
-    const svg = serializerRef.current?.querySelector('svg')
     if (!svg) return
-    setArtworkImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`)
     let cancelled = false
     composeFramedPreview(frameSrc, svg as SVGSVGElement, frameWindow)
       .then(img => {
@@ -530,9 +534,16 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     window.history.replaceState(null, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`)
   }, [])
 
-  // Desktop: the gallery's View in Room button
+
+  // The gallery's View in Room button: on the phone it opens View in Room;
+  // on desktop, the QR code to the phone
   useEffect(() => {
     if (!viewInRoomRequest) return
+    if (isMobile) {
+      setArFromQr(false)
+      setArOpen(true)
+      return
+    }
     const u = new URL(window.location.href)
     VIR_PARAMS.forEach((k) => u.searchParams.delete(k))
     u.hash = ''
@@ -1030,8 +1041,32 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
         </CustomizerPanel>
       )}
 
+      {/* View in Room V2 (?ar=v2) — phone: Google model-viewer, the phone's own AR */}
+      {isMobile && arVersion === 'v2' && (
+        <ViewInRoomV2
+          open={arOpen}
+          onClose={() => setArOpen(false)}
+          art={wallArt}
+          icons={{ ArrowIcon, ViewInRoomIcon }}
+          fromQr={arFromQr}
+          productName={product.name}
+          priceLabel={formatPrice(currentPrice)}
+          sizes={SIZE_OPTIONS.map((s) => ({ value: s.value, label: s.value.replace('x', '×') + '"' }))}
+          size={size}
+          onSize={setSize}
+          frameColors={isCanvas ? FRAME_COLORS : null}
+          frameColor={frameColor}
+          onFrameColor={setFrameColor}
+          onQuickLookTap={() => setTab('customize')}
+          sheetHeader={mmTabs}
+          sheetKey={tab}
+        >
+          <div className={styles.panel} role="tabpanel">{mmActiveInner}{mmFooter}</div>
+        </ViewInRoomV2>
+      )}
+
       {/* View in Room — phone: the camera, with the tabs in a sheet below the canvas */}
-      {isMobile && (
+      {isMobile && arVersion === 'v1' && (
         <ViewInRoom
           open={arOpen}
           onClose={() => setArOpen(false)}

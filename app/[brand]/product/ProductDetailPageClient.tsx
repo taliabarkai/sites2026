@@ -50,6 +50,7 @@ import { StickyCustomizeBar } from '../_components/StickyCustomizeBar'
 import { useIsMobile } from '../_components/CustomizerPanel'
 import { StickyProductBar } from '../_components/StickyProductBar'
 import { ViewInRoomButton } from '../_components/ViewInRoom'
+import { MUSIC_MEMORIES_PRODUCT_IDS, readArVersion } from '../_config/viewInRoomDemo'
 import { TranslationAdvisor } from '../_components/TranslationAdvisor'
 import type { TranslationAdvisorVariant } from '../_components/TranslationAdvisor'
 import { MusicMemoriesCustomizer } from './MusicMemoriesCustomizer'
@@ -68,7 +69,6 @@ import type { DiamondSetting, PersonalizeFields, PersonalizeFlow } from '../_con
 
 // LAL products that use the song-based Music Memories customizer
 // (Custom Canvas, Acrylic Wall Art, Metal Wall Art, Square Custom Canvas)
-const MUSIC_MEMORIES_PRODUCT_IDS = new Set([1, 16, 17, 19])
 
 // LAL products that use the AI-preview customizer (Pop Your Memories)
 const AI_PREVIEW_PRODUCT_IDS = new Set([2])
@@ -1372,7 +1372,8 @@ function LALDesktopGallery({ images, modelImages, name, livePreview, rootRef, ri
           ? <RibbonStack items={ribbons} />
           : <span className={styles.livePreviewRibbon}>Live Preview</span>)}
         {showRibbon && previewNote && <div className={styles.livePreviewNote}>{previewNote}</div>}
-        {showRibbon && previewAction}
+        {/* On the first image from the start — the product photo, then the live preview */}
+        {activeIdx === 0 && previewAction}
         <img src={allImages[activeIdx]} alt={name} className={galleryImageClass(styles.oalGalleryImage, allImages[activeIdx], modelImages)} loading="eager" />
       </div>
     </div>
@@ -2502,6 +2503,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   const nestedDrawerCount = readNestedDrawerCount(searchParams)
   const nestedDescription = readNestedDescriptionState(searchParams) === 'show' ? NESTED_DRAWER_DESCRIPTION : undefined
   const nestedDisplay: NestedItemsDisplay = isNestedDrawerProduct(brand, product.id) ? 'drawer' : 'inline'
+  // Music Memories demo: which View in Room the button opens (?ar=v2), from the header's demo chip
+  const arVersion = readArVersion(searchParams)
 
   // A PDP template drives the page when this product has one (a bespoke
   // customizer opts out in the template itself). `?engine=external` swaps the
@@ -2993,6 +2996,10 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
                 .filter((src) => ![product.image, product.hoverImage, ...(product.galleryImages ?? []).filter((g) => !g.repeat).map((g) => g.src)].includes(src)),
             } : undefined}
           />
+          {/* Music Memories: View in Room on the gallery from the start, before any personalization */}
+          {isMusicMemories && (
+            <ViewInRoomButton Icon={'ViewInRoomIcon' in icons ? icons.ViewInRoomIcon : undefined} collapse={false} className={styles.galleryViewInRoom} onClick={() => setViewInRoomRequest((n) => n + 1)} />
+          )}
         </div>
         {previewDock && (
           <PreviewDock src={slotPreview} active={!!slotPreview && !addedToBag && dockReady} galleryRef={mobileGalleryRef} anchorFieldIds={dockAnchorFieldIds} ribbon={template?.livePreview.ribbon ?? 'Your Personalization'} RibbonIcon={icons.AiMagicIcon} CaretIcon={icons.DropdownIcon} untilTop={finalFlow === 'v3'} />
@@ -3084,6 +3091,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
               openCart={openCart}
               onLivePreviewChange={setLivePreview}
               viewInRoomRequest={viewInRoomRequest}
+              arVersion={arVersion}
             />
           ) : brand === 'lal' ? (
             <LalCanvasCustomizer
