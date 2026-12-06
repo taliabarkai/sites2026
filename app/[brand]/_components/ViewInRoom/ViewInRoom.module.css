@@ -51,6 +51,16 @@
 
 .trigger:active { transform: scale(0.94); }
 
+.trigger:disabled {
+  border-color: var(--colors-text-disabled);
+  color: var(--colors-text-disabled);
+  cursor: default;
+  transform: none;
+}
+
+/* A label that stays (no collapse): room for a longer one ("View on your wall again") */
+.trigger:not(.triggerCollapse) .triggerLabel { max-width: none; }
+
 .triggerIcon {
   flex: none;
   width: 42px;
@@ -71,13 +81,13 @@
 /* Arrival: the button is already there; the cube gives a little turn */
 .triggerIcon svg { animation: virWiggle 0.9s ease-in-out 0.3s both; }
 
-/* Phone, then: the label sweeps shut, the square squashes and springs back,
+/* Phone, after 3s: the label sweeps shut, the square squashes and springs back,
    and the cube spins — leaving just the icon */
-.triggerCollapse { animation: virPop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 2s both; }
-.triggerCollapse .triggerLabel { animation: virLabelShut 0.65s cubic-bezier(0.7, 0, 0.25, 1) 1.5s forwards; }
-.triggerCollapse .triggerLabel > span { animation: virLabelOut 0.45s cubic-bezier(0.5, 0, 0.75, 0) 1.5s forwards; }
+.triggerCollapse { animation: virPop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) 3.5s both; }
+.triggerCollapse .triggerLabel { animation: virLabelShut 0.65s cubic-bezier(0.7, 0, 0.25, 1) 3s forwards; }
+.triggerCollapse .triggerLabel > span { animation: virLabelOut 0.45s cubic-bezier(0.5, 0, 0.75, 0) 3s forwards; }
 .triggerCollapse .triggerIcon svg {
-  animation: virWiggle 0.9s ease-in-out 0.3s both, virSpin 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 1.85s forwards;
+  animation: virWiggle 0.9s ease-in-out 0.3s both, virSpin 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 3.35s forwards;
 }
 
 @keyframes virWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-16deg); } 55% { transform: rotate(12deg); } 80% { transform: rotate(-5deg); } }

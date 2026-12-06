@@ -49,16 +49,17 @@ const STEP_TOASTS: Partial<Record<Step, string>> = {
 
 function clamp(v: number, a: number, b: number) { return Math.max(a, Math.min(b, v)) }
 
-export function ViewInRoomButton({ Icon, onClick, collapse = true, className }: { Icon?: IconCmp; onClick: () => void; collapse?: boolean; className?: string }) {
+export function ViewInRoomButton({ Icon, onClick, collapse = true, className, label = 'View in Room', disabled }: { Icon?: IconCmp; onClick: () => void; collapse?: boolean; className?: string; label?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       className={[styles.trigger, collapse && styles.triggerCollapse, className].filter(Boolean).join(' ')}
       onClick={onClick}
-      aria-label="View in Room"
+      disabled={disabled}
+      aria-label={label}
     >
       <span className={styles.triggerIcon} aria-hidden="true">{Icon ? <Icon size={22} /> : null}</span>
-      <span className={styles.triggerLabel}><span>View in Room</span></span>
+      <span className={styles.triggerLabel}><span>{label}</span></span>
     </button>
   )
 }

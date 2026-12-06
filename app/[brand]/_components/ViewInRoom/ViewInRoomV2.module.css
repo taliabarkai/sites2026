@@ -16,6 +16,41 @@
   overscroll-behavior: none;
 }
 
+/* Direct: the viewer kept out of sight — 1px in the corner, not hidden, so AR
+   (which takes the whole screen) can still show our controls over the camera */
+.directHost {
+  --v2-glass: color-mix(in srgb, var(--colors-text) 62%, transparent);
+
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.directHost .viewer { width: 1px; height: 1px; }
+
+.toast {
+  position: fixed;
+  left: var(--spacing-sm);
+  right: var(--spacing-sm);
+  bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-toast);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  background: var(--colors-text);
+  color: var(--colors-text-inverse);
+  text-align: center;
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+}
+
 .topBar {
   flex: none;
   display: flex;
@@ -106,53 +141,9 @@
   text-transform: var(--typography-rules-text1-text-transform, none);
 }
 
-.realSize {
-  position: absolute;
-  left: 50%;
-  bottom: var(--spacing-xs);
-  transform: translateX(-50%);
-  padding: var(--spacing-xxxs) var(--spacing-xs);
-  border-radius: var(--radius-full);
-  background: var(--colors-background);
-  white-space: nowrap;
-  pointer-events: none;
-  font-family:    var(--typography-rules-caption1-font-family);
-  font-size:      var(--typography-rules-caption1-font-size);
-  line-height:    var(--typography-rules-caption1-line-height);
-  font-weight:    var(--typography-rules-caption1-font-weight, normal);
-  letter-spacing: var(--typography-rules-caption1-letter-spacing, normal);
-  text-transform: var(--typography-rules-caption1-text-transform, none);
-}
-
 .ctaWrap {
   flex: none;
   padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-xs);
-}
-
-.primary {
-  width: 100%;
-  height: 50px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-xxs);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--colors-brand-default-primary);
-  color: var(--colors-text);
-  cursor: pointer;
-  font-family:    var(--typography-rules-button1-font-family);
-  font-size:      var(--typography-rules-button1-font-size);
-  line-height:    var(--typography-rules-button1-line-height);
-  font-weight:    var(--typography-rules-button1-font-weight, normal);
-  letter-spacing: var(--typography-rules-button1-letter-spacing, normal);
-  text-transform: var(--typography-rules-button1-text-transform, none);
-}
-
-.primary:disabled {
-  background: var(--colors-surface-disabled);
-  color: var(--colors-text-disabled);
-  cursor: default;
 }
 
 /* ── The customizer ──────────────────────────────────────────────────────── */
