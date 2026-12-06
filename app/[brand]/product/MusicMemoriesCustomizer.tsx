@@ -1098,6 +1098,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           onClose={() => setQrOpen(false)}
           url={qrUrl}
           closeIcon={XIcon ? <XIcon size={24} /> : null}
+          version={arVersion}
         />
       )}
     </section>

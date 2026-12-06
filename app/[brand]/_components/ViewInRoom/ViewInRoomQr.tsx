@@ -12,13 +12,20 @@ interface ViewInRoomQrProps {
   /** The phone link: this product page, the shopper's choices, and View in Room. */
   url: string
   closeIcon: ReactNode
+  /** V2 finds the wall by itself: no floor line to mark, and the phone opens on View in Room */
+  version?: 'v1' | 'v2'
+}
+
+const STEPS = {
+  v1: ['Scan the code with your phone camera', 'Point your phone at the wall', 'Mark where the wall meets the floor'],
+  v2: ['Scan the code with your phone camera', 'Tap View in Room', 'Point your phone at the wall'],
 }
 
 /**
  * View in Room on a computer: there's no AR on desktop, so a QR code opens this
  * product on the shopper's phone with their song, size and frame filled in.
  */
-export function ViewInRoomQr({ open, onClose, url, closeIcon }: ViewInRoomQrProps) {
+export function ViewInRoomQr({ open, onClose, url, closeIcon, version = 'v1' }: ViewInRoomQrProps) {
   const [code, setCode] = useState<string | null>(null)
 
   useEffect(() => {
@@ -38,9 +45,7 @@ export function ViewInRoomQr({ open, onClose, url, closeIcon }: ViewInRoomQrProp
           <h2 id="vir-qr-title" className={styles.qrTitle}>View in Room</h2>
           <p className={styles.qrText}>See your canvas on your own wall, at its real size.</p>
           <ol className={styles.qrSteps}>
-            <li>Scan the code with your phone camera</li>
-            <li>Point your phone at the wall</li>
-            <li>Mark where the wall meets the floor</li>
+            {STEPS[version].map((s) => <li key={s}>{s}</li>)}
           </ol>
         </div>
       </div>
