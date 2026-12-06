@@ -51,6 +51,52 @@
   text-transform: var(--typography-rules-text3-text-transform, none);
 }
 
+/* Direct: the tip before AR — over the customizer panel, which is itself on the modal layer */
+.tipOverlay.tipOverlay { z-index: calc(var(--z-modal) + 1); } /* doubled: wins over the Modal's own z-index whatever the CSS order */
+
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs);
+  color: var(--colors-text);
+}
+
+.tipTitle {
+  margin: 0;
+  font-family:    var(--typography-rules-headline4-font-family);
+  font-size:      var(--typography-rules-headline4-font-size);
+  line-height:    var(--typography-rules-headline4-line-height);
+  font-weight:    var(--typography-rules-headline4-font-weight, normal);
+  letter-spacing: var(--typography-rules-headline4-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline4-text-transform, none);
+}
+
+.tipSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  margin: 0;
+  padding-left: var(--spacing-md);
+  list-style: decimal;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+}
+
+.tipActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xxs);
+}
+
+.tipOk { width: 100%; }
+
 .topBar {
   flex: none;
   display: flex;

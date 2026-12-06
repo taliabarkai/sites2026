@@ -23,6 +23,8 @@ interface ModalProps {
   dismissible?: boolean
   /** Float in the middle on mobile too, inset by the page gutter, instead of a bottom sheet. */
   centered?: boolean
+  /** Extra class on the scrim, e.g. to lift it above another panel already open. */
+  overlayClassName?: string
 }
 
 const FOCUSABLE =
@@ -37,7 +39,7 @@ const FOCUSABLE =
  * there, and a modal mounted outside it loses every colour and radius.
  */
 export function Modal({
-  open, onClose, labelledBy, children, closeLabel = 'Close', className, closeIcon, dismissible = true, centered = false,
+  open, onClose, labelledBy, children, closeLabel = 'Close', className, closeIcon, dismissible = true, centered = false, overlayClassName,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   /* Whatever had focus when the modal opened, so it can be given back. */
@@ -99,7 +101,7 @@ export function Modal({
     <PanelPortal>
       {/* The scrim closes on click; the panel stops the click reaching it. */}
       <div
-        className={[styles.overlay, centered && styles.overlayCentered].filter(Boolean).join(' ')}
+        className={[styles.overlay, centered && styles.overlayCentered, overlayClassName].filter(Boolean).join(' ')}
         onMouseDown={dismissible ? onClose : undefined}
       >
         <div
