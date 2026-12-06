@@ -2,7 +2,6 @@
 
 import { createElement, useCallback, useEffect, useRef, useState } from 'react'
 import type { MutableRefObject, ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { PanelPortal } from '../PanelPortal'
 import type { WallArt } from './ViewInRoom'
 import { ViewInRoomButton } from './ViewInRoom'
@@ -122,6 +121,15 @@ type ArStatus = 'not-presenting' | 'session-started' | 'object-placed' | 'failed
  * The art is a flat 3D model built in the browser at its real size; on the
  * page it faces the shopper and doesn't turn (no 3D rotation, no free resize).
  */
+/** AR Quick Look: Safari says so; the other iPhone browsers (WKWebView) don't, but open it all the same (model-viewer's own test) */
+function isQuickLookDevice(): boolean {
+  const ua = navigator.userAgent
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  if (!ios) return false
+  if (document.createElement('a').relList?.supports?.('ar')) return true
+  return /CriOS\/|EdgiOS\/|FxiOS\/|GSA\/|DuckDuckGo\//.test(ua)
+}
+
 export function ViewInRoomV2({
   open, onClose, art, icons, fromQr, productName, priceLabel,
   sizes, size, onSize, frameColors, frameColor, onFrameColor, materials, material, onMaterial, onQuickLookTap,
@@ -145,7 +153,7 @@ export function ViewInRoomV2({
   const onQuickLookTapRef = useRef(onQuickLookTap)
   onQuickLookTapRef.current = onQuickLookTap
 
-  useEffect(() => { setQuickLook(!!document.createElement('a').relList?.supports?.('ar')) }, [])
+  useEffect(() => { setQuickLook(isQuickLookDevice()) }, [])
 
   // Load model-viewer the first time View in Room opens
   useEffect(() => {
@@ -352,14 +360,14 @@ export function ViewInRoomV2({
     </div>,
   ) : null
 
-  // Direct: the viewer out of sight (AR takes the whole screen once it starts), and the note
+  // Direct: the viewer out of sight (AR takes the whole screen once it starts), and the note.
+  // Inside the [data-theme] wrapper (PanelPortal), or the AR controls lose the brand's colors and type.
   if (direct) {
-    return createPortal(
-      <>
-        <div className={styles.directHost} aria-hidden="true">{viewer}</div>
+    return (
+      <PanelPortal>
+        <div className={styles.directHost} aria-hidden={!inAr}>{viewer}</div>
         {toast && <div className={styles.toast} role="status">{toast}</div>}
-      </>,
-      document.body,
+      </PanelPortal>
     )
   }
 
