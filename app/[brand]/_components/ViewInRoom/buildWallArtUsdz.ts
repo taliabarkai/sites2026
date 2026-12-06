@@ -44,8 +44,9 @@ const rgbOf = (hex: string) => {
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 }
 
-// Chips, in meters on the wall: a fixed real size, whatever the art's size
-const SIZE_W = 0.085, SIZE_H = 0.036, SWATCH = 0.036, CHIP_GAP = 0.008, ROW_GAP = 0.014, BELOW_ART = 0.045, CHIP_Z = 0.004
+// Chips, in meters on the wall: a fixed real size, whatever the art's size —
+// big enough to read and tap from a couple of steps back (13 × 5.4 cm)
+const SIZE_W = 0.13, SIZE_H = 0.054, SWATCH = 0.054, CHIP_GAP = 0.012, ROW_GAP = 0.02, BELOW_ART = 0.06, CHIP_Z = 0.004
 // Texture pixels per meter on the wall: sharp from arm's length
 const PX_PER_M = 6000
 

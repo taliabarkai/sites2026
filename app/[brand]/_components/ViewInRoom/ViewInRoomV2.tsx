@@ -3,6 +3,8 @@
 import { createElement, useCallback, useEffect, useRef, useState } from 'react'
 import type { MutableRefObject, ReactNode } from 'react'
 import { PanelPortal } from '../PanelPortal'
+import { Modal } from '../Modal'
+import { Button } from '../Button'
 import type { WallArt } from './ViewInRoom'
 import { ViewInRoomButton } from './ViewInRoom'
 import { buildWallArtGlb } from './buildWallArtGlb'
@@ -294,7 +296,10 @@ export function ViewInRoomV2({
     }
     mvEl?.activateAR()
   }, [mvEl, quickLook, usdzUrl, banner, direct, canAr])
-  useEffect(() => { if (startRef) startRef.current = open ? startAr : null })
+  // Direct: a tip first (stand facing the wall), and OK opens AR — still from the shopper's tap
+  const [tipOpen, setTipOpen] = useState(false)
+  useEffect(() => { if (!open) setTipOpen(false) }, [open])
+  useEffect(() => { if (startRef) startRef.current = open ? (direct ? () => setTipOpen(true) : startAr) : null })
 
   if (!open) return null
 
@@ -367,6 +372,20 @@ export function ViewInRoomV2({
       <PanelPortal>
         <div className={styles.directHost} aria-hidden={!inAr}>{viewer}</div>
         {toast && <div className={styles.toast} role="status">{toast}</div>}
+        <Modal open={tipOpen} onClose={() => setTipOpen(false)} labelledBy="vir-tip-title" closeIcon={null} dismissible={false} centered overlayClassName={styles.tipOverlay}>
+          <div className={styles.tip}>
+            <h2 id="vir-tip-title" className={styles.tipTitle}>Before you start</h2>
+            <ol className={styles.tipSteps}>
+              <li>Stand 3–6 feet from the wall, facing it</li>
+              <li>Hold your phone upright and point it at the wall</li>
+              <li>Move your phone slowly until your canvas appears</li>
+            </ol>
+            <div className={styles.tipActions}>
+              <Button variant="primary" className={styles.tipOk} onClick={() => { setTipOpen(false); startAr() }}>OK</Button>
+              <Button variant="link" onClick={() => setTipOpen(false)}>Cancel</Button>
+            </div>
+          </div>
+        </Modal>
       </PanelPortal>
     )
   }
