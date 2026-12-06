@@ -1,9 +1,11 @@
 'use client'
 
 import { createElement, useCallback, useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { MutableRefObject, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { PanelPortal } from '../PanelPortal'
 import type { WallArt } from './ViewInRoom'
+import { ViewInRoomButton } from './ViewInRoom'
 import { buildWallArtGlb } from './buildWallArtGlb'
 import { buildWallArtUsdz } from './buildWallArtUsdz'
 import type { UsdzEditor } from './buildWallArtUsdz'
@@ -94,9 +96,16 @@ interface ViewInRoomV2Props {
   onFrameColor?: (v: string) => void
   /** iPhone: the "Edit size & design" button on Apple's AR banner was tapped */
   onQuickLookTap?: () => void
-  sheetHeader: ReactNode
-  children: ReactNode
+  sheetHeader?: ReactNode
+  children?: ReactNode
   sheetKey?: string
+  /**
+   * 'direct': no screen of its own. While `open`, the model is loaded and built
+   * out of sight, and `startRef.current()` opens the phone's AR straight from the
+   * caller's tap (AR may only start from a tap, so the model is ready ahead).
+   */
+  mode?: 'screen' | 'direct'
+  startRef?: MutableRefObject<(() => void) | null>
 }
 
 type ArStatus = 'not-presenting' | 'session-started' | 'object-placed' | 'failed'
@@ -112,8 +121,9 @@ type ArStatus = 'not-presenting' | 'session-started' | 'object-placed' | 'failed
 export function ViewInRoomV2({
   open, onClose, art, icons, fromQr, productName, priceLabel,
   sizes, size, onSize, frameColors, frameColor, onFrameColor, onQuickLookTap,
-  sheetHeader, children, sheetKey,
+  sheetHeader, children, sheetKey, mode = 'screen', startRef,
 }: ViewInRoomV2Props) {
+  const direct = mode === 'direct'
   const { ArrowIcon, ViewInRoomIcon } = icons
   const [ready, setReady] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -139,9 +149,9 @@ export function ViewInRoomV2({
     loadModelViewer().then(() => setReady(true)).catch(() => setLoadError(true))
   }, [open])
 
-  // Lock the page behind
+  // Lock the page behind (direct: there's no screen, the caller's page stays as it is)
   useEffect(() => {
-    if (!open) return
+    if (!open || direct) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prev }
@@ -242,17 +252,30 @@ export function ViewInRoomV2({
     allowsContentScaling: '0',
   }).toString().replace(/\+/g, '%20')
 
+  // Direct: a short note over the caller's page when AR can't open (yet)
+  const [toast, setToast] = useState<string | null>(null)
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 3200)
+    return () => clearTimeout(t)
+  }, [toast])
+
   const startAr = useCallback(() => {
     const a = qlAnchor.current
     if (quickLook && a && usdzUrl) {
       a.href = `${usdzUrl}#${banner}`
       a.click()
       // Back from AR: point the shopper at the editor and the way back in
-      setEditHint(true)
+      if (!direct) setEditHint(true)
       return
     }
+    if (direct) {
+      if (canAr === false) { setToast('AR isn’t available on this device. Open this page on your phone.'); return }
+      if (!mvEl || canAr === null) { setToast('Getting your canvas ready… Tap again in a moment.'); return }
+    }
     mvEl?.activateAR()
-  }, [mvEl, quickLook, usdzUrl, banner])
+  }, [mvEl, quickLook, usdzUrl, banner, direct, canAr])
+  useEffect(() => { if (startRef) startRef.current = open ? startAr : null })
 
   if (!open) return null
 
@@ -276,6 +299,8 @@ export function ViewInRoomV2({
     'shadow-intensity': '0.8',
     exposure: '1',
     'environment-image': 'neutral',
+    // Direct: it's out of sight, so load it now rather than when it scrolls into view
+    ...(direct ? { loading: 'eager' } : {}),
   },
     // Our own button below starts AR, so model-viewer's corner button is hidden
     <span slot="ar-button" className={styles.hiddenSlot} />,
@@ -305,6 +330,17 @@ export function ViewInRoomV2({
     </div>,
   ) : null
 
+  // Direct: the viewer out of sight (AR takes the whole screen once it starts), and the note
+  if (direct) {
+    return createPortal(
+      <>
+        <div className={styles.directHost} aria-hidden="true">{viewer}</div>
+        {toast && <div className={styles.toast} role="status">{toast}</div>}
+      </>,
+      document.body,
+    )
+  }
+
   return (
     <PanelPortal>
       <div className={styles.root} role="dialog" aria-modal="true" aria-label="View in Room">
@@ -322,19 +358,19 @@ export function ViewInRoomV2({
           {viewer}
           {(!ready || !modelSrc) && !loadError && <div className={styles.loading}>Preparing your canvas…</div>}
           {loadError && <div className={styles.loading}>Couldn&apos;t load the 3D viewer. Check your connection and try again.</div>}
-          <span className={styles.realSize}>{art.widthIn} × {art.heightIn} in · real size</span>
+          {/* The product page's View in Room button, in the same place: the preview's bottom-right corner */}
+          <ViewInRoomButton Icon={ViewInRoomIcon} collapse={false} onClick={startAr}
+            label={editHint ? 'View on your wall again' : 'View on your wall'}
+            disabled={quickLook ? !usdzUrl || building : (!mvEl || canAr === false || inAr)} />
         </div>
 
-        <div className={styles.ctaWrap}>
-          <button type="button" className={styles.primary} onClick={startAr}
-            disabled={quickLook ? !usdzUrl || building : (!mvEl || canAr === false || inAr)}>
-            {ViewInRoomIcon && <ViewInRoomIcon size={22} />}
-            {editHint ? 'View on your wall again' : 'View on your wall'}
-          </button>
-          {editHint && <p className={styles.small}>Change the size, frame or design below, then view it on your wall again.</p>}
-          {canAr === false && <p className={styles.small}>AR isn&apos;t available on this device. Open this page on your phone.</p>}
-          {arStatus === 'failed' && <p className={styles.small}>AR couldn&apos;t start. Point at a wall with some detail and try again.</p>}
-        </div>
+        {(editHint || canAr === false || arStatus === 'failed') && (
+          <div className={styles.ctaWrap}>
+            {editHint && <p className={styles.small}>Change the size, frame or design below, then view it on your wall again.</p>}
+            {canAr === false && <p className={styles.small}>AR isn&apos;t available on this device. Open this page on your phone.</p>}
+            {arStatus === 'failed' && <p className={styles.small}>AR couldn&apos;t start. Point at a wall with some detail and try again.</p>}
+          </div>
+        )}
 
         {/* The customizer: change the song, size and frame before (iPhone) or during (Android) AR */}
         <div className={styles.sheet}>

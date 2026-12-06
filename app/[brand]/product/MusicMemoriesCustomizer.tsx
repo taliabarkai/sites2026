@@ -509,6 +509,9 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   const [arFromQr, setArFromQr] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
   const [qrUrl, setQrUrl] = useState('')
+  // V2 on the phone: View in Room on the panel's preview opens the phone's AR straight away
+  const startArRef = useRef<(() => void) | null>(null)
+  const directAr = isMobile && arVersion === 'v2'
 
   // Opened from the desktop QR code: take the shopper's choices from the link,
   // open Frame Options, and go straight to View in Room
@@ -526,8 +529,11 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     const color = pick(p.get('color'), FRAME_COLORS.map((c) => c.value)); if (color) setFrameColor(color)
     setPhase('flow')
     setTab('customize')
-    setArFromQr(true)
-    setArOpen(true)
+    // V2: the panel, on Frame Options — View in Room on its preview opens AR (only a tap can)
+    if (arVersion !== 'v2') {
+      setArFromQr(true)
+      setArOpen(true)
+    }
     // The link has done its job: a reload shouldn't open the camera again
     VIR_PARAMS.forEach((k) => p.delete(k))
     const q = p.toString()
@@ -539,6 +545,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   // on desktop, the QR code to the phone
   useEffect(() => {
     if (!viewInRoomRequest) return
+    if (directAr) { startArRef.current?.(); return }
     if (isMobile) {
       setArFromQr(false)
       setArOpen(true)
@@ -915,12 +922,14 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
       <div className={`${styles.customizer} ${headerSlot ? styles.customizerHeaderless : ''}`}>
         {/* ── Phone, first step: the Personalize fields (with Autofill), then
              See how it looks opens the panel. Desktop skips it (hidden by CSS
-             until the screen size is known, so nothing flashes). ── */}
+             until the screen size is known, so nothing flashes).
+             View in Room V2: Preview it now, which opens the panel on Frame
+             Options — View in Room is on the panel's preview, not the gallery ── */}
         {phase === 'default' && (
           <div className={styles.phoneOnly}>
             {personalizeFields(true)}
-            <button type="button" className={styles.ctaButton} onClick={() => { setPhase('flow'); setTab(personalizeComplete ? 'customize' : 'personalize') }}>
-              See how it looks
+            <button type="button" className={styles.ctaButton} onClick={() => { setPhase('flow'); setTab(arVersion === 'v2' || personalizeComplete ? 'customize' : 'personalize') }}>
+              {arVersion === 'v2' ? 'Preview it now' : 'See how it looks'}
             </button>
           </div>
         )}
@@ -1025,8 +1034,11 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
               {previewImage
                 ? <img src={previewImage} alt="" className={styles.panelPreviewImg} />
                 : <div className={styles.panelPreviewPlaceholder} aria-hidden="true" />}
-              {/* Remount on each open, so the label shows again before it slides shut */}
-              {phase === 'flow' && <ViewInRoomButton Icon={ViewInRoomIcon} onClick={() => { setArFromQr(false); setArOpen(true) }} />}
+              {/* Always expanded: the label stays */}
+              {phase === 'flow' && <ViewInRoomButton Icon={ViewInRoomIcon} collapse={false} onClick={() => {
+                if (directAr) { startArRef.current?.(); return }
+                setArFromQr(false); setArOpen(true)
+              }} />}
             </div>
           }
         >
@@ -1042,9 +1054,12 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
       )}
 
       {/* View in Room V2 (?ar=v2) — phone: Google model-viewer, the phone's own AR */}
-      {isMobile && arVersion === 'v2' && (
+      {directAr && (
         <ViewInRoomV2
-          open={arOpen}
+          mode="direct"
+          startRef={startArRef}
+          // Ready while the panel is open, so the tap opens AR straight away
+          open={phase === 'flow'}
           onClose={() => setArOpen(false)}
           art={wallArt}
           icons={{ ArrowIcon, ViewInRoomIcon }}
@@ -1058,11 +1073,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           frameColor={frameColor}
           onFrameColor={setFrameColor}
           onQuickLookTap={() => setTab('customize')}
-          sheetHeader={mmTabs}
-          sheetKey={tab}
-        >
-          <div className={styles.panel} role="tabpanel">{mmActiveInner}{mmFooter}</div>
-        </ViewInRoomV2>
+        />
       )}
 
       {/* View in Room — phone: the camera, with the tabs in a sheet below the canvas */}
@@ -1087,6 +1098,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           onClose={() => setQrOpen(false)}
           url={qrUrl}
           closeIcon={XIcon ? <XIcon size={24} /> : null}
+          version={arVersion}
         />
       )}
     </section>
