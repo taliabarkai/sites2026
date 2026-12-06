@@ -94,6 +94,10 @@ interface ViewInRoomV2Props {
   frameColors?: ArChoice[] | null
   frameColor?: string
   onFrameColor?: (v: string) => void
+  /** In AR, both phones: the materials (Canvas, Metal, Acrylic). The frame colors show for Canvas only */
+  materials?: { value: WallArt['material']; label: string; edgeHex: string }[] | null
+  material?: string
+  onMaterial?: (v: string) => void
   /** iPhone: the "Edit size & design" button on Apple's AR banner was tapped */
   onQuickLookTap?: () => void
   sheetHeader?: ReactNode
@@ -120,7 +124,7 @@ type ArStatus = 'not-presenting' | 'session-started' | 'object-placed' | 'failed
  */
 export function ViewInRoomV2({
   open, onClose, art, icons, fromQr, productName, priceLabel,
-  sizes, size, onSize, frameColors, frameColor, onFrameColor, onQuickLookTap,
+  sizes, size, onSize, frameColors, frameColor, onFrameColor, materials, material, onMaterial, onQuickLookTap,
   sheetHeader, children, sheetKey, mode = 'screen', startRef,
 }: ViewInRoomV2Props) {
   const direct = mode === 'direct'
@@ -184,8 +188,12 @@ export function ViewInRoomV2({
     sizeIndex: Math.max(0, sizes.findIndex((s) => s.value === size)),
     frames: frameColors?.length ? frameColors.map((c) => ({ label: c.label, hex: c.hex ?? art.edgeHex })) : null,
     frameIndex: Math.max(0, frameColors?.findIndex((c) => c.value === frameColor) ?? 0),
+    materials: materials?.length ? materials.map((m) => ({ label: m.label, material: m.value, edgeHex: m.edgeHex })) : null,
+    materialIndex: Math.max(0, materials?.findIndex((m) => m.value === material) ?? 0),
   }
-  const qlEditorKey = `${sizes.map((s) => s.value).join()}|${frameColors?.map((c) => c.value).join() ?? ''}`
+  const qlEditorKey = `${sizes.map((s) => s.value).join()}|${frameColors?.map((c) => c.value).join() ?? ''}|${materials?.map((m) => m.value).join() ?? ''}`
+  // The frame colors are Canvas's
+  const showFrameColors = !!frameColors?.length && (!materials?.length || material === 'canvas')
 
   // iPhone: the wall-anchored USDZ, built ahead so the tap opens AR straight away
   useEffect(() => {
@@ -270,6 +278,9 @@ export function ViewInRoomV2({
       return
     }
     if (direct) {
+      // iPhone: only our wall file has the size and frame chips — never model-viewer's
+      // own Quick Look (plain, not on the wall) while ours is still being built
+      if (quickLook) { setToast('Getting your canvas ready… Tap again in a moment.'); return }
       if (canAr === false) { setToast('AR isn’t available on this device. Open this page on your phone.'); return }
       if (!mvEl || canAr === null) { setToast('Getting your canvas ready… Tap again in a moment.'); return }
     }
@@ -306,6 +317,17 @@ export function ViewInRoomV2({
     <span slot="ar-button" className={styles.hiddenSlot} />,
     // Android (WebXR): the controls on top of the camera, while AR is on
     <div className={styles.arControls}>
+      {materials && materials.length > 1 && onMaterial && (
+        <div className={styles.arRow}>
+          <span className={styles.arLabel}>Material</span>
+          <div className={styles.arChips}>
+            {materials.map((m) => (
+              <button key={m.value} type="button" aria-pressed={m.value === material}
+                className={`${styles.arChip} ${m.value === material ? styles.arChipOn : ''}`} onClick={() => onMaterial(m.value)}>{m.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className={styles.arRow}>
         <span className={styles.arLabel}>Size</span>
         <div className={styles.arChips}>
@@ -314,7 +336,7 @@ export function ViewInRoomV2({
           ))}
         </div>
       </div>
-      {frameColors && frameColors.length > 0 && onFrameColor && (
+      {frameColors && showFrameColors && onFrameColor && (
         <div className={styles.arRow}>
           <span className={styles.arLabel}>Frame</span>
           <div className={styles.arChips}>

@@ -93,7 +93,7 @@ export async function buildWallArtGlb(art: WallArt): Promise<Uint8Array> {
   const texture = doc.createTexture('artwork').setImage(await frontTexture(art)).setMimeType('image/png')
   front.setMaterial(doc.createMaterial('print').setBaseColorTexture(texture).setRoughnessFactor(0.9).setMetallicFactor(0))
   body.setMaterial(doc.createMaterial('edge').setBaseColorFactor(linearRgba(art.edgeHex))
-    .setRoughnessFactor(art.material === 'metal' ? 0.35 : 0.7).setMetallicFactor(art.material === 'metal' ? 0.6 : 0))
+    .setRoughnessFactor(art.material === 'metal' ? 0.35 : art.material === 'acrylic' ? 0.12 : 0.7).setMetallicFactor(art.material === 'metal' ? 0.6 : 0))
 
   const mesh = doc.createMesh('wall-art').addPrimitive(front).addPrimitive(body)
   doc.createScene('scene').addChild(doc.createNode('wall-art').setMesh(mesh))

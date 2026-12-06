@@ -1069,9 +1069,13 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           sizes={SIZE_OPTIONS.map((s) => ({ value: s.value, label: s.value.replace('x', '×') + '"' }))}
           size={size}
           onSize={setSize}
-          frameColors={isCanvas ? FRAME_COLORS : null}
+          // Every frame color, for Canvas (the iPhone file holds them all; they show with Canvas)
+          frameColors={FRAME_COLORS}
           frameColor={frameColor}
           onFrameColor={setFrameColor}
+          materials={FRAME_TYPES.map((f) => ({ value: f.value, label: f.label, edgeHex: f.edge }))}
+          material={frameType}
+          onMaterial={(v) => setFrameType(v as FrameType)}
           onQuickLookTap={() => setTab('customize')}
         />
       )}

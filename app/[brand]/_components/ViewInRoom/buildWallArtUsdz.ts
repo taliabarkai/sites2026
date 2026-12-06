@@ -8,10 +8,12 @@ import { DEPTH_IN, IN, bodyFaces, frontTexture } from './buildWallArtGlb'
  * and hang the art flat on it.
  *
  * In-AR editor: Quick Look takes no buttons of ours, but it plays Apple's
- * tap behaviors (Preliminary_Behavior). So the file holds every size × frame
- * combination, each with a row of size chips and a row of frame chips hung on
- * the wall under the art (drawn like the brand's own buttons and swatches); tapping a chip hides this combination and shows the
- * one it names. Only one is visible at a time.
+ * tap behaviors (Preliminary_Behavior). So the file holds every size × look
+ * combination — a look is a material, and for Canvas each frame color — each
+ * with rows of chips hung on the wall under the art (material, size, then the
+ * Canvas frame colors; drawn like the brand's own buttons and swatches);
+ * tapping a chip hides this combination and shows the one it names. Only one
+ * is visible at a time.
  *
  * A USDZ is an uncompressed zip: the scene as USDA text first, then the
  * textures, each file's data starting on a 64-byte boundary.
@@ -20,13 +22,19 @@ import { DEPTH_IN, IN, bodyFaces, frontTexture } from './buildWallArtGlb'
 /** Which local axis points out of the wall in Quick Look: +Y (what Quick Look expects, tested on iPhone); 'z' is the old test switch (?qlface=z) */
 export type QuickLookFacing = 'z' | 'y'
 
-/** The in-AR editor's choices: every size we sell, and the frame colors (canvas only) */
+/** The in-AR editor's choices: every size we sell, the materials, and the frame colors (Canvas only) */
 export interface UsdzEditor {
   sizes: { label: string; widthIn: number; heightIn: number }[]
   sizeIndex: number
   frames: { label: string; hex: string }[] | null
   frameIndex: number
+  /** Canvas, Metal, Acrylic: the frame colors above belong to Canvas */
+  materials?: { label: string; material: WallArt['material']; edgeHex: string }[] | null
+  materialIndex?: number
 }
+
+/** One look of the piece: its material and edge color (for Canvas, which frame color) */
+interface Look { material: WallArt['material']; hex: string; frame: number | null; mat: number }
 
 const n = (v: number) => (Math.abs(v) < 1e-9 ? 0 : +v.toFixed(5))
 const vec = (p: number[]) => `(${p.map(n).join(', ')})`
@@ -203,7 +211,10 @@ function texturedMaterial(name: string, file: string, roughness: number, cutout 
         }`
 }
 
-function edgeMaterial(name: string, hex: string, metal: boolean): string {
+function edgeMaterial(name: string, hex: string, material: WallArt['material']): string {
+  // Metal: a soft sheen. Acrylic: glossy, with a clear coat. Canvas: matte
+  const roughness = material === 'metal' ? 0.35 : material === 'acrylic' ? 0.12 : 0.7
+  const metallic = material === 'metal' ? 0.6 : 0
   return `
         def Material "${name}"
         {
@@ -213,8 +224,10 @@ function edgeMaterial(name: string, hex: string, metal: boolean): string {
             {
                 uniform token info:id = "UsdPreviewSurface"
                 color3f inputs:diffuseColor = ${vec(rgbOf(hex))}
-                float inputs:roughness = ${metal ? 0.35 : 0.7}
-                float inputs:metallic = ${metal ? 0.6 : 0}
+                float inputs:roughness = ${roughness}
+                float inputs:metallic = ${metallic}${material === 'acrylic' ? `
+                float inputs:clearcoat = 1
+                float inputs:clearcoatRoughness = 0.04` : ''}
                 int inputs:useSpecularWorkflow = 0
                 token outputs:surface
             }
@@ -238,22 +251,43 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
   // Without an editor: one combination, the shopper's current one
   const sizes = editor?.sizes.length ? editor.sizes : [{ label: '', widthIn: art.widthIn, heightIn: art.heightIn }]
   const frames = editor?.frames?.length ? editor.frames : [{ label: '', hex: art.edgeHex }]
+  const mats = editor?.materials?.length ? editor.materials : null
   const showSizes = !!editor && sizes.length > 1
   const showFrames = !!editor && frames.length > 1
+  const showMats = !!editor && !!mats && mats.length > 1
   const curS = showSizes ? editor.sizeIndex : 0
   const curF = showFrames ? editor.frameIndex : 0
-  const metal = art.material === 'metal'
+  const curM = showMats ? editor.materialIndex ?? 0 : 0
+
+  // The looks: each frame color of Canvas, then each other material (without a material row: the frame colors of the current one)
+  const looks: Look[] = []
+  if (showMats && mats) {
+    mats.forEach((m, mi) => {
+      if (m.material === 'canvas') frames.forEach((fr, fi) => looks.push({ material: 'canvas', hex: fr.hex, frame: fi, mat: mi }))
+      else looks.push({ material: m.material, hex: m.edgeHex, frame: null, mat: mi })
+    })
+  } else {
+    frames.forEach((fr, fi) => looks.push({ material: art.material, hex: fr.hex, frame: fi, mat: 0 }))
+  }
+  // A material's look — for Canvas, with this frame color
+  const lookOf = (mat: number, frame: number) => {
+    const i = looks.findIndex((l) => l.mat === mat && (l.frame === null || l.frame === frame))
+    return i < 0 ? 0 : i
+  }
+  const curL = lookOf(curM, curF)
+
   const enc = new TextEncoder()
   const textures: { name: string; data: Uint8Array }[] = []
   const materials: string[] = []
 
-  // The print's texture carries the canvas frame color, so one per frame (all sizes share the 3:4 aspect)
-  for (let f = 0; f < frames.length; f++) {
-    const file = `textures/print_${f}.png`
-    textures.push({ name: file, data: await frontTexture({ ...art, edgeHex: frames[f].hex }) })
-    materials.push(texturedMaterial(`Print_${f}`, file, 0.9), edgeMaterial(`Edge_${f}`, frames[f].hex, metal))
+  // The print's texture carries the frame or edge color, so one per look (all sizes share the 3:4 aspect)
+  for (let l = 0; l < looks.length; l++) {
+    const file = `textures/print_${l}.png`
+    textures.push({ name: file, data: await frontTexture({ ...art, material: looks[l].material, edgeHex: looks[l].hex }) })
+    materials.push(texturedMaterial(`Print_${l}`, file, 0.9), edgeMaterial(`Edge_${l}`, looks[l].hex, looks[l].material))
   }
-  for (const [kind, items, show] of [['Size', sizes, showSizes], ['Frame', frames, showFrames]] as const) {
+  const chipSets = [['Mat', mats ?? [], showMats], ['Size', sizes, showSizes], ['Frame', frames, showFrames]] as const
+  for (const [kind, items, show] of chipSets) {
     if (!show) continue
     for (let i = 0; i < items.length; i++) {
       for (const on of [false, true]) {
@@ -268,19 +302,20 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
 
   const base = '/Root/Scenes/Scene/WallArt'
   const behaviorsPath = '/Root/Scenes/Scene/Behaviors'
-  const statePath = (s: number, f: number) => `${base}/S${s}_F${f}`
+  const statePath = (s: number, l: number) => `${base}/S${s}_L${l}`
   const states: string[] = []
   const behaviors: string[] = []
   const hidden: string[] = []
   let id = 0
 
   for (let s = 0; s < sizes.length; s++) {
-    for (let f = 0; f < frames.length; f++) {
-      const path = statePath(s, f)
-      if (s !== curS || f !== curF) hidden.push(path)
+    for (let l = 0; l < looks.length; l++) {
+      const look = looks[l]
+      const path = statePath(s, l)
+      if (s !== curS || l !== curL) hidden.push(path)
       const chips: string[] = []
       // Tapping a chip: hide this combination, show the one it names
-      const onTap = (chip: string, toS: number, toF: number) => {
+      const onTap = (chip: string, toS: number, toL: number) => {
         const b = `${behaviorsPath}/Tap_${id++}`
         behaviors.push(`
             def Preliminary_Behavior "${b.split('/').pop()}"
@@ -304,26 +339,36 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
                     token type = "parallel"
                 }
 ${visibility('Hide', 'hide', [path])}
-${visibility('Show', 'show', [statePath(toS, toF)])}
+${visibility('Show', 'show', [statePath(toS, toL)])}
             }`)
       }
       let rowTop = -BELOW_ART
-      if (showSizes) {
-        rowXs(sizes.length, SIZE_W).forEach((x, i) => {
-          chips.push(quadMesh(`Size${i}`, x, x + SIZE_W, rowTop - SIZE_H, rowTop, CHIP_Z, `Size${i}_${i === s ? 'on' : 'off'}`))
-          if (i !== s) onTap(`Size${i}`, i, f)
+      // Material first: Canvas keeps the frame color it had (or the shopper's own)
+      if (showMats && mats) {
+        rowXs(mats.length, SIZE_W).forEach((x, i) => {
+          chips.push(quadMesh(`Mat${i}`, x, x + SIZE_W, rowTop - SIZE_H, rowTop, CHIP_Z, `Mat${i}_${i === look.mat ? 'on' : 'off'}`))
+          if (i !== look.mat) onTap(`Mat${i}`, s, lookOf(i, look.frame ?? curF))
         })
         rowTop -= SIZE_H + ROW_GAP
       }
-      if (showFrames) {
+      if (showSizes) {
+        rowXs(sizes.length, SIZE_W).forEach((x, i) => {
+          chips.push(quadMesh(`Size${i}`, x, x + SIZE_W, rowTop - SIZE_H, rowTop, CHIP_Z, `Size${i}_${i === s ? 'on' : 'off'}`))
+          if (i !== s) onTap(`Size${i}`, i, l)
+        })
+        rowTop -= SIZE_H + ROW_GAP
+      }
+      // Frame colors: Canvas only
+      if (showFrames && look.frame !== null) {
+        const f = look.frame
         rowXs(frames.length, SWATCH).forEach((x, i) => {
           chips.push(quadMesh(`Frame${i}`, x, x + SWATCH, rowTop - SWATCH, rowTop, CHIP_Z, `Frame${i}_${i === f ? 'on' : 'off'}`))
-          if (i !== f) onTap(`Frame${i}`, s, i)
+          if (i !== f) onTap(`Frame${i}`, s, lookOf(look.mat, i))
         })
       }
       states.push(`
-        def Xform "S${s}_F${f}"
-        {${artMeshes(sizes[s].widthIn, sizes[s].heightIn, art.material, `Print_${f}`, `Edge_${f}`)}
+        def Xform "S${s}_L${l}"
+        {${artMeshes(sizes[s].widthIn, sizes[s].heightIn, look.material, `Print_${l}`, `Edge_${l}`)}
 ${chips.join('\n')}
         }`)
     }
