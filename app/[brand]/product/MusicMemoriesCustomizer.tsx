@@ -1035,7 +1035,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
                 ? <img src={previewImage} alt="" className={styles.panelPreviewImg} />
                 : <div className={styles.panelPreviewPlaceholder} aria-hidden="true" />}
               {/* Always expanded: the label stays */}
-              {phase === 'flow' && <ViewInRoomButton Icon={ViewInRoomIcon} collapse={false} onClick={() => {
+              {phase === 'flow' && <ViewInRoomButton Icon={ViewInRoomIcon} collapse={false} className={styles.panelVir} onClick={() => {
                 if (directAr) { startArRef.current?.(); return }
                 setArFromQr(false); setArOpen(true)
               }} />}

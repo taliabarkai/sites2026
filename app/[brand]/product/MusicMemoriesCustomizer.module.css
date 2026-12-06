@@ -745,6 +745,13 @@
   justify-content: center;
 }
 
+/* View in Room 16px from the preview's bottom and right edges: the preview area's
+   own padding is that 16px, so it sits on this wrap's corner (doubled: wins over .trigger) */
+.panelVir.panelVir {
+  right: 0;
+  bottom: 0;
+}
+
 .panelPreviewImg {
   max-height: 42vh;
   max-width: 72vw;
