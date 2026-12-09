@@ -30,7 +30,15 @@
   font-weight:    var(--typography-rules-headline2-font-weight, normal);
 }
 
-/* V1 / V2 / V3: one button per green, its hex in that green beneath */
+/* The green toggle and the emoji toggle, side by side (stacked on a phone) */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+/* One button per option, its label above and its value beneath (a green's
+   hex is shown in that green) */
 .versions {
   display: flex;
   gap: var(--spacing-xs);

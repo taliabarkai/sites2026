@@ -71,6 +71,10 @@ export interface ShippingOptionsProps {
   title?: string
   methods?: ShippingMethod[]
   defaultMethodId?: string
+  /** An emoji beside each guarantee line, e.g. "🎄" */
+  guaranteeEmoji?: string
+  /** Which side of the guarantee text the emoji sits on */
+  guaranteeEmojiPosition?: 'before' | 'after'
   /** The shipment-protection card. Off for now. */
   showProtection?: boolean
   protectionPrice?: number
@@ -87,6 +91,8 @@ export function ShippingOptions({
   title = 'Shipping Options',
   methods = DEFAULT_SHIPPING_METHODS,
   defaultMethodId,
+  guaranteeEmoji,
+  guaranteeEmojiPosition = 'after',
   showProtection = false,
   protectionPrice = 3,
   protectionDescription = 'Covers damage, loss & theft',
@@ -130,7 +136,17 @@ export function ShippingOptions({
               <span className={styles.methodInfo}>
                 <span className={styles.methodName}>{m.name}</span>
                 <span className={styles.methodLine}>{m.estimate}</span>
-                {m.guarantee && <span className={styles.methodGuarantee}>{m.guarantee}</span>}
+                {m.guarantee && (
+                  <span className={styles.methodGuarantee}>
+                    {guaranteeEmoji && guaranteeEmojiPosition === 'before' && (
+                      <span className={styles.guaranteeEmojiBefore} aria-hidden="true">{guaranteeEmoji}</span>
+                    )}
+                    {m.guarantee}
+                    {guaranteeEmoji && guaranteeEmojiPosition === 'after' && (
+                      <span className={styles.guaranteeEmojiAfter} aria-hidden="true">{guaranteeEmoji}</span>
+                    )}
+                  </span>
+                )}
                 {m.note && <span className={styles.methodLine}>{m.note}</span>}
               </span>
               <span className={styles.methodPrice}>{formatPrice(m.price)}</span>

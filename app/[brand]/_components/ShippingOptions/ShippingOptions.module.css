@@ -59,7 +59,8 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: var(--spacing-sm);
+  /* 8px between the text and the price; the radio adds 8px more on its side */
+  gap: var(--spacing-xxs);
   padding: var(--spacing-sm);
   background: var(--colors-background);
   border: var(--border-width) solid var(--border-color);
@@ -89,6 +90,7 @@
   width: calc(var(--spacing-md) - var(--spacing-xxxs));
   height: calc(var(--spacing-md) - var(--spacing-xxxs));
   margin-top: calc(var(--spacing-xxxs) / 2);
+  margin-inline-end: var(--spacing-xxs);
   border: calc(var(--border-width) * 1.5) solid var(--colors-text);
   border-radius: var(--radius-full);
   color: var(--colors-text-inverse);
@@ -139,6 +141,10 @@
 .methodGuarantee {
   color: var(--colors-delivery-guarantee);
 }
+
+/* The emoji keeps a small gap from the text on whichever side it sits */
+.guaranteeEmojiBefore { margin-inline-end: var(--spacing-xxxs); }
+.guaranteeEmojiAfter  { margin-inline-start: var(--spacing-xxxs); }
 
 .methodPrice {
   flex-shrink: 0;
