@@ -245,7 +245,8 @@
 .frame {
   width: var(--phone-width);
   max-width: 100%;
-  height: var(--phone-height);
+  /* Hugs its content (no empty space under the carriers); 690 is the most */
+  max-height: var(--phone-height);
   overflow: hidden;
   background: var(--colors-background);
   color: var(--colors-text);
@@ -255,7 +256,7 @@
 }
 
 .screen {
-  height: 100%;
+  max-height: var(--phone-height);
   overflow-y: auto;
   padding: var(--spacing-md) var(--spacing-sm);
 }
