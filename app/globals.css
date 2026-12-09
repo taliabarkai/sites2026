@@ -92,6 +92,11 @@ html {
   --frame-color-white:  #ffffff;
   --frame-color-walnut: #6b3a2a;
   --frame-color-gold:   #c9a84c;
+
+  /* ── Delivery-guarantee green on the live site today (shared, not brand-themed) ──
+     Only for comparison on /[brand]/shipping-options: 2.4:1 on white, below
+     WCAG AA. The themes' --colors-delivery-guarantee (#166534) replaces it. */
+  --delivery-guarantee-green-current: #00BF63;
 }
 
 @import '../styles/typography-tokens.css';

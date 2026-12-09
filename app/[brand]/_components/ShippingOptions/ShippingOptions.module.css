@@ -1,0 +1,326 @@
+/* ─── Shipping Options ─────────────────────────────────────────────────────── */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  color: var(--colors-text);
+}
+
+/* ── Header: title left, ship-to country right ── */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.title {
+  margin: 0;
+  font-family:    var(--typography-rules-headline4-font-family);
+  font-size:      var(--typography-rules-headline4-font-size);
+  line-height:    var(--typography-rules-headline4-line-height);
+  letter-spacing: var(--typography-rules-headline4-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline4-text-transform, none);
+  font-weight:    var(--typography-rules-headline4-font-weight, normal);
+}
+
+.shipTo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+.flag {
+  display: block;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+/* ── Method cards ── */
+
+.methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.method {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  background: var(--colors-background);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.methodSelected {
+  border-color: var(--colors-text);
+}
+
+.radioInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Empty ring; selected fills with the text color and carries a checkmark */
+.radio {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing-md) - var(--spacing-xxxs));
+  height: calc(var(--spacing-md) - var(--spacing-xxxs));
+  margin-top: calc(var(--spacing-xxxs) / 2);
+  border: calc(var(--border-width) * 1.5) solid var(--colors-text);
+  border-radius: var(--radius-full);
+  color: var(--colors-text-inverse);
+  transition: background var(--transition-fast);
+}
+
+.methodSelected .radio {
+  background: var(--colors-text);
+}
+
+.radioCheck {
+  width: var(--spacing-xs);
+  height: var(--spacing-xs);
+}
+
+.radioInput:focus-visible + .radio {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
+.methodInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+  flex: 1;
+  min-width: 0;
+}
+
+.methodName {
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.methodLine,
+.methodGuarantee {
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+.methodGuarantee {
+  color: var(--colors-delivery-guarantee);
+}
+
+.methodPrice {
+  flex-shrink: 0;
+  align-self: center;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.divider {
+  margin: 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--border-color);
+}
+
+/* ── Shipment protection ── */
+
+.protection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-sm);
+  background: var(--colors-surface-primary);
+  border-radius: var(--radius-sm);
+}
+
+.protectionIcon {
+  flex-shrink: 0;
+  width: var(--spacing-lg);
+  height: var(--spacing-lg);
+}
+
+.protectionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+  flex: 1;
+  min-width: 0;
+}
+
+.protectionTitleRow {
+  display: block;
+}
+
+.keepTogether {
+  white-space: nowrap;
+}
+
+.protectionTitle {
+  cursor: pointer;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.protectionDesc {
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+/* Tooltip: the ? opens a short explanation */
+.tipWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: var(--spacing-xxs);
+  vertical-align: middle;
+}
+
+.tipButton {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--colors-text);
+  cursor: pointer;
+}
+
+.tipButton:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: var(--border-width);
+  border-radius: var(--radius-full);
+}
+
+.tipIcon {
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + var(--spacing-xxs));
+  left: 50%;
+  z-index: var(--z-tooltip);
+  width: calc(var(--spacing-xxl) * 3.5);
+  padding: var(--spacing-xs);
+  background: var(--colors-text);
+  color: var(--colors-text-inverse);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  white-space: normal;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+  font-family:    var(--typography-rules-caption1-font-family);
+  font-size:      var(--typography-rules-caption1-font-size);
+  line-height:    var(--typography-rules-caption1-line-height);
+  letter-spacing: var(--typography-rules-caption1-letter-spacing, normal);
+  text-transform: var(--typography-rules-caption1-text-transform, none);
+  font-weight:    var(--typography-rules-caption1-font-weight, normal);
+}
+
+.tipOpen {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Switch: knob left when off, right (inverse on the text color) when on */
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  height: var(--spacing-lg);
+  margin: 0;
+  background: var(--colors-background);
+  border: calc(var(--border-width) * 1.5) solid var(--colors-text);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--spacing-xxxs);
+  width: calc(var(--spacing-md) - var(--border-width));
+  height: calc(var(--spacing-md) - var(--border-width));
+  background: var(--colors-text);
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.switch:checked {
+  background: var(--colors-text);
+}
+
+.switch:checked::before {
+  background: var(--colors-text-inverse);
+  transform: translate(calc(var(--spacing-md) - var(--spacing-xxxs) - var(--border-width) * 2), -50%);
+}
+
+.switch:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
+/* ── Carriers ── */
+
+.carriers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.carrierLogo {
+  display: block;
+  height: calc(var(--spacing-md) - var(--spacing-xxxs));
+  width: auto;
+  object-fit: contain;
+}

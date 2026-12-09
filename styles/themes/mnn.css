@@ -16,6 +16,7 @@
   --mnn-sand:       #ede3db;
   --mnn-charcoal:   #1f1f1f;
   --mnn-green:      #2b8b68;
+  --mnn-forest-green:  #166534;
   --mnn-red:        #bc0000;
   --mnn-dune-yellow: #E6C379;
   --mnn-warning:    #ef7d60;
@@ -55,6 +56,7 @@
 
   /* Status */
   --colors-success: var(--mnn-green);
+  --colors-delivery-guarantee: var(--mnn-forest-green);  /* "Christmas delivery guaranteed" in shipping options */
   --colors-error:   var(--mnn-red);
 
   /* Footer */

@@ -16,6 +16,7 @@
   --oal-white:      #ffffff;
   --oal-off-white:  #f8f8f8;
   --oal-green:      #2b8b68;
+  --oal-forest-green:  #166534;
   --oal-red:        #8e0000;
   --oal-option-grey: #cccccc;
   --oal-stone-grey:  #cccccc;
@@ -53,6 +54,7 @@
 
   /* Status */
   --colors-success: var(--oal-green);
+  --colors-delivery-guarantee: var(--oal-forest-green);  /* "Christmas delivery guaranteed" in shipping options */
   --colors-error:   var(--oal-red);
 
   /* Footer */

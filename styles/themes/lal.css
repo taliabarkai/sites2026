@@ -14,6 +14,7 @@
   --lal-border-grey: #e3e3e3;
   --lal-mid-grey:    #989898;
   --lal-green:       #2b8b68;
+  --lal-forest-green:  #166534;
   --lal-red:         #8e0000;
   --lal-crimson:     #A60E45;
   --lal-warning:     #f36641;
@@ -52,6 +53,7 @@
 
   /* Status */
   --colors-success: var(--lal-green);
+  --colors-delivery-guarantee: var(--lal-forest-green);  /* "Christmas delivery guaranteed" in shipping options */
   --colors-error:   var(--lal-red);
 
   /* Footer */

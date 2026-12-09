@@ -1,0 +1,261 @@
+.page {
+  /* The phone the frames emulate — a device size, not a design token */
+  --phone-width: 375px;
+  --phone-height: 690px;
+  min-height: 100vh;
+  background: var(--colors-surface-primary);
+  color: var(--colors-text);
+  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-xxl);
+}
+
+@media (min-width: 768px) {
+  .page { padding-left: var(--spacing-xl); padding-right: var(--spacing-xl); }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  max-width: 64rem;
+  margin-bottom: var(--spacing-xl);
+}
+
+.title {
+  margin: 0;
+  font-family:    var(--typography-rules-headline2-font-family);
+  font-size:      var(--typography-rules-headline2-font-size);
+  line-height:    var(--typography-rules-headline2-line-height);
+  letter-spacing: var(--typography-rules-headline2-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline2-text-transform, none);
+  font-weight:    var(--typography-rules-headline2-font-weight, normal);
+}
+
+/* V1 / V2 / V3: one button per green, its hex in that green beneath */
+.versions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.version {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xxxs);
+  min-width: calc(var(--spacing-xxl) + var(--spacing-md));
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--colors-background);
+  color: var(--colors-text);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.version:hover {
+  border-color: var(--colors-text-secondary);
+}
+
+.versionOn,
+.versionOn:hover {
+  border-color: var(--colors-text);
+  box-shadow: inset 0 0 0 var(--border-width) var(--colors-text);
+}
+
+.version:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
+.versionLabel {
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+}
+
+.versionHex {
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+/* Mobile: stacked. Desktop: one row, scrolling sideways when the window is
+   narrower than five phones. */
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .row {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+    overflow-x: auto;
+    padding-bottom: var(--spacing-sm);
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  /* On a screen narrower than the phone, the phone narrows with it */
+  max-width: 100%;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.badge {
+  padding: var(--spacing-xxxs) var(--spacing-xxs);
+  background: var(--colors-text);
+  color: var(--colors-text-inverse);
+  border-radius: var(--radius-sm);
+  font-family:    var(--typography-rules-headline8-font-family);
+  font-size:      var(--typography-rules-headline8-font-size);
+  line-height:    var(--typography-rules-headline8-line-height);
+  letter-spacing: var(--typography-rules-headline8-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline8-text-transform, none);
+  font-weight:    var(--typography-rules-headline8-font-weight, normal);
+}
+
+/* The page carries its own data-theme (from the URL), and custom properties
+   inherit: a token one brand leaves undefined would fall through to the page
+   brand's value (e.g. OAL's uppercase headline4 on TGR). Each phone resets the
+   optional typography tokens to "initial" here, so inside the frame they fall
+   back to the `var(…, fallback)` default unless the frame's own theme sets them. */
+.frameReset {
+  --typography-rules-button1-font-weight: initial;
+  --typography-rules-button1-letter-spacing: initial;
+  --typography-rules-button1-text-transform: initial;
+  --typography-rules-button2-font-weight: initial;
+  --typography-rules-button2-letter-spacing: initial;
+  --typography-rules-button2-text-transform: initial;
+  --typography-rules-caption1-font-weight: initial;
+  --typography-rules-caption1-letter-spacing: initial;
+  --typography-rules-caption1-text-transform: initial;
+  --typography-rules-caption2-font-weight: initial;
+  --typography-rules-caption2-letter-spacing: initial;
+  --typography-rules-caption2-text-transform: initial;
+  --typography-rules-disclaimer1-font-weight: initial;
+  --typography-rules-disclaimer1-letter-spacing: initial;
+  --typography-rules-disclaimer1-text-transform: initial;
+  --typography-rules-disclaimer2-font-weight: initial;
+  --typography-rules-disclaimer2-letter-spacing: initial;
+  --typography-rules-disclaimer2-text-transform: initial;
+  --typography-rules-headline1-font-weight: initial;
+  --typography-rules-headline1-letter-spacing: initial;
+  --typography-rules-headline1-text-transform: initial;
+  --typography-rules-headline2-font-weight: initial;
+  --typography-rules-headline2-letter-spacing: initial;
+  --typography-rules-headline2-text-transform: initial;
+  --typography-rules-headline3-font-weight: initial;
+  --typography-rules-headline3-letter-spacing: initial;
+  --typography-rules-headline3-text-transform: initial;
+  --typography-rules-headline4-font-weight: initial;
+  --typography-rules-headline4-letter-spacing: initial;
+  --typography-rules-headline4-text-transform: initial;
+  --typography-rules-headline5-font-weight: initial;
+  --typography-rules-headline5-letter-spacing: initial;
+  --typography-rules-headline5-text-transform: initial;
+  --typography-rules-headline6-font-weight: initial;
+  --typography-rules-headline6-letter-spacing: initial;
+  --typography-rules-headline6-text-transform: initial;
+  --typography-rules-headline7-font-weight: initial;
+  --typography-rules-headline7-letter-spacing: initial;
+  --typography-rules-headline7-text-transform: initial;
+  --typography-rules-headline8-font-weight: initial;
+  --typography-rules-headline8-letter-spacing: initial;
+  --typography-rules-headline8-text-transform: initial;
+  --typography-rules-headline9-font-weight: initial;
+  --typography-rules-headline9-letter-spacing: initial;
+  --typography-rules-headline9-text-transform: initial;
+  --typography-rules-headline10-font-weight: initial;
+  --typography-rules-headline10-letter-spacing: initial;
+  --typography-rules-headline10-text-transform: initial;
+  --typography-rules-headline11-font-weight: initial;
+  --typography-rules-headline11-letter-spacing: initial;
+  --typography-rules-headline11-text-transform: initial;
+  --typography-rules-headline12-font-weight: initial;
+  --typography-rules-headline12-letter-spacing: initial;
+  --typography-rules-headline12-text-transform: initial;
+  --typography-rules-links1-font-weight: initial;
+  --typography-rules-links1-letter-spacing: initial;
+  --typography-rules-links1-text-transform: initial;
+  --typography-rules-paragraph1-font-weight: initial;
+  --typography-rules-paragraph1-letter-spacing: initial;
+  --typography-rules-paragraph1-text-transform: initial;
+  --typography-rules-paragraph2-font-weight: initial;
+  --typography-rules-paragraph2-letter-spacing: initial;
+  --typography-rules-paragraph2-text-transform: initial;
+  --typography-rules-paragraph3-font-weight: initial;
+  --typography-rules-paragraph3-letter-spacing: initial;
+  --typography-rules-paragraph3-text-transform: initial;
+  --typography-rules-paragraph4-font-weight: initial;
+  --typography-rules-paragraph4-letter-spacing: initial;
+  --typography-rules-paragraph4-text-transform: initial;
+  --typography-rules-ribbons1-font-weight: initial;
+  --typography-rules-ribbons1-letter-spacing: initial;
+  --typography-rules-ribbons1-text-transform: initial;
+  --typography-rules-text1-font-weight: initial;
+  --typography-rules-text1-letter-spacing: initial;
+  --typography-rules-text1-text-transform: initial;
+  --typography-rules-text2-font-weight: initial;
+  --typography-rules-text2-letter-spacing: initial;
+  --typography-rules-text2-text-transform: initial;
+  --typography-rules-text3-font-weight: initial;
+  --typography-rules-text3-letter-spacing: initial;
+  --typography-rules-text3-text-transform: initial;
+  --typography-rules-text4-font-weight: initial;
+  --typography-rules-text4-letter-spacing: initial;
+  --typography-rules-text4-text-transform: initial;
+  --typography-rules-text5-font-weight: initial;
+  --typography-rules-text5-letter-spacing: initial;
+  --typography-rules-text5-text-transform: initial;
+  --typography-rules-text6-font-weight: initial;
+  --typography-rules-text6-letter-spacing: initial;
+  --typography-rules-text6-text-transform: initial;
+  --typography-rules-text7-font-weight: initial;
+  --typography-rules-text7-letter-spacing: initial;
+  --typography-rules-text7-text-transform: initial;
+  --typography-rules-text8-font-weight: initial;
+  --typography-rules-text8-letter-spacing: initial;
+  --typography-rules-text8-text-transform: initial;
+  --typography-rules-text9-font-weight: initial;
+  --typography-rules-text9-letter-spacing: initial;
+  --typography-rules-text9-text-transform: initial;
+}
+
+/* The phone: the frame's own data-theme restyles everything inside it */
+.frame {
+  width: var(--phone-width);
+  max-width: 100%;
+  height: var(--phone-height);
+  overflow: hidden;
+  background: var(--colors-background);
+  color: var(--colors-text);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.screen {
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--spacing-md) var(--spacing-sm);
+}
