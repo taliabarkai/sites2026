@@ -1,24 +1,28 @@
-'use client'
+"use client";
 
-import { useState, type CSSProperties } from 'react'
-import { BRANDS } from '../_config/brands'
-import { Field } from '../_components/Field'
-import { ShippingOptions, type ShippingBadge, type ShippingMethod } from '../_components/ShippingOptions'
-import styles from './ShippingOptionsShowcase.module.css'
+import { useState, type CSSProperties } from "react";
+import { BRANDS } from "../_config/brands";
+import { Field } from "../_components/Field";
+import {
+  ShippingOptions,
+  type ShippingBadge,
+  type ShippingMethod,
+} from "../_components/ShippingOptions";
+import styles from "./ShippingOptionsShowcase.module.css";
 
 const FREE: ShippingMethod = {
-  id: 'free',
-  name: 'Free Shipping',
-  estimate: 'Get it by Tue, Dec 22 - Wed, Dec 23',
+  id: "free",
+  name: "Free Shipping",
+  estimate: "Get it by Tue, Dec 22 - Wed, Dec 23",
   price: 0,
-}
+};
 
 const EXPRESS: ShippingMethod = {
-  id: 'express',
-  name: 'Express Shipping',
-  estimate: 'Get it by Thu, Dec 17 - Fri, Dec 18',
+  id: "express",
+  name: "Express Shipping",
+  estimate: "Get it by Thu, Dec 17 - Fri, Dec 18",
   price: 14.95,
-}
+};
 
 /**
  * The two designs for marking the Christmas option, with their default copy
@@ -29,69 +33,95 @@ const EXPRESS: ShippingMethod = {
  * v3: no corner badge; the guarantee line itself is drawn as a badge-style
  *     tag (background, gift icon, text) in its row under the date.
  */
-const DESIGNS: { key: 'v1' | 'v2' | 'v3'; label: string; caption: string; badge: string; line: string }[] = [
+const DESIGNS: {
+  key: "v1" | "v2" | "v3";
+  label: string;
+  caption: string;
+  badge: string;
+  line: string;
+}[] = [
   {
-    key: 'v1',
-    label: 'V1',
-    caption: 'Badge only',
-    badge: 'Guaranteed Delivery by Christmas',
-    line: '',
+    key: "v1",
+    label: "V1",
+    caption: "Badge only",
+    badge: "Guaranteed Delivery by Christmas",
+    line: "",
   },
   {
-    key: 'v2',
-    label: 'V2',
-    caption: 'Badge + line',
-    badge: 'Arrives by Christmas',
-    line: 'Guaranteed Delivery by Christmas',
+    key: "v2",
+    label: "V2",
+    caption: "Badge + line",
+    badge: "Arrives by Christmas",
+    line: "Guaranteed Delivery by Christmas",
   },
   {
-    key: 'v3',
-    label: 'V3',
-    caption: 'Line only',
-    badge: '',
-    line: 'Guaranteed Delivery by Christmas',
+    key: "v3",
+    label: "V3",
+    caption: "Line only",
+    badge: "",
+    line: "Guaranteed Delivery by Christmas",
   },
-]
+];
 
 /**
  * V1 only: the wordings for its badge. Guaranteed is the default; Custom text
  * opens fields to write your own. V2 has its own copy and no Text toggle.
  */
-const V1_TEXTS: { key: 'guaranteed' | 'arrives' | 'custom'; label: string; badge: string }[] = [
-  { key: 'guaranteed', label: 'Guaranteed by Christmas', badge: 'Guaranteed Delivery by Christmas' },
-  { key: 'arrives', label: 'Arrives by Christmas', badge: 'Arrives by Christmas' },
-  { key: 'custom', label: 'Custom text', badge: '' },
-]
+const V1_TEXTS: {
+  key: "guaranteed" | "arrives" | "custom";
+  label: string;
+  badge: string;
+}[] = [
+  {
+    key: "guaranteed",
+    label: "Guaranteed by Christmas",
+    badge: "Guaranteed Delivery by Christmas",
+  },
+  {
+    key: "arrives",
+    label: "Arrives by Christmas",
+    badge: "Arrives by Christmas",
+  },
+  { key: "custom", label: "Custom text", badge: "" },
+];
 
-type V1TextKey = (typeof V1_TEXTS)[number]['key']
+type V1TextKey = (typeof V1_TEXTS)[number]["key"];
 
 /** Light is the pale badge with green text, Dark the solid green badge with white text */
-const BADGE_TONES: { key: 'light' | 'dark'; label: string; tone: ShippingBadge['tone'] }[] = [
-  { key: 'light', label: 'Light', tone: 'subtle' },
-  { key: 'dark', label: 'Dark', tone: 'solid' },
-]
+const BADGE_TONES: {
+  key: "light" | "dark";
+  label: string;
+  tone: ShippingBadge["tone"];
+}[] = [
+  { key: "light", label: "Light", tone: "subtle" },
+  { key: "dark", label: "Dark", tone: "solid" },
+];
 
-type ToneKey = (typeof BADGE_TONES)[number]['key']
+type ToneKey = (typeof BADGE_TONES)[number]["key"];
 
 /**
  * V3 only, in place of Light / Dark: the line as plain green text, or on a
  * background — always the light one
  */
-const V3_STYLES: { key: 'text' | 'background'; label: string; tone: ShippingBadge['tone'] }[] = [
-  { key: 'text', label: 'Text only', tone: 'plain' },
-  { key: 'background', label: 'With background', tone: 'subtle' },
-]
+const V3_STYLES: {
+  key: "text" | "background";
+  label: string;
+  tone: ShippingBadge["tone"];
+}[] = [
+  { key: "text", label: "Text only", tone: "plain" },
+  { key: "background", label: "With background", tone: "subtle" },
+];
 
-type V3StyleKey = (typeof V3_STYLES)[number]['key']
+type V3StyleKey = (typeof V3_STYLES)[number]["key"];
 
-type Copy = { badge: string; line: string }
+type Copy = { badge: string; line: string };
 
-const V1 = DESIGNS.find((d) => d.key === 'v1')!
+const V1 = DESIGNS.find((d) => d.key === "v1")!;
 
 /** Custom text starts from the Guaranteed wording */
-const DEFAULT_CUSTOM_COPY: Copy = { badge: V1_TEXTS[0].badge, line: V1.line }
+const DEFAULT_CUSTOM_COPY: Copy = { badge: V1_TEXTS[0].badge, line: V1.line };
 
-type DesignKey = (typeof DESIGNS)[number]['key']
+type DesignKey = (typeof DESIGNS)[number]["key"];
 
 /**
  * The delivery-guarantee greens compared by the toggle. Dark green is each
@@ -100,54 +130,108 @@ type DesignKey = (typeof DESIGNS)[number]['key']
  * toggle — keep it in step with the CSS. Custom opens two colour pickers.
  */
 const GREEN_VERSIONS = [
-  { key: 'dark', label: 'Dark green', hex: '#166534', color: 'var(--colors-delivery-guarantee)' },
-  { key: 'green', label: 'Green', hex: '#008844', color: 'var(--delivery-guarantee-green-bright)' },
-  { key: 'custom', label: 'Custom', hex: undefined, color: undefined },
-] as const
+  {
+    key: "dark",
+    label: "Dark green",
+    hex: "#166534",
+    color: "var(--colors-delivery-guarantee)",
+  },
+  {
+    key: "green",
+    label: "Green",
+    hex: "#008844",
+    color: "var(--delivery-guarantee-green-bright)",
+  },
+  { key: "custom", label: "Custom", hex: undefined, color: undefined },
+] as const;
 
-type GreenKey = (typeof GREEN_VERSIONS)[number]['key']
+type GreenKey = (typeof GREEN_VERSIONS)[number]["key"];
 
-type CustomColors = { background: string; text: string }
+/** The recommended combination, shown on its own in the Recommended view */
+const RECOMMENDED = {
+  design: "v1",
+  v1Text: "arrives",
+  tone: "light",
+  v3Style: "background",
+  green: "dark",
+} as const;
+
+/**
+ * Recommended: only the recommended combination, no controls — what the page
+ * opens on. All options: the toggles, to explore every version.
+ */
+const VIEWS = [
+  { key: "recommended", label: "Recommended" },
+  { key: "options", label: "All options" },
+] as const;
+
+type ViewKey = (typeof VIEWS)[number]["key"];
+
+type CustomColors = { background: string; text: string };
 
 /**
  * What the custom pickers start on: the light badge as the themes draw it
  * (the pale green and the dark green). These are only the pickers' starting
  * values — a colour picker needs a hex, it cannot start from a CSS variable.
  */
-const DEFAULT_CUSTOM_COLORS: CustomColors = { background: '#E7F3EB', text: '#166534' }
+const DEFAULT_CUSTOM_COLORS: CustomColors = {
+  background: "#E7F3EB",
+  text: "#166534",
+};
 
 /**
  * The shipping step at mobile size (375 × 690 at most), once per brand, side
  * by side — each frame carries its own data-theme, so all five themes show at
- * once. The toggles swap the design (v1 / v2 / v3), the wording (v1 only), the
+ * once. It opens on the recommended combination; All options brings up the
+ * toggles that swap the design (v1 / v2 / v3), the wording (v1 only), the
  * badge (light / dark) and the colour in every frame.
  */
 export function ShippingOptionsShowcase() {
-  const [design, setDesign] = useState<DesignKey>('v1')
-  const [v1Text, setV1Text] = useState<V1TextKey>('guaranteed')
-  const [tone, setTone] = useState<ToneKey>('light')
-  const [v3Style, setV3Style] = useState<V3StyleKey>('background')
-  const [green, setGreen] = useState<GreenKey>('dark')
+  const [view, setView] = useState<ViewKey>("recommended");
+  const [design, setDesign] = useState<DesignKey>("v1");
+  const [v1Text, setV1Text] = useState<V1TextKey>("guaranteed");
+  const [tone, setTone] = useState<ToneKey>("light");
+  const [v3Style, setV3Style] = useState<V3StyleKey>("background");
+  const [green, setGreen] = useState<GreenKey>("dark");
   // Kept while switching around, so a custom wording or colour is never lost
-  const [customCopy, setCustomCopy] = useState(DEFAULT_CUSTOM_COPY)
-  const [customColors, setCustomColors] = useState(DEFAULT_CUSTOM_COLORS)
+  const [customCopy, setCustomCopy] = useState(DEFAULT_CUSTOM_COPY);
+  const [customColors, setCustomColors] = useState(DEFAULT_CUSTOM_COLORS);
 
-  const customText = design === 'v1' && v1Text === 'custom'
-  const customColor = green === 'custom'
+  // What the frames show: the recommended combination, or the toggles' choice.
+  // The toggles keep their own state, so All options picks up where it was left
+  const recommended = view === "recommended";
+  const shown: {
+    design: DesignKey;
+    v1Text: V1TextKey;
+    tone: ToneKey;
+    v3Style: V3StyleKey;
+    green: GreenKey;
+  } = recommended ? RECOMMENDED : { design, v1Text, tone, v3Style, green };
 
-  const currentDesign = DESIGNS.find((d) => d.key === design)!
+  const customText = shown.design === "v1" && shown.v1Text === "custom";
+  const customColor = shown.green === "custom";
+
+  const currentDesign = DESIGNS.find((d) => d.key === shown.design)!;
   const text: Copy =
-    design !== 'v1'
+    shown.design !== "v1"
       ? { badge: currentDesign.badge, line: currentDesign.line }
       : customText
         ? customCopy
-        : { badge: V1_TEXTS.find((t) => t.key === v1Text)!.badge, line: V1.line }
-  const badgeTone = BADGE_TONES.find((t) => t.key === tone)!.tone
-  const copyEdited = customCopy.badge !== DEFAULT_CUSTOM_COPY.badge || customCopy.line !== DEFAULT_CUSTOM_COPY.line
+        : {
+            badge: V1_TEXTS.find((t) => t.key === shown.v1Text)!.badge,
+            line: V1.line,
+          };
+  const badgeTone = BADGE_TONES.find((t) => t.key === shown.tone)!.tone;
+  const copyEdited =
+    customCopy.badge !== DEFAULT_CUSTOM_COPY.badge ||
+    customCopy.line !== DEFAULT_CUSTOM_COPY.line;
   const colorsEdited =
-    customColors.background !== DEFAULT_CUSTOM_COLORS.background || customColors.text !== DEFAULT_CUSTOM_COLORS.text
-  const setCopyField = (field: keyof Copy, value: string) => setCustomCopy((c) => ({ ...c, [field]: value }))
-  const setColor = (field: keyof CustomColors, value: string) => setCustomColors((c) => ({ ...c, [field]: value }))
+    customColors.background !== DEFAULT_CUSTOM_COLORS.background ||
+    customColors.text !== DEFAULT_CUSTOM_COLORS.text;
+  const setCopyField = (field: keyof Copy, value: string) =>
+    setCustomCopy((c) => ({ ...c, [field]: value }));
+  const setColor = (field: keyof CustomColors, value: string) =>
+    setCustomColors((c) => ({ ...c, [field]: value }));
 
   // Both methods arrive before Christmas, so both carry the badge and the line.
   // An empty field hides that piece: no badge, or no green line
@@ -155,13 +239,20 @@ export function ShippingOptionsShowcase() {
   const christmas = {
     guarantee: text.line.trim() || undefined,
     guaranteeStyle:
-      design === 'v3' ? { tone: V3_STYLES.find((s) => s.key === v3Style)!.tone, withGiftIcon: true } : undefined,
-    badge: text.badge.trim() ? { text: text.badge, tone: badgeTone, withGiftIcon: true } : undefined,
-  }
+      shown.design === "v3"
+        ? {
+            tone: V3_STYLES.find((s) => s.key === shown.v3Style)!.tone,
+            withGiftIcon: true,
+          }
+        : undefined,
+    badge: text.badge.trim()
+      ? { text: text.badge, tone: badgeTone, withGiftIcon: true }
+      : undefined,
+  };
   const methods: ShippingMethod[] = [
     { ...FREE, ...christmas },
     { ...EXPRESS, ...christmas },
-  ]
+  ];
 
   // Set inside the themed frame, so it wins over the theme's own value. Dark
   // green sets nothing, so the theme's token shows through. Custom paints the
@@ -169,122 +260,183 @@ export function ShippingOptionsShowcase() {
   const screenStyle = (
     customColor
       ? {
-          '--colors-delivery-guarantee': customColors.text,
-          '--shipping-badge-background': customColors.background,
-          '--shipping-badge-text': customColors.text,
+          "--colors-delivery-guarantee": customColors.text,
+          "--shipping-badge-background": customColors.background,
+          "--shipping-badge-text": customColors.text,
         }
-      : green === 'green'
-        ? { '--colors-delivery-guarantee': 'var(--delivery-guarantee-green-bright)' }
+      : shown.green === "green"
+        ? {
+            "--colors-delivery-guarantee":
+              "var(--delivery-guarantee-green-bright)",
+          }
         : undefined
-  ) as CSSProperties | undefined
+  ) as CSSProperties | undefined;
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Shipping Options</h1>
-
-        <div className={styles.toggles}>
-          <div className={styles.toggleGroup}>
-            <span className={styles.toggleHeading} id="design-heading">Design</span>
-            <div className={styles.versions} role="group" aria-labelledby="design-heading">
-              {DESIGNS.map((d) => (
-                <button
-                  key={d.key}
-                  type="button"
-                  aria-pressed={design === d.key}
-                  onClick={() => setDesign(d.key)}
-                  className={`${styles.version} ${design === d.key ? styles.versionOn : ''}`}
-                >
-                  <span className={styles.versionLabel}>{d.label}</span>
-                  <span className={styles.versionHex}>{d.caption}</span>
-                </button>
-              ))}
-            </div>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>Shipping Options</h1>
+          <div className={styles.viewToggle} role="group" aria-label="View">
+            {VIEWS.map((v) => (
+              <button
+                key={v.key}
+                type="button"
+                aria-pressed={view === v.key}
+                onClick={() => setView(v.key)}
+                title={
+                  v.key === "recommended"
+                    ? "V1 · Arrives by Christmas · Light · Dark green"
+                    : undefined
+                }
+                className={`${styles.viewOption} ${view === v.key ? styles.viewOptionOn : ""}`}
+              >
+                {v.label}
+              </button>
+            ))}
           </div>
+        </div>
 
-          {design === 'v1' && (
+        {!recommended && (
+          <div className={styles.toggles}>
             <div className={styles.toggleGroup}>
-              <span className={styles.toggleHeading} id="text-heading">Text</span>
-              <div className={styles.versions} role="group" aria-labelledby="text-heading">
-                {V1_TEXTS.map((t) => (
+              <span className={styles.toggleHeading} id="design-heading">
+                Design
+              </span>
+              <div
+                className={styles.versions}
+                role="group"
+                aria-labelledby="design-heading"
+              >
+                {DESIGNS.map((d) => (
                   <button
-                    key={t.key}
+                    key={d.key}
                     type="button"
-                    aria-pressed={v1Text === t.key}
-                    aria-controls={t.key === 'custom' ? 'custom-text' : undefined}
-                    onClick={() => setV1Text(t.key)}
-                    className={`${styles.version} ${v1Text === t.key ? styles.versionOn : ''}`}
+                    aria-pressed={design === d.key}
+                    onClick={() => setDesign(d.key)}
+                    className={`${styles.version} ${design === d.key ? styles.versionOn : ""}`}
                   >
-                    <span className={styles.versionLabel}>{t.label}</span>
+                    <span className={styles.versionLabel}>{d.label}</span>
+                    <span className={styles.versionHex}>{d.caption}</span>
                   </button>
                 ))}
               </div>
             </div>
-          )}
 
-          <div className={styles.toggleGroup}>
-            <span className={styles.toggleHeading} id="badge-heading">Badge</span>
-            <div className={styles.versions} role="group" aria-labelledby="badge-heading">
-              {design === 'v3'
-                ? V3_STYLES.map((s) => (
-                    <button
-                      key={s.key}
-                      type="button"
-                      aria-pressed={v3Style === s.key}
-                      onClick={() => setV3Style(s.key)}
-                      className={`${styles.version} ${v3Style === s.key ? styles.versionOn : ''}`}
-                    >
-                      <span className={styles.versionLabel}>{s.label}</span>
-                    </button>
-                  ))
-                : BADGE_TONES.map((t) => (
+            {design === "v1" && (
+              <div className={styles.toggleGroup}>
+                <span className={styles.toggleHeading} id="text-heading">
+                  Text
+                </span>
+                <div
+                  className={styles.versions}
+                  role="group"
+                  aria-labelledby="text-heading"
+                >
+                  {V1_TEXTS.map((t) => (
                     <button
                       key={t.key}
                       type="button"
-                      aria-pressed={tone === t.key}
-                      onClick={() => setTone(t.key)}
-                      className={`${styles.version} ${tone === t.key ? styles.versionOn : ''}`}
+                      aria-pressed={v1Text === t.key}
+                      aria-controls={
+                        t.key === "custom" ? "custom-text" : undefined
+                      }
+                      onClick={() => setV1Text(t.key)}
+                      className={`${styles.version} ${v1Text === t.key ? styles.versionOn : ""}`}
                     >
                       <span className={styles.versionLabel}>{t.label}</span>
                     </button>
                   ))}
-            </div>
-          </div>
+                </div>
+              </div>
+            )}
 
-          <div className={styles.toggleGroup}>
-            <span className={styles.toggleHeading} id="green-heading">Color</span>
-            <div className={styles.versions} role="group" aria-labelledby="green-heading">
-              {GREEN_VERSIONS.map((v) => (
-                <button
-                  key={v.key}
-                  type="button"
-                  aria-pressed={green === v.key}
-                  aria-controls={v.key === 'custom' ? 'custom-color' : undefined}
-                  onClick={() => setGreen(v.key)}
-                  className={`${styles.version} ${green === v.key ? styles.versionOn : ''}`}
-                >
-                  <span className={styles.versionLabel}>{v.label}</span>
-                  {v.hex && (
-                    <span className={styles.versionHex} style={{ color: v.color }}>
-                      {v.hex}
-                    </span>
-                  )}
-                </button>
-              ))}
+            <div className={styles.toggleGroup}>
+              <span className={styles.toggleHeading} id="badge-heading">
+                Badge
+              </span>
+              <div
+                className={styles.versions}
+                role="group"
+                aria-labelledby="badge-heading"
+              >
+                {design === "v3"
+                  ? V3_STYLES.map((s) => (
+                      <button
+                        key={s.key}
+                        type="button"
+                        aria-pressed={v3Style === s.key}
+                        onClick={() => setV3Style(s.key)}
+                        className={`${styles.version} ${v3Style === s.key ? styles.versionOn : ""}`}
+                      >
+                        <span className={styles.versionLabel}>{s.label}</span>
+                      </button>
+                    ))
+                  : BADGE_TONES.map((t) => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        aria-pressed={tone === t.key}
+                        onClick={() => setTone(t.key)}
+                        className={`${styles.version} ${tone === t.key ? styles.versionOn : ""}`}
+                      >
+                        <span className={styles.versionLabel}>{t.label}</span>
+                      </button>
+                    ))}
+              </div>
+            </div>
+
+            <div className={styles.toggleGroup}>
+              <span className={styles.toggleHeading} id="green-heading">
+                Color
+              </span>
+              <div
+                className={styles.versions}
+                role="group"
+                aria-labelledby="green-heading"
+              >
+                {GREEN_VERSIONS.map((v) => (
+                  <button
+                    key={v.key}
+                    type="button"
+                    aria-pressed={green === v.key}
+                    aria-controls={
+                      v.key === "custom" ? "custom-color" : undefined
+                    }
+                    onClick={() => setGreen(v.key)}
+                    className={`${styles.version} ${green === v.key ? styles.versionOn : ""}`}
+                  >
+                    <span className={styles.versionLabel}>{v.label}</span>
+                    {v.hex && (
+                      <span
+                        className={styles.versionHex}
+                        style={{ color: v.color }}
+                      >
+                        {v.hex}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* The fields for whichever Custom options are on, under the toggles */}
         {(customText || customColor) && (
           <div className={styles.customPanel}>
             {customText && (
-              <div id="custom-text" className={styles.copyEditor} role="group" aria-label="Custom text">
+              <div
+                id="custom-text"
+                className={styles.copyEditor}
+                role="group"
+                aria-label="Custom text"
+              >
                 <Field
                   variant="floating"
                   label="Badge"
                   value={customCopy.badge}
-                  onChange={(e) => setCopyField('badge', e.target.value)}
+                  onChange={(e) => setCopyField("badge", e.target.value)}
                   hint="Empty hides the badge"
                   className={styles.copyField}
                 />
@@ -292,12 +444,16 @@ export function ShippingOptionsShowcase() {
                   variant="floating"
                   label="Line below"
                   value={customCopy.line}
-                  onChange={(e) => setCopyField('line', e.target.value)}
+                  onChange={(e) => setCopyField("line", e.target.value)}
                   hint="Empty hides the green line"
                   className={styles.copyField}
                 />
                 {copyEdited && (
-                  <button type="button" onClick={() => setCustomCopy(DEFAULT_CUSTOM_COPY)} className={styles.resetButton}>
+                  <button
+                    type="button"
+                    onClick={() => setCustomCopy(DEFAULT_CUSTOM_COPY)}
+                    className={styles.resetButton}
+                  >
                     Reset text
                   </button>
                 )}
@@ -305,11 +461,16 @@ export function ShippingOptionsShowcase() {
             )}
 
             {customColor && (
-              <div id="custom-color" className={styles.colorEditor} role="group" aria-label="Custom color">
+              <div
+                id="custom-color"
+                className={styles.colorEditor}
+                role="group"
+                aria-label="Custom color"
+              >
                 {(
                   [
-                    ['background', 'Badge background'],
-                    ['text', 'Text (badge and line)'],
+                    ["background", "Badge background"],
+                    ["text", "Text (badge and line)"],
                   ] as const
                 ).map(([field, label]) => (
                   <label key={field} className={styles.colorField}>
@@ -321,7 +482,9 @@ export function ShippingOptionsShowcase() {
                     />
                     <span className={styles.colorText}>
                       <span className={styles.colorLabel}>{label}</span>
-                      <span className={styles.colorHex}>{customColors[field].toUpperCase()}</span>
+                      <span className={styles.colorHex}>
+                        {customColors[field].toUpperCase()}
+                      </span>
                     </span>
                   </label>
                 ))}
@@ -344,12 +507,18 @@ export function ShippingOptionsShowcase() {
         {BRANDS.map((b) => (
           <li key={b.key} className={styles.item}>
             <div className={styles.meta}>
-              <span className={styles.badge} title={b.label}>{b.shortLabel}</span>
+              <span className={styles.badge} title={b.label}>
+                {b.shortLabel}
+              </span>
             </div>
             <div className={styles.frameReset}>
               <div data-theme={b.key} className={styles.frame}>
                 <div className={styles.screen} style={screenStyle}>
-                  <ShippingOptions brand={b.key} methods={methods} defaultMethodId="express" />
+                  <ShippingOptions
+                    brand={b.key}
+                    methods={methods}
+                    defaultMethodId="express"
+                  />
                 </div>
               </div>
             </div>
@@ -357,5 +526,5 @@ export function ShippingOptionsShowcase() {
         ))}
       </ul>
     </main>
-  )
+  );
 }

@@ -19,6 +19,65 @@
   margin-bottom: var(--spacing-xl);
 }
 
+/* The title, with the Recommended / All options toggle on the right */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+
+/* Recommended | All options: two joined buttons, the chosen one black */
+.viewToggle {
+  display: flex;
+}
+
+.viewOption {
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: var(--colors-background);
+  color: var(--colors-text);
+  border: var(--border-width) solid var(--colors-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  font-family:    var(--typography-rules-headline6-font-family);
+  font-size:      var(--typography-rules-headline6-font-size);
+  line-height:    var(--typography-rules-headline6-line-height);
+  letter-spacing: var(--typography-rules-headline6-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline6-text-transform, none);
+  font-weight:    var(--typography-rules-headline6-font-weight, normal);
+}
+
+.viewOption + .viewOption {
+  margin-left: calc(var(--border-width) * -1);
+}
+
+.viewOption:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.viewOption:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.viewOption:hover {
+  background: var(--colors-surface-primary);
+}
+
+.viewOptionOn,
+.viewOptionOn:hover {
+  background: var(--colors-text);
+  color: var(--colors-text-inverse);
+}
+
+.viewOption:focus-visible {
+  position: relative;
+  z-index: var(--z-raised);
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
 .title {
   margin: 0;
   font-family:    var(--typography-rules-headline2-font-family);
