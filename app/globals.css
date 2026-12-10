@@ -93,11 +93,10 @@ html {
   --frame-color-walnut: #6b3a2a;
   --frame-color-gold:   #c9a84c;
 
-  /* ── Delivery-guarantee greens compared on /[brand]/shipping-options ──
-     (shared, not brand-themed). V1 is the themes' own
+  /* ── Delivery-guarantee green compared on /[brand]/shipping-options ──
+     (shared, not brand-themed). Dark green is the theme token
      --colors-delivery-guarantee (#166534, 7.1:1). */
-  --delivery-guarantee-green-current: #00BF63;  /* live site today: 2.4:1 on white, below WCAG AA */
-  --delivery-guarantee-green-v2:      #008844;  /* same hue as Current, darkened to pass: 4.56:1 */
+  --delivery-guarantee-green-bright:  #008844;  /* brighter green that still passes on white: 4.56:1 */
 }
 
 @import '../styles/typography-tokens.css';

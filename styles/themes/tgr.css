@@ -17,6 +17,7 @@
   --tgr-mid-grey:    #808080;
   --tgr-green:       #478978;
   --tgr-forest-green:  #166534;
+  --tgr-pale-green:    #E7F3EB;
   --tgr-red:         #b6475f;
   --tgr-warning:     #f36641;
   --tgr-snow:        #f6f8fa;
@@ -55,6 +56,7 @@
   /* Status */
   --colors-success: var(--tgr-green);
   --colors-delivery-guarantee: var(--tgr-forest-green);  /* "Christmas delivery guaranteed" in shipping options */
+  --colors-delivery-guarantee-surface: var(--tgr-pale-green);  /* light badge behind the delivery-guarantee green */
   --colors-error:   var(--tgr-red);
 
   /* Footer */

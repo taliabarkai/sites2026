@@ -18,6 +18,7 @@
   --ib-off-white:   #f8f8f8;
   --ib-green:       #2b8b68;
   --ib-forest-green:  #166534;
+  --ib-pale-green:    #E7F3EB;
   --ib-red:         #bc0000;
   --ib-warning:     #f36641;
   --ib-copper:      #a3754d;
@@ -57,6 +58,7 @@
   /* Status */
   --colors-success: var(--ib-green);
   --colors-delivery-guarantee: var(--ib-forest-green);  /* "Christmas delivery guaranteed" in shipping options */
+  --colors-delivery-guarantee-surface: var(--ib-pale-green);  /* light badge behind the delivery-guarantee green */
   --colors-error:   var(--ib-red);
 
   /* Footer */

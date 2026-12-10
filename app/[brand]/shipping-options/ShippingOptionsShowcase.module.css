@@ -15,8 +15,7 @@
 .header {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  max-width: 64rem;
+  gap: var(--spacing-md);
   margin-bottom: var(--spacing-xl);
 }
 
@@ -30,51 +29,90 @@
   font-weight:    var(--typography-rules-headline2-font-weight, normal);
 }
 
-/* The green toggle and the emoji toggle, side by side (stacked on a phone) */
+/* All the toggles in one row (wrapping only when the window is too narrow).
+   Every group stretches to the tallest, so the buttons line up. */
 .toggles {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-md);
+  align-items: stretch;
+  gap: var(--spacing-md) var(--spacing-lg);
 }
 
-/* One button per option, its label above and its value beneath (a green's
-   hex is shown in that green) */
+/* Each toggle: a heading over its joined buttons */
+.toggleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+}
+
+.toggleHeading {
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-headline6-font-family);
+  font-size:      var(--typography-rules-headline6-font-size);
+  line-height:    var(--typography-rules-headline6-line-height);
+  letter-spacing: var(--typography-rules-headline6-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline6-text-transform, none);
+  font-weight:    var(--typography-rules-headline6-font-weight, normal);
+}
+
+/* A segmented control: the options joined, sharing their borders */
 .versions {
   display: flex;
-  gap: var(--spacing-xs);
+  flex: 1;
 }
 
 .version {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--spacing-xxxs);
   min-width: calc(var(--spacing-xxl) + var(--spacing-md));
-  padding: var(--spacing-xs) var(--spacing-sm);
+  min-height: calc(var(--spacing-xxl) + var(--spacing-xxxs));
+  padding: var(--spacing-xs) var(--spacing-lg);
   background: var(--colors-background);
   color: var(--colors-text);
   border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
   cursor: pointer;
   transition: border-color var(--transition-fast);
 }
 
+/* Neighbours overlap by one border, so the seam is a single line */
+.version + .version {
+  margin-left: calc(var(--border-width) * -1);
+}
+
+.version:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.version:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
 .version:hover {
+  z-index: var(--z-raised);
   border-color: var(--colors-text-secondary);
 }
 
+/* The chosen option sits above its neighbours so its whole outline shows */
 .versionOn,
 .versionOn:hover {
+  z-index: var(--z-raised);
   border-color: var(--colors-text);
   box-shadow: inset 0 0 0 var(--border-width) var(--colors-text);
 }
 
 .version:focus-visible {
+  z-index: var(--z-raised);
   outline: calc(var(--border-width) * 2) solid var(--colors-text);
   outline-offset: calc(var(--border-width) * 2);
 }
 
 .versionLabel {
+  white-space: nowrap;
   font-family:    var(--typography-rules-text2-font-family);
   font-size:      var(--typography-rules-text2-font-size);
   line-height:    var(--typography-rules-text2-line-height);
@@ -84,12 +122,64 @@
 }
 
 .versionHex {
+  white-space: nowrap;
   font-family:    var(--typography-rules-text3-font-family);
   font-size:      var(--typography-rules-text3-font-size);
   line-height:    var(--typography-rules-text3-line-height);
   letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
   text-transform: var(--typography-rules-text3-text-transform, none);
   font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+/* Custom text and Custom color: their fields, under the toggles */
+.customPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  max-width: calc(var(--spacing-xxxl) * 10);
+  padding: var(--spacing-sm);
+  background: var(--colors-background);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.copyEditor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.copyField {
+  flex: 0 1 calc(var(--spacing-xxxl) * 4);
+  min-width: calc(var(--spacing-xxxl) * 3);
+}
+
+/* Sits level with the fields */
+.resetButton {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  min-height: var(--field-min-height);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--colors-text);
+  text-decoration: underline;
+  cursor: pointer;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.resetButton:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
 }
 
 /* Mobile: stacked. Desktop: one row, scrolling sideways when the window is
@@ -266,5 +356,69 @@
 .screen {
   max-height: var(--phone-height);
   overflow-y: auto;
+  overflow-x: hidden; /* never a sideways scroll inside the phone */
   padding: var(--spacing-md) var(--spacing-sm);
+}
+
+/* Custom color: a swatch you click to pick, with its name and hex beside it */
+.colorEditor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-lg);
+}
+
+.colorField {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  cursor: pointer;
+}
+
+.colorSwatch {
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  padding: 0;
+  background: none;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.colorSwatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.colorSwatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-sm) - var(--border-width));
+}
+
+.colorSwatch:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
+.colorText {
+  display: flex;
+  flex-direction: column;
+}
+
+.colorLabel {
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+}
+
+.colorHex {
+  color: var(--colors-text-secondary);
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
 }
