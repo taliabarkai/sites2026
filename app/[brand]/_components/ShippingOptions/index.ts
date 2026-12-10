@@ -15,6 +15,7 @@ export {
   readShippingFont,
   readShippingTone,
   shippingFontStyle,
+  shippingLineFontStyle,
   shippingMethodsFor,
 } from './designs'
 export type { ShippingBar, ShippingDesign, ShippingFont, ShippingTone } from './designs'

@@ -5,11 +5,25 @@
   min-height: 100vh;
   background: var(--colors-surface-primary);
   color: var(--colors-text);
-  padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-xxl);
+  /* Mobile: no side padding, so each shipping section runs the full width
+     like the real page; only the title, controls and labels are inset */
+  padding: var(--spacing-lg) 0 var(--spacing-xxl);
+}
+
+.header,
+.rowHeading,
+.meta {
+  padding-inline: var(--spacing-sm);
 }
 
 @media (min-width: 768px) {
   .page { padding-left: var(--spacing-xl); padding-right: var(--spacing-xl); }
+
+  .header,
+  .rowHeading,
+  .meta {
+    padding-inline: 0;
+  }
 }
 
 .header {
@@ -241,6 +255,22 @@
   outline-offset: calc(var(--border-width) * 2);
 }
 
+/* Final view: each row of frames has a heading above it */
+.rowHeading {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-headline6-font-family);
+  font-size:      var(--typography-rules-headline6-font-size);
+  line-height:    var(--typography-rules-headline6-line-height);
+  letter-spacing: var(--typography-rules-headline6-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline6-text-transform, none);
+  font-weight:    var(--typography-rules-headline6-font-weight, normal);
+}
+
+.row + .rowHeading {
+  margin-top: var(--spacing-xl);
+}
+
 /* Mobile: stacked. Desktop: one row, scrolling sideways when the window is
    narrower than five phones. */
 .row {
@@ -268,8 +298,16 @@
   flex-direction: column;
   gap: var(--spacing-xs);
   flex-shrink: 0;
-  /* On a screen narrower than the phone, the phone narrows with it */
-  max-width: 100%;
+  /* Mobile: the full width of the screen */
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .item {
+    width: auto;
+    /* On a window narrower than the phone, the phone narrows with it */
+    max-width: 100%;
+  }
 }
 
 .meta {
@@ -398,18 +436,28 @@
   --typography-rules-text9-text-transform: initial;
 }
 
-/* The phone: the frame's own data-theme restyles everything inside it */
+/* The phone: the frame's own data-theme restyles everything inside it.
+   Mobile: the section edge to edge, as it sits on the real page; a line
+   above and below keeps it apart from the next brand */
 .frame {
-  width: var(--phone-width);
-  max-width: 100%;
+  width: 100%;
   /* Hugs its content (no empty space under the carriers); 690 is the most */
   max-height: var(--phone-height);
   overflow: hidden;
   background: var(--colors-background);
   color: var(--colors-text);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-block: var(--border-width) solid var(--border-color);
+}
+
+/* Desktop: a 375px phone with its own border, corners and shadow */
+@media (min-width: 768px) {
+  .frame {
+    width: var(--phone-width);
+    max-width: 100%;
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .screen {

@@ -148,6 +148,22 @@ export function shippingFontStyle(scale: ShippingFont): Record<string, string> {
 }
 
 /**
+ * The guarantee line's own size, apart from the corner badge: its type and
+ * padding at that scale. Unset, the line follows shippingFontStyle
+ */
+export function shippingLineFontStyle(scale: ShippingFont): Record<string, string> {
+  return {
+    ...Object.fromEntries(
+      ['font-family', 'font-size', 'line-height', 'letter-spacing', 'text-transform', 'font-weight'].map((p) => [
+        `--shipping-line-${p}`,
+        `var(--typography-rules-${scale}-${p})`,
+      ]),
+    ),
+    '--shipping-line-padding': SPACING_BY_FONT[scale].padding,
+  }
+}
+
+/**
  * The bag page's Christmas topline (`?shipbar=light`): Dark is the solid
  * delivery-guarantee green with white text, Light the pale green with the
  * dark green text — the two badge styles.

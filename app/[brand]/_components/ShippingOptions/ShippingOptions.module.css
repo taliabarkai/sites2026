@@ -183,16 +183,18 @@
   gap: var(--spacing-xxxs);
   max-width: 100%;
   margin-top: calc(var(--spacing-xxxs) / 2);
-  padding: var(--shipping-badge-padding, calc(var(--spacing-xxxs) / 2) var(--spacing-xxs));
+  /* --shipping-line-* (padding and type) size the line on its own, apart
+     from the corner badge; unset, it follows the badge's --shipping-badge-* */
+  padding: var(--shipping-line-padding, var(--shipping-badge-padding, calc(var(--spacing-xxxs) / 2) var(--spacing-xxs)));
   border-radius: var(--radius-sm);
   /* A larger scale may not fit one line on a phone: it wraps rather than run out of the card */
   white-space: normal;
-  font-family:    var(--shipping-badge-font-family, var(--typography-rules-caption2-font-family));
-  font-size:      var(--shipping-badge-font-size, var(--typography-rules-caption2-font-size));
-  line-height:    var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height));
-  letter-spacing: var(--shipping-badge-letter-spacing, var(--typography-rules-caption2-letter-spacing, normal));
-  text-transform: var(--shipping-badge-text-transform, var(--typography-rules-caption2-text-transform, none));
-  font-weight:    var(--shipping-badge-font-weight, var(--typography-rules-caption2-font-weight, normal));
+  font-family:    var(--shipping-line-font-family, var(--shipping-badge-font-family, var(--typography-rules-caption2-font-family)));
+  font-size:      var(--shipping-line-font-size, var(--shipping-badge-font-size, var(--typography-rules-caption2-font-size)));
+  line-height:    var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height)));
+  letter-spacing: var(--shipping-line-letter-spacing, var(--shipping-badge-letter-spacing, var(--typography-rules-caption2-letter-spacing, normal)));
+  text-transform: var(--shipping-line-text-transform, var(--shipping-badge-text-transform, var(--typography-rules-caption2-text-transform, none)));
+  font-weight:    var(--shipping-line-font-weight, var(--shipping-badge-font-weight, var(--typography-rules-caption2-font-weight, normal)));
 }
 
 /* ── Corner badge ── */
@@ -246,13 +248,16 @@
   color: var(--shipping-badge-text, var(--colors-delivery-guarantee));
 }
 
-/* The guarantee line as a tag: its background is its own text color at 10%,
-   so the tint always follows the brand green (or a custom text color) */
+/* The guarantee line as a tag is not the badge: the badge's color hooks
+   don't reach it. Its text is the delivery-guarantee color and its
+   background that same color at 10%, so the tint always follows the line */
+.lineTag {
+  --shipping-badge-background: initial;
+  --shipping-badge-text: initial;
+}
+
 .lineTag.badgeSubtle {
-  background: var(
-    --shipping-badge-background,
-    color-mix(in srgb, var(--shipping-badge-text, var(--colors-delivery-guarantee)) 10%, transparent)
-  );
+  background: color-mix(in srgb, var(--colors-delivery-guarantee) 10%, transparent);
 }
 
 .badgeSolid {
@@ -298,7 +303,7 @@
 }
 
 .lineTag .badgeIcon {
-  margin-top: calc((var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height)) - var(--spacing-sm)) / 2);
+  margin-top: calc((var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height))) - var(--spacing-sm)) / 2);
 }
 
 .badgeIcon {
