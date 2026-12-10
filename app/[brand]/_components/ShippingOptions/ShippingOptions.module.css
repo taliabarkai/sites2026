@@ -242,6 +242,15 @@
   color: var(--shipping-badge-text, var(--colors-delivery-guarantee));
 }
 
+/* The guarantee line as a tag: its background is its own text color at 10%,
+   so the tint always follows the brand green (or a custom text color) */
+.lineTag.badgeSubtle {
+  background: var(
+    --shipping-badge-background,
+    color-mix(in srgb, var(--shipping-badge-text, var(--colors-delivery-guarantee)) 10%, transparent)
+  );
+}
+
 .badgeSolid {
   background: var(--shipping-badge-background, var(--colors-delivery-guarantee));
   color: var(--shipping-badge-text, var(--colors-text-inverse));

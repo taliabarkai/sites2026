@@ -30,7 +30,7 @@ const EXPRESS: ShippingMethod = {
 /**
  * The two designs for marking the Christmas option, with their default copy
  * for the badge and the green line (both editable on the page). The Light /
- * Dark toggle only changes the badge colour, so each design shows both ways.
+ * Dark toggle only changes the badge color, so each design shows both ways.
  * v1: the corner badge carries the whole message.
  * v2: a shorter badge, plus the green guarantee line under the date.
  * v3: no corner badge; the guarantee line itself is drawn as a badge-style
@@ -130,7 +130,7 @@ type DesignKey = (typeof DESIGNS)[number]['key']
  * The delivery-guarantee greens compared by the toggle. Dark green is each
  * theme's own `--colors-delivery-guarantee`; Green comes from globals.css
  * (`--delivery-guarantee-green-*`). `hex` is only the label printed under each
- * toggle — keep it in step with the CSS. Custom opens two colour pickers.
+ * toggle — keep it in step with the CSS. Custom opens two color pickers.
  */
 const GREEN_VERSIONS = [
   {
@@ -150,23 +150,23 @@ const GREEN_VERSIONS = [
 
 type GreenKey = (typeof GREEN_VERSIONS)[number]['key']
 
-/** The recommended combination, shown on its own in the Recommended view */
+/** The final combination, shown on its own in the Final view: V3, the line on its background, in Text 2 */
 const RECOMMENDED = {
-  design: 'v1',
+  design: 'v3',
   v1Text: 'arrives',
   tone: 'light',
   v3Style: 'background',
   green: 'dark',
-  fontSize: 'text4',
+  fontSize: 'text2',
 } as const
 
 /**
- * Recommended: only the recommended combination, no controls — what the page
- * opens on. All options: the toggles, to explore every version.
+ * Final: only the final combination, no controls — what the page opens on.
+ * Options: the toggles, to explore every version.
  */
 const VIEWS = [
-  { key: 'recommended', label: 'Recommended' },
-  { key: 'options', label: 'All options' },
+  { key: 'recommended', label: 'Final' },
+  { key: 'options', label: 'Options' },
 ] as const
 
 type ViewKey = (typeof VIEWS)[number]['key']
@@ -181,7 +181,7 @@ type CustomColors = { background: string; text: string }
 /**
  * What the custom pickers start on: the light badge as the themes draw it
  * (the pale green and the dark green). These are only the pickers' starting
- * values — a colour picker needs a hex, it cannot start from a CSS variable.
+ * values — a color picker needs a hex, it cannot start from a CSS variable.
  */
 const DEFAULT_CUSTOM_COLORS: CustomColors = {
   background: '#E7F3EB',
@@ -191,9 +191,9 @@ const DEFAULT_CUSTOM_COLORS: CustomColors = {
 /**
  * The shipping step at mobile size (375 × 690 at most), once per brand, side
  * by side — each frame carries its own data-theme, so all five themes show at
- * once. It opens on the recommended combination; All options brings up the
+ * once. It opens on the final combination; Options brings up the
  * toggles that swap the design (v1 / v2 / v3), the wording (v1 only), the
- * badge (light / dark) and the colour in every frame.
+ * badge (light / dark) and the color in every frame.
  */
 export function ShippingOptionsShowcase() {
   const [view, setView] = useState<ViewKey>('recommended')
@@ -203,12 +203,12 @@ export function ShippingOptionsShowcase() {
   const [v3Style, setV3Style] = useState<V3StyleKey>('background')
   const [green, setGreen] = useState<GreenKey>('dark')
   const [fontSize, setFontSize] = useState<FontSizeKey>('text4')
-  // Kept while switching around, so a custom wording or colour is never lost
+  // Kept while switching around, so a custom wording or color is never lost
   const [customCopy, setCustomCopy] = useState(DEFAULT_CUSTOM_COPY)
   const [customColors, setCustomColors] = useState(DEFAULT_CUSTOM_COLORS)
 
-  // What the frames show: the recommended combination, or the toggles' choice.
-  // The toggles keep their own state, so All options picks up where it was left
+  // What the frames show: the final combination, or the toggles' choice.
+  // The toggles keep their own state, so Options picks up where it was left
   const recommended = view === 'recommended'
   const shown: {
     design: DesignKey
@@ -288,7 +288,7 @@ export function ShippingOptionsShowcase() {
                 type="button"
                 aria-pressed={view === v.key}
                 onClick={() => setView(v.key)}
-                title={v.key === 'recommended' ? 'V1 · Arrives by Christmas · Light · Dark green' : undefined}
+                title={v.key === 'recommended' ? 'V3 · With background · Dark green · Text 2' : undefined}
                 className={`${styles.viewOption} ${view === v.key ? styles.viewOptionOn : ''}`}
               >
                 {v.label}

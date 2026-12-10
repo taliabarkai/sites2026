@@ -28,7 +28,7 @@ const OTHER_DESIGNS = SHIPPING_DESIGNS.filter((d) => !SHIPPING_DESIGN_OPTIONS.so
  * Demo controls for the bag page's Shipping Options: Option 1 (recommended)
  * and Option 2 (V3, line with background) side by side for a quick switch,
  * Other for the rest of the designs from /[brand]/shipping-options, the
- * badge's colour (light or dark) and font size, and the topline's colour. All in the URL
+ * badge's color (light or dark) and font size, and the topline's color. All in the URL
  * (`?shipdesign=v2&shiptone=dark&shipfont=text2`).
  * Only in the flows that choose shipping in the bag.
  *
@@ -51,7 +51,7 @@ export function ShippingDesignToggle({
   const font = readShippingFont(searchParams)
   const bar = readShippingBar(searchParams)
   const tone = readShippingTone(searchParams)
-  // Without Shipping Options in the bag, only the topline's colour is left to switch
+  // Without Shipping Options in the bag, only the topline's color is left to switch
   const shippingInCart = getFlowConfig(readFlow(searchParams)).shipping === 'cart'
   if (!shippingInCart && inPage) return null
 
@@ -68,7 +68,7 @@ export function ShippingDesignToggle({
   const barLabel = SHIPPING_BARS.find((b) => b.value === bar)!.label
 
   const topline = (
-    <Dropdown label={`Topline: ${barLabel}`} title="Christmas topline colour" className={chip}>
+    <Dropdown label={`Topline: ${barLabel}`} title="Christmas topline color" className={chip}>
       {(close) => (
         <div className={`${styles.scenarioRow} ${styles.scenarioList}`}>
           {SHIPPING_BARS.map((b) => (
@@ -129,7 +129,7 @@ export function ShippingDesignToggle({
 
       <Dropdown
         label={`Badge: ${SHIPPING_TONES.find((t) => t.value === tone)!.label}`}
-        title="Badge and line colour"
+        title="Badge and line color"
         className={chip}
       >
         {(close) => (
