@@ -12,7 +12,6 @@
 }
 
 .header,
-.rowHeading,
 .meta {
   padding-inline: var(--spacing-sm);
 }
@@ -21,7 +20,6 @@
   .page { padding-left: var(--spacing-xl); padding-right: var(--spacing-xl); }
 
   .header,
-  .rowHeading,
   .meta {
     padding-inline: 0;
   }
@@ -231,6 +229,30 @@
   min-width: calc(var(--spacing-xxxl) * 3);
 }
 
+/* Final: Show badge, a checkbox with its label beside it */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--field-min-height);
+  color: var(--colors-text);
+  cursor: pointer;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.checkboxInput {
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  margin: 0;
+  accent-color: var(--colors-text);
+  cursor: pointer;
+}
+
 /* Sits level with the fields */
 .resetButton {
   align-self: flex-start;
@@ -254,22 +276,6 @@
 .resetButton:focus-visible {
   outline: calc(var(--border-width) * 2) solid var(--colors-text);
   outline-offset: calc(var(--border-width) * 2);
-}
-
-/* Final view: each row of frames has a heading above it */
-.rowHeading {
-  margin: 0 0 var(--spacing-sm);
-  color: var(--colors-text);
-  font-family:    var(--typography-rules-headline6-font-family);
-  font-size:      var(--typography-rules-headline6-font-size);
-  line-height:    var(--typography-rules-headline6-line-height);
-  letter-spacing: var(--typography-rules-headline6-letter-spacing, normal);
-  text-transform: var(--typography-rules-headline6-text-transform, none);
-  font-weight:    var(--typography-rules-headline6-font-weight, normal);
-}
-
-.row + .rowHeading {
-  margin-top: var(--spacing-xl);
 }
 
 /* Mobile: stacked. Desktop: one row, scrolling sideways when the window is

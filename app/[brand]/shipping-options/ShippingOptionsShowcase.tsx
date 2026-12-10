@@ -197,28 +197,22 @@ const RECOMMENDED = {
   methodScope: 'all',
 } as const
 
-/**
- * Final, second row: the same line tag (reading "Arrives by Christmas"),
- * plus a black "Guaranteed" badge in each card's top-right corner
- */
-const BADGE_OPTION: Partial<ShippingMethod> = {
-  guarantee: 'Arrives by Christmas',
-  guaranteeStyle: { tone: 'subtle', withGiftIcon: true },
-  badge: { text: 'Guaranteed', tone: 'solid' },
+/** Final's Content defaults: with the badge on, the line reads "Arrives by Christmas" */
+const FINAL_COPY = {
+  line: 'Guaranteed Delivery by Christmas',
+  lineWithBadge: 'Arrives by Christmas',
+  badge: 'Guaranteed',
 }
-const BADGE_OPTION_METHODS: ShippingMethod[] = [
-  { ...FREE, ...BADGE_OPTION },
-  { ...EXPRESS, ...BADGE_OPTION },
-]
-/** Black badge: the theme's text color behind inverse text */
-const BADGE_OPTION_STYLE = {
+
+/** Final, Show badge: a black badge (the theme's text color behind inverse text) in Text 4 */
+const FINAL_BADGE_STYLE = {
   '--shipping-badge-background': 'var(--colors-text)',
   '--shipping-badge-text': 'var(--colors-text-inverse)',
   // The badge in Text 4, with the tighter padding to match
   ...shippingFontStyle('text4'),
 } as CSSProperties
 
-/** Final: the line text's size, in both rows (the badge stays Text 4) */
+/** Final: the line text's size (the badge stays Text 4) */
 const FINAL_LINE_FONTS = [
   { key: 'text2', label: 'Text 2' },
   { key: 'text4', label: 'Text 4' },
@@ -290,6 +284,14 @@ export function ShippingOptionsShowcase() {
   const [finalIconSize, setFinalIconSize] = useState<FinalIconSizeKey>('16')
   // Final: the line's text color (its 10% background follows), in both rows
   const [finalLineColor, setFinalLineColor] = useState(FINAL_LINE_COLOR)
+  // Final: Show badge, and the Content fields. Null until typed in, so the
+  // line follows the badge (Guaranteed Delivery / Arrives by Christmas)
+  const [finalShowBadge, setFinalShowBadge] = useState(false)
+  const [finalLineText, setFinalLineText] = useState<string | null>(null)
+  const [finalBadgeText, setFinalBadgeText] = useState<string | null>(null)
+  const finalLine = finalLineText ?? (finalShowBadge ? FINAL_COPY.lineWithBadge : FINAL_COPY.line)
+  const finalBadge = finalBadgeText ?? FINAL_COPY.badge
+  const finalCopyEdited = finalLineText !== null || finalBadgeText !== null
   const finalLineStyle = {
     ...shippingLineFontStyle(finalLineFont),
     '--shipping-icon-size': FINAL_ICON_SIZES.find((s) => s.key === finalIconSize)!.size,
@@ -366,11 +368,23 @@ export function ShippingOptionsShowcase() {
     guaranteeWithGiftIcon: shown.design === 'v2',
     badge: text.badge.trim() ? { text: text.badge, tone: badgeTone, withGiftIcon: shown.design !== 'v2' } : undefined,
   }
-  const methods: ShippingMethod[] = [
-    // Express only: Free Shipping shows no guarantee, neither badge nor line
-    shown.methodScope === 'all' ? { ...FREE, ...christmas } : FREE,
-    { ...EXPRESS, ...christmas },
-  ]
+  // Final: the line as a tag, and the badge when Show badge is on. An empty
+  // field hides that piece
+  const finalChristmas: Partial<ShippingMethod> = {
+    guarantee: finalLine.trim() || undefined,
+    guaranteeStyle: { tone: 'subtle', withGiftIcon: true },
+    badge: finalShowBadge && finalBadge.trim() ? { text: finalBadge, tone: 'solid' } : undefined,
+  }
+  const methods: ShippingMethod[] = recommended
+    ? [
+        { ...FREE, ...finalChristmas },
+        { ...EXPRESS, ...finalChristmas },
+      ]
+    : [
+        // Express only: Free Shipping shows no guarantee, neither badge nor line
+        shown.methodScope === 'all' ? { ...FREE, ...christmas } : FREE,
+        { ...EXPRESS, ...christmas },
+      ]
 
   // Set inside the themed frame, so it wins over the theme's own value. Dark
   // green sets nothing, so the theme's token shows through. Custom paints the
@@ -391,12 +405,12 @@ export function ShippingOptionsShowcase() {
       : {}),
     // The badge's type, with padding to match
     ...shippingFontStyle(shown.fontSize),
-    ...(recommended ? finalLineStyle : {}),
+    ...(recommended ? { ...(finalShowBadge ? FINAL_BADGE_STYLE : {}), ...finalLineStyle } : {}),
   } as CSSProperties
 
   // One frame per brand, in a row
-  const renderRow = (rowMethods: ShippingMethod[], rowStyle: CSSProperties, labelledBy?: string) => (
-    <ul className={styles.row} aria-labelledby={labelledBy}>
+  const renderRow = (rowMethods: ShippingMethod[], rowStyle: CSSProperties) => (
+    <ul className={styles.row} aria-label="Shipping options by brand">
       {BRANDS.map((b) => (
         <li key={b.key} className={styles.item}>
           <div className={styles.meta}>
@@ -439,6 +453,19 @@ export function ShippingOptionsShowcase() {
 
         {recommended && (
           <div className={styles.toggles}>
+            <div className={styles.toggleGroup}>
+              <span className={styles.toggleHeading}>Badge</span>
+              <label className={styles.checkbox}>
+                <input
+                  type="checkbox"
+                  checked={finalShowBadge}
+                  onChange={(e) => setFinalShowBadge(e.target.checked)}
+                  className={styles.checkboxInput}
+                />
+                Show badge
+              </label>
+            </div>
+
             <div className={styles.toggleGroup}>
               <span className={styles.toggleHeading} id="final-line-heading">
                 Line text
@@ -504,6 +531,46 @@ export function ShippingOptionsShowcase() {
                   </button>
                 )}
               </div>
+            </div>
+          </div>
+        )}
+
+        {recommended && (
+          <div className={styles.toggleGroup}>
+            <span className={styles.toggleHeading} id="final-content-heading">
+              Content
+            </span>
+            <div className={styles.copyEditor} role="group" aria-labelledby="final-content-heading">
+              <Field
+                variant="floating"
+                label="Line"
+                value={finalLine}
+                onChange={(e) => setFinalLineText(e.target.value)}
+                hint="Empty hides the line"
+                className={styles.copyField}
+              />
+              {finalShowBadge && (
+                <Field
+                  variant="floating"
+                  label="Badge"
+                  value={finalBadge}
+                  onChange={(e) => setFinalBadgeText(e.target.value)}
+                  hint="Empty hides the badge"
+                  className={styles.copyField}
+                />
+              )}
+              {finalCopyEdited && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFinalLineText(null)
+                    setFinalBadgeText(null)
+                  }}
+                  className={styles.resetButton}
+                >
+                  Reset text
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -796,21 +863,7 @@ export function ShippingOptionsShowcase() {
         )}
       </header>
 
-      {recommended && (
-        <h2 className={styles.rowHeading} id="row-final">
-          Final
-        </h2>
-      )}
-      {renderRow(methods, screenStyle, recommended ? 'row-final' : undefined)}
-
-      {recommended && (
-        <>
-          <h2 className={styles.rowHeading} id="row-badge">
-            Option with badge
-          </h2>
-          {renderRow(BADGE_OPTION_METHODS, { ...BADGE_OPTION_STYLE, ...finalLineStyle }, 'row-badge')}
-        </>
-      )}
+      {renderRow(methods, screenStyle)}
     </main>
   )
 }
