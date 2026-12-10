@@ -226,6 +226,10 @@ const FINAL_LINE_FONTS = [
 
 type FinalLineFontKey = (typeof FINAL_LINE_FONTS)[number]['key']
 
+/** Final: the line's starting color, the same in every brand */
+// Lowercase, as a color input gives its value back
+const FINAL_LINE_COLOR = '#00702b'
+
 /** Final: the gift icon's size. 20px has no spacing token of its own: 8px + 12px */
 const FINAL_ICON_SIZES = [
   { key: '16', label: '16px', size: 'var(--spacing-sm)' },
@@ -264,8 +268,9 @@ const DEFAULT_CUSTOM_COLORS: CustomColors = {
 }
 
 /**
- * The shipping step at mobile size (375 × 690 at most), once per brand, side
- * by side — each frame carries its own data-theme, so all five themes show at
+ * The shipping step once per brand: full width on mobile, and on desktop
+ * at its real width (520px, 690 tall at most), side by side — each frame
+ * carries its own data-theme, so all five themes show at
  * once. It opens on the final combination; Options brings up the
  * toggles that swap the design (v1 / v2 / v3), the wording (v1 only), the
  * badge (light / dark) and the color in every frame.
@@ -283,9 +288,12 @@ export function ShippingOptionsShowcase() {
   const [finalLineFont, setFinalLineFont] = useState<FinalLineFontKey>('text2')
   // Final: the line's own size, apart from the badge
   const [finalIconSize, setFinalIconSize] = useState<FinalIconSizeKey>('16')
+  // Final: the line's text color (its 10% background follows), in both rows
+  const [finalLineColor, setFinalLineColor] = useState(FINAL_LINE_COLOR)
   const finalLineStyle = {
     ...shippingLineFontStyle(finalLineFont),
     '--shipping-icon-size': FINAL_ICON_SIZES.find((s) => s.key === finalIconSize)!.size,
+    '--colors-delivery-guarantee': finalLineColor,
   } as CSSProperties
   const [methodScope, setMethodScope] = useState<MethodScopeKey>('all')
   // Kept while switching around, so a custom wording or color is never lost
@@ -466,6 +474,35 @@ export function ShippingOptionsShowcase() {
                     <span className={styles.versionLabel}>{s.label}</span>
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div className={styles.toggleGroup}>
+              <span className={styles.toggleHeading} id="final-color-heading">
+                Line color
+              </span>
+              <div className={styles.colorEditor} role="group" aria-labelledby="final-color-heading">
+                <label className={styles.colorField}>
+                  <input
+                    type="color"
+                    value={finalLineColor}
+                    onChange={(e) => setFinalLineColor(e.target.value)}
+                    className={styles.colorSwatch}
+                  />
+                  <span className={styles.colorText}>
+                    <span className={styles.colorLabel}>Text (background at 10%)</span>
+                    <span className={styles.colorHex}>{finalLineColor.toUpperCase()}</span>
+                  </span>
+                </label>
+                {finalLineColor !== FINAL_LINE_COLOR && (
+                  <button
+                    type="button"
+                    onClick={() => setFinalLineColor(FINAL_LINE_COLOR)}
+                    className={styles.resetButton}
+                  >
+                    Reset color
+                  </button>
+                )}
               </div>
             </div>
           </div>

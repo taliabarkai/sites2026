@@ -1,6 +1,7 @@
 .page {
-  /* The phone the frames emulate — a device size, not a design token */
-  --phone-width: 375px;
+  /* The section's width on the desktop page, and the most a frame is
+     allowed to grow tall — page sizes, not design tokens */
+  --section-width: 520px;
   --phone-height: 690px;
   min-height: 100vh;
   background: var(--colors-surface-primary);
@@ -290,6 +291,16 @@
     gap: var(--spacing-lg);
     overflow-x: auto;
     padding-bottom: var(--spacing-sm);
+    /* A carousel: the row runs past the page padding to the window's right
+       edge, so the next brand peeks in instead of being cut at the margin;
+       the padding keeps the same space after the last one */
+    margin-right: calc(var(--spacing-xl) * -1);
+    padding-right: var(--spacing-xl);
+    scroll-snap-type: x proximity;
+  }
+
+  .row > .item {
+    scroll-snap-align: start;
   }
 }
 
@@ -449,10 +460,11 @@
   border-block: var(--border-width) solid var(--border-color);
 }
 
-/* Desktop: a 375px phone with its own border, corners and shadow */
+/* Desktop: the section at its real desktop width (520px), with its own
+   border, corners and shadow */
 @media (min-width: 768px) {
   .frame {
-    width: var(--phone-width);
+    width: var(--section-width);
     max-width: 100%;
     border: var(--border-width) solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -463,8 +475,15 @@
 .screen {
   max-height: var(--phone-height);
   overflow-y: auto;
-  overflow-x: hidden; /* never a sideways scroll inside the phone */
-  padding: var(--spacing-md) var(--spacing-sm);
+  overflow-x: hidden; /* never a sideways scroll inside the section */
+  /* Inside each section: 16px on mobile, 24px on desktop */
+  padding: var(--spacing-sm);
+}
+
+@media (min-width: 768px) {
+  .screen {
+    padding: var(--spacing-md);
+  }
 }
 
 /* Custom color: a swatch you click to pick, with its name and hex beside it */

@@ -340,7 +340,8 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  padding: var(--spacing-md) var(--spacing-sm);
+  /* 12px top and bottom, 16px at the sides */
+  padding: var(--spacing-xs) var(--spacing-sm);
   background: var(--colors-surface-primary);
   border-radius: var(--radius-sm);
 }
