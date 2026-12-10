@@ -212,10 +212,13 @@ const FINAL_BADGE_STYLE = {
   ...shippingFontStyle('text4'),
 } as CSSProperties
 
-/** Final: the line text's size (the badge stays Text 4) */
+/**
+ * Final: the line text's size (the badge stays Text 4). Picking one also
+ * sets the icon to go with it: 20px for Text 2, 16px for Text 4
+ */
 const FINAL_LINE_FONTS = [
-  { key: 'text2', label: 'Text 2' },
-  { key: 'text4', label: 'Text 4' },
+  { key: 'text2', label: 'Text 2', iconSize: '20' },
+  { key: 'text4', label: 'Text 4', iconSize: '16' },
 ] as const
 
 type FinalLineFontKey = (typeof FINAL_LINE_FONTS)[number]['key']
@@ -281,7 +284,7 @@ export function ShippingOptionsShowcase() {
   const [fontSize, setFontSize] = useState<FontSizeKey>('text4')
   const [finalLineFont, setFinalLineFont] = useState<FinalLineFontKey>('text2')
   // Final: the line's own size, apart from the badge
-  const [finalIconSize, setFinalIconSize] = useState<FinalIconSizeKey>('16')
+  const [finalIconSize, setFinalIconSize] = useState<FinalIconSizeKey>('20')
   // Final: the line's text color (its 10% background follows), in both rows
   const [finalLineColor, setFinalLineColor] = useState(FINAL_LINE_COLOR)
   // Final: Show badge, and the Content fields. Null until typed in, so the
@@ -476,7 +479,10 @@ export function ShippingOptionsShowcase() {
                     key={f.key}
                     type="button"
                     aria-pressed={finalLineFont === f.key}
-                    onClick={() => setFinalLineFont(f.key)}
+                    onClick={() => {
+                      setFinalLineFont(f.key)
+                      setFinalIconSize(f.iconSize)
+                    }}
                     className={`${styles.version} ${finalLineFont === f.key ? styles.versionOn : ''}`}
                   >
                     <span className={styles.versionLabel}>{f.label}</span>
