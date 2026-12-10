@@ -29,6 +29,8 @@ import { flowProductFor, livePreviewProductFor, renderedTemplateFor } from '../.
 import { isFinalFlow, isPocFlow, personalizationFlowOf } from '../../_config/personalizationFlows'
 import { isNestedDrawerProduct, isFreePreviewProduct, readToplineMode, TOPLINE_PROMO } from '../../_config/demoParams'
 import { CartNoteToggle } from './CartNoteToggle'
+import { ShippingDesignToggle } from './ShippingDesignToggle'
+import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { ArVersionToggle } from './ArVersionToggle'
 import { MUSIC_MEMORIES_PRODUCT_IDS } from '../../_config/viewInRoomDemo'
@@ -251,6 +253,9 @@ export function Header({
       {isFreePreviewPdp && <UspStripToggle className={styles.cartSizeToggle} />}
       {isViewInRoomPdp && <ArVersionToggle className={styles.cartSizeToggle} />}
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}
+      {/* The bag page's Shipping Options: the designs from /[brand]/shipping-options */}
+      {/* Desktop only: on mobile it sits in the page, over the Shipping Options it changes */}
+      {isCartPage && <ShippingDesignToggle className={styles.cartSizeToggle} wrapperClassName={styles.desktopOnlyControl} />}
     </>
   ) : null
   const demoBar = demoControls && <div className={styles.demoBar}>{demoControls}</div>
@@ -276,6 +281,22 @@ export function Header({
     )
   }
 
+  // The bag page's Christmas shipping bar sticks with the header bar under it;
+  // its height is published so the bag's sticky summary column clears it
+  const christmasBarRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = christmasBarRef.current
+    const root = document.documentElement
+    if (!isCartPage || !bar) return
+    const sync = () => root.style.setProperty('--header-christmas-bar-height', `${bar.offsetHeight}px`)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--header-christmas-bar-height')
+    }
+  }, [isCartPage])
   /* ── Default & transparent modes ── */
   const shellClass = [
     styles.shell,
@@ -344,6 +365,15 @@ export function Header({
         </div>
         {/* The final flows: the promo bar under the header bar, in the theme's promo colors */}
         {promoBarShown && <div ref={promoRef}><Topline promoCenter={TOPLINE_PROMO} variant="promo" /></div>}
+        {/* The bag page: the Christmas shipping promise, in the delivery-guarantee green */}
+        {isCartPage && (
+          <div
+            ref={christmasBarRef}
+            className={`${styles.christmasBar} ${readShippingBar(searchParams) === 'light' ? styles.christmasBarLight : ''}`}
+          >
+            <p>GUARANTEED CHRISTMAS SHIPPING MESSAGE GOES HERE</p>
+          </div>
+        )}
       </div>
 
       {/* Always in the DOM: the CSS transform drives show/hide so the panel

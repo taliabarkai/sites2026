@@ -859,3 +859,47 @@
   top: calc(var(--header-promo-offset, 0px) * -1);
   transform: none;
 }
+
+/* The bag page's Christmas shipping bar, under the header bar and sticky with it */
+.christmasBar {
+  background: var(--colors-delivery-guarantee);
+  color: var(--colors-text-inverse);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  text-align: center;
+}
+
+/* Light: the pale green with the dark green text, as the light badge */
+.christmasBarLight {
+  background: var(--colors-delivery-guarantee-surface);
+  color: var(--colors-delivery-guarantee);
+}
+
+.christmasBar p {
+  margin: 0;
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+}
+
+/* The bag page's Shipping dropdown on mobile: in the page, centred over the
+   Shipping Options it changes (on desktop it is in the header bar) */
+.inPageControl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.inPageControl .cartSizeToggle {
+  background: var(--demo-chip-background);
+  border-color: var(--demo-chip-border);
+}
+
+@media (min-width: 1024px) {
+  .inPageControl {
+    display: none;
+  }
+}

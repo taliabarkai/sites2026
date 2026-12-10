@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePathname } from 'next/navigation'
 import { getBrandFromPathname, type BrandKey } from '../../_config/brands'
 import * as oalIcons from '@/src/components/icons/oal'
@@ -49,20 +49,27 @@ export interface ShippingBadge {
   withGiftIcon?: boolean
 }
 
+/**
+ * The recommended Christmas design (V1 on /[brand]/shipping-options): both
+ * methods arrive in time, so both carry the light "Arrives by Christmas"
+ * badge with the gift icon, in the theme's own dark green. No line below.
+ */
+const ARRIVES_BY_CHRISTMAS: ShippingBadge = { text: 'Arrives by Christmas', tone: 'subtle', withGiftIcon: true }
+
 export const DEFAULT_SHIPPING_METHODS: ShippingMethod[] = [
   {
     id: 'free',
     name: 'Free Shipping',
     estimate: 'Get it by Tue, Dec 22 - Wed, Dec 23',
     price: 0,
+    badge: ARRIVES_BY_CHRISTMAS,
   },
   {
     id: 'express',
     name: 'Express Shipping',
     estimate: 'Get it by Thu, Dec 17 - Fri, Dec 18',
     price: 14.95,
-    guarantee: 'Guaranteed Delivery by Christmas',
-    badge: { text: 'Arrives by Christmas', tone: 'solid', withGiftIcon: true },
+    badge: ARRIVES_BY_CHRISTMAS,
   },
 ]
 
@@ -88,6 +95,12 @@ export interface ShippingOptionsProps {
   showShipTo?: boolean
   methods?: ShippingMethod[]
   defaultMethodId?: string
+  /**
+   * The chosen method, when the page keeps it (e.g. the cart, whose total
+   * depends on it). Leave out to let the component keep it itself.
+   */
+  selectedMethodId?: string
+  onMethodChange?: (id: string) => void
   /** The shipment-protection card */
   showProtection?: boolean
   protectionPrice?: number
@@ -106,6 +119,8 @@ export function ShippingOptions({
   showShipTo = false,
   methods = DEFAULT_SHIPPING_METHODS,
   defaultMethodId,
+  selectedMethodId,
+  onMethodChange,
   showProtection = true,
   protectionPrice = 3,
   protectionDescription = 'Covers damage, loss & theft',
@@ -116,9 +131,71 @@ export function ShippingOptions({
   const { CheckmarkIcon, DeliveryBoxIcon, GiftIcon, TooltipIcon } = BRAND_ICONS[brand]
 
   const id = useId()
-  const [selected, setSelected] = useState(defaultMethodId ?? methods[0]?.id)
+  const [ownSelected, setOwnSelected] = useState(defaultMethodId ?? methods[0]?.id)
+  const selected = selectedMethodId ?? ownSelected
+  const setSelected = (methodId: string) => {
+    setOwnSelected(methodId)
+    onMethodChange?.(methodId)
+  }
   const [isProtected, setIsProtected] = useState(defaultProtected)
   const [tipOpen, setTipOpen] = useState(false)
+
+  // The badge floats in the card's corner over the regular padding. Only where
+  // it would run into a method's name (a long badge, a narrow card) do the
+  // cards start lower — all of them, so they stay alike. Measured, since it
+  // depends on the brand's fonts.
+  const methodsRef = useRef<HTMLDivElement>(null)
+  const [crowded, setCrowded] = useState(false)
+  // The tallest badge, so a card can start below one that wrapped
+  const [badgeHeight, setBadgeHeight] = useState(0)
+  useLayoutEffect(() => {
+    const root = methodsRef.current
+    if (!root) return
+    const measure = () => {
+      let next = false
+      let tallest = 0
+      root.querySelectorAll<HTMLElement>('[data-method-id]').forEach((card) => {
+        const badge = card.querySelector<HTMLElement>('[data-badge]')
+        const name = card.querySelector<HTMLElement>('[data-method-name]')
+        if (!badge || !name) return
+        tallest = Math.max(tallest, badge.offsetHeight)
+        const style = getComputedStyle(card)
+        const gap = parseFloat(style.columnGap) || 0
+        const badgeLeft = badge.getBoundingClientRect().left
+        // Text, not boxes: a box spans the whole column
+        const textRight = (el: Element) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return range.getBoundingClientRect().right
+        }
+        // Beside the name: the badge runs into it
+        if (badgeLeft < textRight(name) + gap) next = true
+        // A badge that wrapped may reach down to the date line. Where that
+        // line would sit with the regular padding, whatever the card has now
+        const line = card.querySelector<HTMLElement>('[data-method-line]')
+        if (line) {
+          const lineTop =
+            line.getBoundingClientRect().top -
+            card.getBoundingClientRect().top -
+            parseFloat(style.paddingTop) +
+            parseFloat(style.paddingBottom)
+          if (badge.offsetHeight > lineTop && badgeLeft < textRight(line) + gap) next = true
+        }
+      })
+      setCrowded(next)
+      setBadgeHeight(tallest)
+    }
+    measure()
+    // Again once the brand's fonts are in, since they change the name's width
+    document.fonts?.ready.then(measure)
+    // The cards, and each badge and name: a new font size changes the badge
+    // without changing the cards' width
+    const observer = new ResizeObserver(measure)
+    observer.observe(root)
+    root.querySelectorAll('[data-badge], [data-method-name]').forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+    // The chosen name is bold, so a change of choice can change its width
+  }, [methods, selected])
 
   return (
     <section className={styles.root} aria-labelledby={`${id}-title`}>
@@ -132,16 +209,23 @@ export function ShippingOptions({
         )}
       </div>
 
-      <div className={styles.methods} role="radiogroup" aria-labelledby={`${id}-title`}>
+      <div
+        ref={methodsRef}
+        className={styles.methods}
+        role="radiogroup"
+        aria-labelledby={`${id}-title`}
+        style={badgeHeight ? ({ '--shipping-badge-height': `${badgeHeight}px` } as CSSProperties) : undefined}
+      >
         {methods.map((m) => {
           const isSelected = m.id === selected
           return (
             <label
               key={m.id}
+              data-method-id={m.id}
               className={[
                 styles.method,
                 isSelected && styles.methodSelected,
-                m.badge && styles.methodWithBadge,
+                m.badge && (crowded ? styles.methodWithBadge : styles.methodBadgeFloat),
                 m.guarantee && m.guaranteeStyle && styles.methodTagged,
               ]
                 .filter(Boolean)
@@ -149,6 +233,7 @@ export function ShippingOptions({
             >
               {m.badge && (
                 <span
+                  data-badge
                   className={`${styles.badge} ${TONE_CLASS[m.badge.tone]}`}
                   title={m.badge.text}
                 >
@@ -168,8 +253,12 @@ export function ShippingOptions({
                 {isSelected && <CheckmarkIcon className={styles.radioCheck} />}
               </span>
               <span className={styles.methodInfo}>
-                <span className={styles.methodName}>{m.name}</span>
-                <span className={styles.methodLine}>{m.estimate}</span>
+                <span data-method-name className={styles.methodName}>
+                  {m.name}
+                </span>
+                <span data-method-line className={styles.methodLine}>
+                  {m.estimate}
+                </span>
                 {m.guarantee && !m.guaranteeStyle && <span className={styles.methodGuarantee}>{m.guarantee}</span>}
                 {m.note && <span className={styles.methodLine}>{m.note}</span>}
               </span>

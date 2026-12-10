@@ -141,7 +141,8 @@
   .rightCol {
     grid-area: right;
     position: sticky;
-    top: var(--sticky-top);
+    /* Clears the Christmas shipping bar that sticks under the header */
+    top: calc(var(--sticky-top) + var(--header-christmas-bar-height, 0px));
     align-self: start;
   }
 }
@@ -680,127 +681,6 @@
     padding: var(--spacing-md) 0 0 0;
     margin-bottom: 0;
   }
-}
-
-.shippingSectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
-}
-
-.shipTo {
-  font-family: var(--typography-rules-text3-font-family);
-  font-size: var(--typography-rules-text3-font-size);
-  line-height: var(--typography-rules-text3-line-height);
-  color: var(--colors-text-secondary);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xxxs);
-}
-
-@media (min-width: 1024px) {
-  .shipTo {
-    display: none;
-  }
-}
-
-.shippingOptions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxs);
-  margin-bottom: var(--spacing-sm);
-}
-
-.shippingOption {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-}
-
-.shippingOptionSelected {
-  border-color: var(--colors-text);
-}
-
-.radioInput {
-  flex-shrink: 0;
-  margin-top: 2px;
-  accent-color: var(--colors-text);
-  cursor: pointer;
-}
-
-.shippingOptionContent {
-  display: flex;
-  flex: 1;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--spacing-xs);
-}
-
-.shippingOptionInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.shippingOptionName {
-  font-family: var(--typography-rules-text2-font-family);
-  font-size: var(--typography-rules-text2-font-size);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-  line-height: var(--typography-rules-text2-line-height);
-  color: var(--colors-text);
-}
-
-.shippingOptionDate {
-  font-family: var(--typography-rules-text3-font-family);
-  font-size: var(--typography-rules-text3-font-size);
-  line-height: var(--typography-rules-text3-line-height);
-  color: var(--colors-text-secondary);
-}
-
-.shippingOptionPrice {
-  font-family: var(--typography-rules-text2-font-family);
-  font-size: var(--typography-rules-text2-font-size);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-  line-height: var(--typography-rules-text2-line-height);
-  color: var(--colors-text);
-  white-space: nowrap;
-}
-
-.shippingInsurance {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xxxs);
-  margin-bottom: var(--spacing-xs);
-  font-family: var(--typography-rules-text3-font-family);
-  font-size: var(--typography-rules-text3-font-size);
-  line-height: var(--typography-rules-text3-line-height);
-  color: var(--colors-text-secondary);
-}
-
-.insuranceIcon {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  color: var(--colors-success);
-}
-
-.carriersRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.carrierLogo {
-  height: 24px;
-  width: auto;
-  object-fit: contain;
-  display: block;
 }
 
 /* ─── Promo Section ──────────────────────────────────────────────────────────── */

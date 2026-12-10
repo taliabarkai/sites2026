@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import * as oalIcons from '@/src/components/icons/oal'
 import * as mnnIcons from '@/src/components/icons/mnn'
@@ -27,6 +27,14 @@ import { getBrandFeatures, getFlowConfig } from '../_config/flow'
 import { Header } from '../_components/Header'
 import { CheckoutFooter } from '../_components/CheckoutFooter'
 import { Button } from '../_components/Button'
+import {
+  ShippingOptions,
+  readShippingDesign,
+  readShippingFont,
+  shippingFontStyle,
+  shippingMethodsFor,
+} from '../_components/ShippingOptions'
+import { ShippingDesignToggle } from '../_components/Header/ShippingDesignToggle'
 import { getBrandFromPathname } from '../_config/brands'
 import { prefixFooterColumns, prefixNavLinks, withBrandPrefix } from '../_config/brandPaths'
 import { DEFAULT_FOOTER_COLUMNS, DEFAULT_NAV_LINKS, DEFAULT_TOPLINE } from '../_config/siteContent'
@@ -441,6 +449,11 @@ function CartPageInner() {
   // Printed designs are brand-scoped and shared by every option flagged `designs`.
   const giftDesigns = BRAND_GIFT_CONFIG[brand]?.assets?.designOptions ?? []
   const giftingVariant = readGiftingVariant(searchParams)
+  // The Shipping Options design picked in the demo bar (`?shipdesign=`)
+  const shippingDesign = readShippingDesign(searchParams)
+  const shippingMethods = useMemo(() => shippingMethodsFor(shippingDesign), [shippingDesign])
+  // …and the badge's font size (`?shipfont=`), padding to match
+  const shippingFontVars = shippingFontStyle(readShippingFont(searchParams)) as CSSProperties
   const flowConfig = getFlowConfig(readFlow(searchParams))
   const features   = getBrandFeatures(brand)
 
@@ -569,7 +582,7 @@ function CartPageInner() {
   const totalOriginalValue = items.reduce((sum, item) => sum + (item.originalPrice ?? item.price), 0)
   const savings    = totalOriginalValue - subtotal
   // Only a flow that asks here can charge here.
-  const shippingCost   = flowConfig.shipping === 'cart' && selectedShipping === 'express' ? 1500 : 0
+  const shippingCost   = flowConfig.shipping === 'cart' && selectedShipping === 'express' ? 1495 : 0
   /* A markdown is a promotional discount too, so it lands on the same line
      rather than inventing a second one; the coupon adds to it when both are
      on. Zero whenever nothing in the bag carries an original price. */
@@ -659,58 +672,23 @@ function CartPageInner() {
                grid-area places it in the right column on desktop ─────── */}
           <aside className={styles.rightCol}>
 
-            {/* Shipping Options — Phase 1 only; Phases 2 and 3 ask at checkout. */}
+            {/* Shipping Options — Phase 1 only; Phases 2 and 3 ask at checkout.
+                The shared component in its recommended Christmas design; the
+                cart keeps the chosen method, since the total depends on it. */}
             {flowConfig.shipping === 'cart' && (
-            <section className={styles.shippingSection} aria-labelledby="shipping-heading">
-              <div className={styles.shippingSectionHeader}>
-                <h2 id="shipping-heading" className={styles.sectionTitle}>Shipping Options</h2>
-                <span className={styles.shipTo}>Ship to: 🇺🇸</span>
-              </div>
-
-              <div className={styles.shippingOptions} role="radiogroup" aria-label="Shipping method">
-                <label className={`${styles.shippingOption} ${selectedShipping === 'free' ? styles.shippingOptionSelected : ''}`}>
-                  <input
-                    type="radio"
-                    name="shipping"
-                    value="free"
-                    checked={selectedShipping === 'free'}
-                    onChange={() => setSelectedShipping('free')}
-                    className={styles.radioInput}
-                  />
-                  <div className={styles.shippingOptionContent}>
-                    <div className={styles.shippingOptionInfo}>
-                      <span className={styles.shippingOptionName}>Free Shipping</span>
-                      <span className={styles.shippingOptionDate}>Get it by Wed, Jun 3 – Thu, Jun 4</span>
-                    </div>
-                    <span className={styles.shippingOptionPrice}>Free</span>
-                  </div>
-                </label>
-
-                <label className={`${styles.shippingOption} ${selectedShipping === 'express' ? styles.shippingOptionSelected : ''}`}>
-                  <input
-                    type="radio"
-                    name="shipping"
-                    value="express"
-                    checked={selectedShipping === 'express'}
-                    onChange={() => setSelectedShipping('express')}
-                    className={styles.radioInput}
-                  />
-                  <div className={styles.shippingOptionContent}>
-                    <div className={styles.shippingOptionInfo}>
-                      <span className={styles.shippingOptionName}>Express Shipping</span>
-                      <span className={styles.shippingOptionDate}>Get it by Mon, May 27 – Tue, May 28</span>
-                    </div>
-                    <span className={styles.shippingOptionPrice}>$15</span>
-                  </div>
-                </label>
-              </div>
-
-              <div className={styles.carriersRow}>
-                <img src="/images/carriers/usps.svg" alt="USPS" className={styles.carrierLogo} />
-                <img src="/images/carriers/fedex.svg" alt="FedEx" className={styles.carrierLogo} />
-                <img src="/images/carriers/dhl.svg" alt="DHL" className={styles.carrierLogo} />
-              </div>
-            </section>
+            <div className={styles.shippingSection} style={shippingFontVars}>
+              {/* Mobile: the demo's design switch, over the section it changes */}
+              <ShippingDesignToggle inPage />
+              <ShippingOptions
+                brand={brand}
+                title="Shipping Options"
+                showShipTo
+                showProtection={false}
+                methods={shippingMethods}
+                selectedMethodId={selectedShipping}
+                onMethodChange={(id) => setSelectedShipping(id as 'free' | 'express')}
+              />
+            </div>
             )}
 
             {/* Order Summary */}

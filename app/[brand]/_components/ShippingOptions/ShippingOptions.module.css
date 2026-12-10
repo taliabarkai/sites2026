@@ -128,6 +128,16 @@
   font-weight:    var(--typography-rules-text1-font-weight, normal);
 }
 
+/* The chosen method's name in the bold body scale */
+.methodSelected .methodName {
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+}
+
 .methodLine {
   font-family:    var(--typography-rules-text3-font-family);
   font-size:      var(--typography-rules-text3-font-size);
@@ -169,22 +179,36 @@
   gap: var(--spacing-xxxs);
   max-width: 100%;
   margin-top: calc(var(--spacing-xxxs) / 2);
-  padding: calc(var(--spacing-xxxs) / 2) var(--spacing-xxs);
+  padding: var(--shipping-badge-padding, calc(var(--spacing-xxxs) / 2) var(--spacing-xxs));
   border-radius: var(--radius-sm);
-  white-space: nowrap;
-  font-family:    var(--typography-rules-caption2-font-family);
-  font-size:      var(--typography-rules-caption2-font-size);
-  line-height:    var(--typography-rules-caption2-line-height);
-  letter-spacing: var(--typography-rules-caption2-letter-spacing, normal);
-  text-transform: var(--typography-rules-caption2-text-transform, none);
-  font-weight:    var(--typography-rules-caption2-font-weight, normal);
+  /* A larger scale may not fit one line on a phone: it wraps rather than run out of the card */
+  white-space: normal;
+  font-family:    var(--shipping-badge-font-family, var(--typography-rules-caption2-font-family));
+  font-size:      var(--shipping-badge-font-size, var(--typography-rules-caption2-font-size));
+  line-height:    var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height));
+  letter-spacing: var(--shipping-badge-letter-spacing, var(--typography-rules-caption2-letter-spacing, normal));
+  text-transform: var(--shipping-badge-text-transform, var(--typography-rules-caption2-text-transform, none));
+  font-weight:    var(--shipping-badge-font-weight, var(--typography-rules-caption2-font-weight, normal));
 }
 
 /* ── Corner badge ── */
 
-/* A card with a badge starts lower, so the badge never sits on the name */
+/* Usually the badge floats in the corner over the regular padding; the price
+   moves down a little so it clears the badge */
+.methodBadgeFloat .methodPrice {
+  margin-top: var(--shipping-badge-price-gap, var(--spacing-xs));
+}
+
+/* Where the badge would run into the name, the card starts lower instead */
 .methodWithBadge {
-  padding-top: calc(var(--spacing-sm) + var(--spacing-xs));
+  /* Clears the badge (up to 32px tall at text2) with room to spare;
+     --shipping-badge-offset follows the font size. A badge that wraps onto a
+     second row is taller than that: --shipping-badge-height (measured in
+     ShippingOptions.tsx) then pushes the card further down */
+  padding-top: max(
+    var(--shipping-badge-offset, calc(var(--spacing-lg) + var(--spacing-xs))),
+    calc(var(--shipping-badge-height, 0px) + var(--spacing-sm))
+  );
 }
 
 /* Flush with the card's top-right corner, inside its border */
@@ -196,19 +220,23 @@
   align-items: center;
   gap: var(--spacing-xxxs);
   max-width: calc(100% - var(--spacing-lg));
-  padding: calc(var(--spacing-xxxs) / 2) var(--spacing-xxs);
+  /* 4px × 12px around text2; --shipping-badge-padding lets a smaller scale
+     (the showcase's Text 4) sit tighter */
+  padding: var(--shipping-badge-padding, var(--spacing-xxxs) var(--spacing-xs));
   border-radius: 0 calc(var(--radius-sm) - var(--border-width)) 0 var(--radius-sm);
-  white-space: nowrap;
-  font-family:    var(--typography-rules-caption2-font-family);
-  font-size:      var(--typography-rules-caption2-font-size);
-  line-height:    var(--typography-rules-caption2-line-height);
-  letter-spacing: var(--typography-rules-caption2-letter-spacing, normal);
-  text-transform: var(--typography-rules-caption2-text-transform, none);
-  font-weight:    var(--typography-rules-caption2-font-weight, normal);
+  /* A long badge at a large size wraps rather than cut off */
+  white-space: normal;
+  font-family:    var(--shipping-badge-font-family, var(--typography-rules-text2-font-family));
+  font-size:      var(--shipping-badge-font-size, var(--typography-rules-text2-font-size));
+  line-height:    var(--shipping-badge-line-height, var(--typography-rules-text2-line-height));
+  letter-spacing: var(--shipping-badge-letter-spacing, var(--typography-rules-text2-letter-spacing, normal));
+  text-transform: var(--shipping-badge-text-transform, var(--typography-rules-text2-text-transform, none));
+  font-weight:    var(--shipping-badge-font-weight, var(--typography-rules-text2-font-weight, normal));
 }
 
-/* --shipping-badge-background / --shipping-badge-text are optional hooks
-   (used by the showcase's Custom color); unset, the theme tokens apply */
+/* --shipping-badge-background / --shipping-badge-text, and the
+   --shipping-badge-font-* set on .badge and .lineTag, are optional hooks used
+   by the showcase's Custom color and Font size; unset, the theme tokens apply */
 .badgeSubtle {
   background: var(--shipping-badge-background, var(--colors-delivery-guarantee-surface));
   color: var(--shipping-badge-text, var(--colors-delivery-guarantee));
@@ -231,6 +259,29 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The badge and the line tag wrap onto more rows instead of cutting off */
+.badge .badgeText,
+.lineTag .badgeText {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* With a wrapped badge or tag, the icon stays with the first row */
+.badge,
+.lineTag {
+  align-items: flex-start;
+}
+
+.badge .badgeIcon {
+  /* centred on the first row: half of the line height, less half the icon */
+  margin-top: calc((var(--shipping-badge-line-height, var(--typography-rules-text2-line-height)) - var(--spacing-sm)) / 2);
+}
+
+.lineTag .badgeIcon {
+  margin-top: calc((var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height)) - var(--spacing-sm)) / 2);
 }
 
 .badgeIcon {
