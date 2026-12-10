@@ -226,6 +226,15 @@ const FINAL_LINE_FONTS = [
 
 type FinalLineFontKey = (typeof FINAL_LINE_FONTS)[number]['key']
 
+/** Final: the gift icon's size. 20px has no spacing token of its own: 8px + 12px */
+const FINAL_ICON_SIZES = [
+  { key: '16', label: '16px', size: 'var(--spacing-sm)' },
+  { key: '20', label: '20px', size: 'calc(var(--spacing-xxs) + var(--spacing-xs))' },
+  { key: '24', label: '24px', size: 'var(--spacing-md)' },
+] as const
+
+type FinalIconSizeKey = (typeof FINAL_ICON_SIZES)[number]['key']
+
 /**
  * Final: only the final combination, no controls — what the page opens on.
  * Options: the toggles, to explore every version.
@@ -273,7 +282,11 @@ export function ShippingOptionsShowcase() {
   const [fontSize, setFontSize] = useState<FontSizeKey>('text4')
   const [finalLineFont, setFinalLineFont] = useState<FinalLineFontKey>('text2')
   // Final: the line's own size, apart from the badge
-  const finalLineStyle = shippingLineFontStyle(finalLineFont) as CSSProperties
+  const [finalIconSize, setFinalIconSize] = useState<FinalIconSizeKey>('16')
+  const finalLineStyle = {
+    ...shippingLineFontStyle(finalLineFont),
+    '--shipping-icon-size': FINAL_ICON_SIZES.find((s) => s.key === finalIconSize)!.size,
+  } as CSSProperties
   const [methodScope, setMethodScope] = useState<MethodScopeKey>('all')
   // Kept while switching around, so a custom wording or color is never lost
   const [customCopy, setCustomCopy] = useState(DEFAULT_CUSTOM_COPY)
@@ -432,6 +445,25 @@ export function ShippingOptionsShowcase() {
                     className={`${styles.version} ${finalLineFont === f.key ? styles.versionOn : ''}`}
                   >
                     <span className={styles.versionLabel}>{f.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={styles.toggleGroup}>
+              <span className={styles.toggleHeading} id="final-icon-heading">
+                Icon size
+              </span>
+              <div className={styles.versions} role="group" aria-labelledby="final-icon-heading">
+                {FINAL_ICON_SIZES.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    aria-pressed={finalIconSize === s.key}
+                    onClick={() => setFinalIconSize(s.key)}
+                    className={`${styles.version} ${finalIconSize === s.key ? styles.versionOn : ''}`}
+                  >
+                    <span className={styles.versionLabel}>{s.label}</span>
                   </button>
                 ))}
               </div>

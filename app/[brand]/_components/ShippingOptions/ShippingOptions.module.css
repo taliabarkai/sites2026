@@ -293,23 +293,34 @@
   align-items: flex-start;
 }
 
+/* The icon and the first row of text centred on each other: whichever is
+   shorter moves down by half the difference. --shipping-icon-size (the
+   showcase's Icon size) sets the icon; unset, it is 16px */
 .badge .badgeIcon {
-  /* centred on the first row: half of the line height, less half the icon */
-  margin-top: calc((var(--shipping-badge-line-height, var(--typography-rules-text2-line-height)) - var(--spacing-sm)) / 2);
+  margin-top: max(0px, calc((var(--shipping-badge-line-height, var(--typography-rules-text2-line-height)) - var(--shipping-icon-size, var(--spacing-sm))) / 2));
+}
+.badge .badgeText {
+  margin-top: max(0px, calc((var(--shipping-icon-size, var(--spacing-sm)) - var(--shipping-badge-line-height, var(--typography-rules-text2-line-height))) / 2));
 }
 
 .methodGuarantee .badgeIcon {
-  margin-top: calc((var(--typography-rules-text4-line-height) - var(--spacing-sm)) / 2);
+  margin-top: max(0px, calc((var(--typography-rules-text4-line-height) - var(--shipping-icon-size, var(--spacing-sm))) / 2));
+}
+.methodGuarantee .badgeIcon + span {
+  margin-top: max(0px, calc((var(--shipping-icon-size, var(--spacing-sm)) - var(--typography-rules-text4-line-height)) / 2));
 }
 
 .lineTag .badgeIcon {
-  margin-top: calc((var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height))) - var(--spacing-sm)) / 2);
+  margin-top: max(0px, calc((var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height))) - var(--shipping-icon-size, var(--spacing-sm))) / 2));
+}
+.lineTag .badgeText {
+  margin-top: max(0px, calc((var(--shipping-icon-size, var(--spacing-sm)) - var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height)))) / 2));
 }
 
 .badgeIcon {
   flex-shrink: 0;
-  width: var(--spacing-sm);
-  height: var(--spacing-sm);
+  width: var(--shipping-icon-size, var(--spacing-sm));
+  height: var(--shipping-icon-size, var(--spacing-sm));
 }
 
 .methodPrice {
