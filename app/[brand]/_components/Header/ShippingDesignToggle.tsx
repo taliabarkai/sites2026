@@ -10,10 +10,13 @@ import {
   SHIPPING_DESIGN_OPTIONS,
   SHIPPING_DESIGN_PARAM,
   SHIPPING_FONTS,
+  SHIPPING_TONES,
+  SHIPPING_TONE_PARAM,
   SHIPPING_FONT_PARAM,
   readShippingBar,
   readShippingDesign,
   readShippingFont,
+  readShippingTone,
 } from '../ShippingOptions'
 import { Dropdown } from './CartSizeToggle'
 import styles from './Header.module.css'
@@ -24,8 +27,9 @@ const OTHER_DESIGNS = SHIPPING_DESIGNS.filter((d) => !SHIPPING_DESIGN_OPTIONS.so
 /**
  * Demo controls for the bag page's Shipping Options: Option 1 (recommended)
  * and Option 2 (V3, line with background) side by side for a quick switch,
- * Other for the rest of the designs from /[brand]/shipping-options, and the
- * badge's font size. All in the URL (`?shipdesign=v2-dark&shipfont=text4`).
+ * Other for the rest of the designs from /[brand]/shipping-options, the
+ * badge's colour (light or dark) and font size, and the topline's colour. All in the URL
+ * (`?shipdesign=v2&shiptone=dark&shipfont=text2`).
  * Only in the flows that choose shipping in the bag.
  *
  * In the header bar on desktop (`className` styles each chip, `wrapperClassName`
@@ -46,6 +50,7 @@ export function ShippingDesignToggle({
   const current = readShippingDesign(searchParams)
   const font = readShippingFont(searchParams)
   const bar = readShippingBar(searchParams)
+  const tone = readShippingTone(searchParams)
   // Without Shipping Options in the bag, only the topline's colour is left to switch
   const shippingInCart = getFlowConfig(readFlow(searchParams)).shipping === 'cart'
   if (!shippingInCart && inPage) return null
@@ -116,6 +121,30 @@ export function ShippingDesignToggle({
                 }}
               >
                 {d.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </Dropdown>
+
+      <Dropdown
+        label={`Badge: ${SHIPPING_TONES.find((t) => t.value === tone)!.label}`}
+        title="Badge and line colour"
+        className={chip}
+      >
+        {(close) => (
+          <div className={`${styles.scenarioRow} ${styles.scenarioList}`}>
+            {SHIPPING_TONES.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                aria-pressed={t.value === tone}
+                onClick={() => {
+                  select(SHIPPING_TONE_PARAM, t.value)
+                  close()
+                }}
+              >
+                {t.label}
               </button>
             ))}
           </div>

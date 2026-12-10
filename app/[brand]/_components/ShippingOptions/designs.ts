@@ -2,33 +2,23 @@ import { DEFAULT_SHIPPING_METHODS, type ShippingBadge, type ShippingMethod } fro
 
 /**
  * The shipping designs compared on /[brand]/shipping-options, as presets the
- * bag page can switch between (`?shipdesign=v2-dark`). Recommended is what
- * the component draws by default.
+ * bag page can switch between (`?shipdesign=v2`). Recommended is what the
+ * component draws by default. Each is drawn light; `?shiptone=dark` makes
+ * the badge (or V3's tag) the solid green with white text.
  */
 export const SHIPPING_DESIGN_PARAM = 'shipdesign'
 
 const GUARANTEED = 'Guaranteed Delivery by Christmas'
 const ARRIVES = 'Arrives by Christmas'
 
-const badge = (text: string, tone: ShippingBadge['tone']): Pick<ShippingMethod, 'badge'> => ({
-  badge: { text, tone, withGiftIcon: true },
+const badge = (text: string): Pick<ShippingMethod, 'badge'> => ({
+  badge: { text, tone: 'subtle', withGiftIcon: true },
 })
 
 export const SHIPPING_DESIGNS = [
-  { value: 'recommended', label: 'Recommended', christmas: badge(ARRIVES, 'subtle') },
-  { value: 'v1-light', label: 'V1 – Guaranteed, light', christmas: badge(GUARANTEED, 'subtle') },
-  { value: 'v1-dark', label: 'V1 – Guaranteed, dark', christmas: badge(GUARANTEED, 'solid') },
-  { value: 'v1-arrives-dark', label: 'V1 – Arrives, dark', christmas: badge(ARRIVES, 'solid') },
-  {
-    value: 'v2-light',
-    label: 'V2 – Badge + line, light',
-    christmas: { ...badge(ARRIVES, 'subtle'), guarantee: GUARANTEED },
-  },
-  {
-    value: 'v2-dark',
-    label: 'V2 – Badge + line, dark',
-    christmas: { ...badge(ARRIVES, 'solid'), guarantee: GUARANTEED },
-  },
+  { value: 'recommended', label: 'Recommended', christmas: badge(ARRIVES) },
+  { value: 'v1-guaranteed', label: 'V1 – Guaranteed', christmas: badge(GUARANTEED) },
+  { value: 'v2', label: 'V2 – Badge + line', christmas: { ...badge(ARRIVES), guarantee: GUARANTEED } },
   {
     value: 'v3-text',
     label: 'V3 – Line, text only',
@@ -43,15 +33,48 @@ export const SHIPPING_DESIGNS = [
 
 export type ShippingDesign = (typeof SHIPPING_DESIGNS)[number]['value']
 
+/** Links made before the Light / Dark toggle, when the tone was part of the design */
+const OLD_DESIGNS: Record<string, { design: ShippingDesign; tone: ShippingTone }> = {
+  'v1-light': { design: 'v1-guaranteed', tone: 'light' },
+  'v1-dark': { design: 'v1-guaranteed', tone: 'dark' },
+  'v1-arrives-dark': { design: 'recommended', tone: 'dark' },
+  'v2-light': { design: 'v2', tone: 'light' },
+  'v2-dark': { design: 'v2', tone: 'dark' },
+}
+
 export function readShippingDesign(params: { get(name: string): string | null }): ShippingDesign {
-  const raw = params.get(SHIPPING_DESIGN_PARAM)?.toLowerCase()
-  return SHIPPING_DESIGNS.find((d) => d.value === raw)?.value ?? 'recommended'
+  const raw = params.get(SHIPPING_DESIGN_PARAM)?.toLowerCase() ?? ''
+  return SHIPPING_DESIGNS.find((d) => d.value === raw)?.value ?? OLD_DESIGNS[raw]?.design ?? 'recommended'
+}
+
+/** Light: the pale green with dark green text. Dark: the solid green with white text */
+export const SHIPPING_TONE_PARAM = 'shiptone'
+
+export const SHIPPING_TONES = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const
+
+export type ShippingTone = (typeof SHIPPING_TONES)[number]['value']
+
+export function readShippingTone(params: { get(name: string): string | null }): ShippingTone {
+  const raw = params.get(SHIPPING_TONE_PARAM)?.toLowerCase()
+  return (
+    SHIPPING_TONES.find((t) => t.value === raw)?.value ??
+    OLD_DESIGNS[params.get(SHIPPING_DESIGN_PARAM)?.toLowerCase() ?? '']?.tone ??
+    'light'
+  )
 }
 
 /** Free and Express, both arriving before Christmas, marked the design's way */
-export function shippingMethodsFor(design: ShippingDesign): ShippingMethod[] {
+export function shippingMethodsFor(design: ShippingDesign, tone: ShippingTone = 'light'): ShippingMethod[] {
   const { christmas } = SHIPPING_DESIGNS.find((d) => d.value === design)!
-  return DEFAULT_SHIPPING_METHODS.map(({ badge: _badge, ...m }) => ({ ...m, ...christmas }))
+  const toneFor = (t: ShippingBadge['tone']): ShippingBadge['tone'] => (tone === 'dark' && t === 'subtle' ? 'solid' : t)
+  const marked: Partial<ShippingMethod> = { ...christmas }
+  if (marked.badge) marked.badge = { ...marked.badge, tone: toneFor(marked.badge.tone) }
+  if (marked.guaranteeStyle)
+    marked.guaranteeStyle = { ...marked.guaranteeStyle, tone: toneFor(marked.guaranteeStyle.tone) }
+  return DEFAULT_SHIPPING_METHODS.map(({ badge: _badge, ...m }) => ({ ...m, ...marked }))
 }
 
 /** The two designs offered side by side; the rest go under Other */

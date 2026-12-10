@@ -31,6 +31,7 @@ import {
   ShippingOptions,
   readShippingDesign,
   readShippingFont,
+  readShippingTone,
   shippingFontStyle,
   shippingMethodsFor,
 } from '../_components/ShippingOptions'
@@ -451,7 +452,8 @@ function CartPageInner() {
   const giftingVariant = readGiftingVariant(searchParams)
   // The Shipping Options design picked in the demo bar (`?shipdesign=`)
   const shippingDesign = readShippingDesign(searchParams)
-  const shippingMethods = useMemo(() => shippingMethodsFor(shippingDesign), [shippingDesign])
+  const shippingTone = readShippingTone(searchParams)
+  const shippingMethods = useMemo(() => shippingMethodsFor(shippingDesign, shippingTone), [shippingDesign, shippingTone])
   // …and the badge's font size (`?shipfont=`), padding to match
   const shippingFontVars = shippingFontStyle(readShippingFont(searchParams)) as CSSProperties
   const flowConfig = getFlowConfig(readFlow(searchParams))

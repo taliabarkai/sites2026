@@ -7,11 +7,14 @@ export {
   SHIPPING_DESIGN_OPTIONS,
   SHIPPING_DESIGN_PARAM,
   SHIPPING_FONTS,
+  SHIPPING_TONES,
+  SHIPPING_TONE_PARAM,
   SHIPPING_FONT_PARAM,
   readShippingBar,
   readShippingDesign,
   readShippingFont,
+  readShippingTone,
   shippingFontStyle,
   shippingMethodsFor,
 } from './designs'
-export type { ShippingBar, ShippingDesign, ShippingFont } from './designs'
+export type { ShippingBar, ShippingDesign, ShippingFont, ShippingTone } from './designs'
