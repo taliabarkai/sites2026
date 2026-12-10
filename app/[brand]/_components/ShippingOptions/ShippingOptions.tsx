@@ -32,6 +32,8 @@ export interface ShippingMethod {
    * icon) in its own row, instead of plain green text
    */
   guaranteeStyle?: Omit<ShippingBadge, 'text'>
+  /** The brand's gift icon before the plain green line (V2 puts it here, not on the badge) */
+  guaranteeWithGiftIcon?: boolean
   /** Extra plain line, e.g. "Tracked shipping" */
   note?: string
   /** A tag on the card's top-right corner */
@@ -259,7 +261,12 @@ export function ShippingOptions({
                 <span data-method-line className={styles.methodLine}>
                   {m.estimate}
                 </span>
-                {m.guarantee && !m.guaranteeStyle && <span className={styles.methodGuarantee}>{m.guarantee}</span>}
+                {m.guarantee && !m.guaranteeStyle && (
+                  <span className={styles.methodGuarantee}>
+                    {m.guaranteeWithGiftIcon && <GiftIcon className={styles.badgeIcon} />}
+                    <span>{m.guarantee}</span>
+                  </span>
+                )}
                 {m.note && <span className={styles.methodLine}>{m.note}</span>}
               </span>
               <span className={styles.methodPrice}>{formatPrice(m.price)}</span>

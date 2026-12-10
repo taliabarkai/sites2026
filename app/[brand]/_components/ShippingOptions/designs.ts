@@ -18,7 +18,16 @@ const badge = (text: string): Pick<ShippingMethod, 'badge'> => ({
 export const SHIPPING_DESIGNS = [
   { value: 'recommended', label: 'Recommended', christmas: badge(ARRIVES) },
   { value: 'v1-guaranteed', label: 'V1 – Guaranteed', christmas: badge(GUARANTEED) },
-  { value: 'v2', label: 'V2 – Badge + line', christmas: { ...badge(ARRIVES), guarantee: GUARANTEED } },
+  {
+    value: 'v2',
+    label: 'V2 – Badge + line',
+    // The gift icon on the green line, not the badge
+    christmas: {
+      badge: { text: ARRIVES, tone: 'subtle', withGiftIcon: false },
+      guarantee: GUARANTEED,
+      guaranteeWithGiftIcon: true,
+    },
+  },
   {
     value: 'v3-text',
     label: 'V3 – Line, text only',

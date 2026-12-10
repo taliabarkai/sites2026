@@ -148,6 +148,10 @@
 }
 
 .methodGuarantee {
+  /* the gift icon, when there is one, sits before the text on its first row */
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xxxs);
   color: var(--colors-delivery-guarantee);
   font-family:    var(--typography-rules-text4-font-family);
   font-size:      var(--typography-rules-text4-font-size);
@@ -287,6 +291,10 @@
 .badge .badgeIcon {
   /* centred on the first row: half of the line height, less half the icon */
   margin-top: calc((var(--shipping-badge-line-height, var(--typography-rules-text2-line-height)) - var(--spacing-sm)) / 2);
+}
+
+.methodGuarantee .badgeIcon {
+  margin-top: calc((var(--typography-rules-text4-line-height) - var(--spacing-sm)) / 2);
 }
 
 .lineTag .badgeIcon {

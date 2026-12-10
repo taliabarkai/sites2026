@@ -68,7 +68,7 @@ const DESIGNS: {
 
 /**
  * V1 only: the wordings for its badge. Guaranteed is the default; Custom text
- * opens fields to write your own. V2 has its own copy and no Text toggle.
+ * opens fields to write your own. V2 has its own Text toggle (V2_TEXTS).
  */
 const V1_TEXTS: {
   key: 'guaranteed' | 'arrives' | 'custom'
@@ -89,6 +89,14 @@ const V1_TEXTS: {
 ]
 
 type V1TextKey = (typeof V1_TEXTS)[number]['key']
+
+/** V2: its own badge and line, or Custom text to write both */
+const V2_TEXTS = [
+  { key: 'default', label: 'Default' },
+  { key: 'custom', label: 'Custom text' },
+] as const
+
+type V2TextKey = (typeof V2_TEXTS)[number]['key']
 
 /** Light is the pale badge with green text, Dark the solid green badge with white text */
 const BADGE_TONES: {
@@ -124,6 +132,11 @@ const V1 = DESIGNS.find((d) => d.key === 'v1')!
 /** Custom text starts from the Guaranteed wording */
 const DEFAULT_CUSTOM_COPY: Copy = { badge: V1_TEXTS[0].badge, line: V1.line }
 
+const V2 = DESIGNS.find((d) => d.key === 'v2')!
+
+/** V2's Custom text starts from its own badge and line */
+const DEFAULT_CUSTOM_COPY_V2: Copy = { badge: V2.badge, line: V2.line }
+
 type DesignKey = (typeof DESIGNS)[number]['key']
 
 /**
@@ -154,6 +167,7 @@ type GreenKey = (typeof GREEN_VERSIONS)[number]['key']
 const RECOMMENDED = {
   design: 'v3',
   v1Text: 'arrives',
+  v2Text: 'default',
   tone: 'light',
   v3Style: 'background',
   green: 'dark',
@@ -199,12 +213,14 @@ export function ShippingOptionsShowcase() {
   const [view, setView] = useState<ViewKey>('recommended')
   const [design, setDesign] = useState<DesignKey>('v1')
   const [v1Text, setV1Text] = useState<V1TextKey>('guaranteed')
+  const [v2Text, setV2Text] = useState<V2TextKey>('default')
   const [tone, setTone] = useState<ToneKey>('light')
   const [v3Style, setV3Style] = useState<V3StyleKey>('background')
   const [green, setGreen] = useState<GreenKey>('dark')
   const [fontSize, setFontSize] = useState<FontSizeKey>('text4')
   // Kept while switching around, so a custom wording or color is never lost
   const [customCopy, setCustomCopy] = useState(DEFAULT_CUSTOM_COPY)
+  const [customCopyV2, setCustomCopyV2] = useState(DEFAULT_CUSTOM_COPY_V2)
   const [customColors, setCustomColors] = useState(DEFAULT_CUSTOM_COLORS)
 
   // What the frames show: the final combination, or the toggles' choice.
@@ -213,30 +229,36 @@ export function ShippingOptionsShowcase() {
   const shown: {
     design: DesignKey
     v1Text: V1TextKey
+    v2Text: V2TextKey
     tone: ToneKey
     v3Style: V3StyleKey
     green: GreenKey
     fontSize: FontSizeKey
-  } = recommended ? RECOMMENDED : { design, v1Text, tone, v3Style, green, fontSize }
+  } = recommended ? RECOMMENDED : { design, v1Text, v2Text, tone, v3Style, green, fontSize }
 
-  const customText = shown.design === 'v1' && shown.v1Text === 'custom'
+  const customTextV1 = shown.design === 'v1' && shown.v1Text === 'custom'
+  const customTextV2 = shown.design === 'v2' && shown.v2Text === 'custom'
+  const customText = customTextV1 || customTextV2
+  // The fields edit whichever design's custom copy is showing; each keeps its own
+  const [editCopy, setEditCopy, defaultCopy] = customTextV2
+    ? ([customCopyV2, setCustomCopyV2, DEFAULT_CUSTOM_COPY_V2] as const)
+    : ([customCopy, setCustomCopy, DEFAULT_CUSTOM_COPY] as const)
   const customColor = shown.green === 'custom'
 
   const currentDesign = DESIGNS.find((d) => d.key === shown.design)!
-  const text: Copy =
-    shown.design !== 'v1'
+  const text: Copy = customText
+    ? editCopy
+    : shown.design !== 'v1'
       ? { badge: currentDesign.badge, line: currentDesign.line }
-      : customText
-        ? customCopy
-        : {
-            badge: V1_TEXTS.find((t) => t.key === shown.v1Text)!.badge,
-            line: V1.line,
-          }
+      : {
+          badge: V1_TEXTS.find((t) => t.key === shown.v1Text)!.badge,
+          line: V1.line,
+        }
   const badgeTone = BADGE_TONES.find((t) => t.key === shown.tone)!.tone
-  const copyEdited = customCopy.badge !== DEFAULT_CUSTOM_COPY.badge || customCopy.line !== DEFAULT_CUSTOM_COPY.line
+  const copyEdited = editCopy.badge !== defaultCopy.badge || editCopy.line !== defaultCopy.line
   const colorsEdited =
     customColors.background !== DEFAULT_CUSTOM_COLORS.background || customColors.text !== DEFAULT_CUSTOM_COLORS.text
-  const setCopyField = (field: keyof Copy, value: string) => setCustomCopy((c) => ({ ...c, [field]: value }))
+  const setCopyField = (field: keyof Copy, value: string) => setEditCopy((c) => ({ ...c, [field]: value }))
   const setColor = (field: keyof CustomColors, value: string) => setCustomColors((c) => ({ ...c, [field]: value }))
 
   // Both methods arrive before Christmas, so both carry the badge and the line.
@@ -251,7 +273,9 @@ export function ShippingOptionsShowcase() {
             withGiftIcon: true,
           }
         : undefined,
-    badge: text.badge.trim() ? { text: text.badge, tone: badgeTone, withGiftIcon: true } : undefined,
+    // V2: the gift icon moves from the badge to the green line
+    guaranteeWithGiftIcon: shown.design === 'v2',
+    badge: text.badge.trim() ? { text: text.badge, tone: badgeTone, withGiftIcon: shown.design !== 'v2' } : undefined,
   }
   const methods: ShippingMethod[] = [
     { ...FREE, ...christmas },
@@ -341,6 +365,28 @@ export function ShippingOptionsShowcase() {
               </div>
             )}
 
+            {design === 'v2' && (
+              <div className={styles.toggleGroup}>
+                <span className={styles.toggleHeading} id="text-v2-heading">
+                  Text
+                </span>
+                <div className={styles.versions} role="group" aria-labelledby="text-v2-heading">
+                  {V2_TEXTS.map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      aria-pressed={v2Text === t.key}
+                      aria-controls={t.key === 'custom' ? 'custom-text' : undefined}
+                      onClick={() => setV2Text(t.key)}
+                      className={`${styles.version} ${v2Text === t.key ? styles.versionOn : ''}`}
+                    >
+                      <span className={styles.versionLabel}>{t.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className={styles.toggleGroup}>
               <span className={styles.toggleHeading} id="badge-heading">
                 Badge
@@ -422,11 +468,18 @@ export function ShippingOptionsShowcase() {
         {(customText || customColor) && (
           <div className={styles.customPanel}>
             {customText && (
-              <div id="custom-text" className={styles.copyEditor} role="group" aria-label="Custom text">
+              <div
+                // New fields per design, so each floating label starts from that design's text
+                key={shown.design}
+                id="custom-text"
+                className={styles.copyEditor}
+                role="group"
+                aria-label="Custom text"
+              >
                 <Field
                   variant="floating"
                   label="Badge"
-                  value={customCopy.badge}
+                  value={editCopy.badge}
                   onChange={(e) => setCopyField('badge', e.target.value)}
                   hint="Empty hides the badge"
                   className={styles.copyField}
@@ -434,17 +487,13 @@ export function ShippingOptionsShowcase() {
                 <Field
                   variant="floating"
                   label="Line below"
-                  value={customCopy.line}
+                  value={editCopy.line}
                   onChange={(e) => setCopyField('line', e.target.value)}
                   hint="Empty hides the green line"
                   className={styles.copyField}
                 />
                 {copyEdited && (
-                  <button
-                    type="button"
-                    onClick={() => setCustomCopy(DEFAULT_CUSTOM_COPY)}
-                    className={styles.resetButton}
-                  >
+                  <button type="button" onClick={() => setEditCopy(defaultCopy)} className={styles.resetButton}>
                     Reset text
                   </button>
                 )}
