@@ -121,8 +121,7 @@
   }
 }
 
-/* Text format: centered on a light shade of the brand's own red (there is no
-   light-red token, so the error red is tinted over the page background) */
+/* Text format: centered on the brand light blue */
 .messagingText {
   display: flex;
   flex-direction: column;
@@ -130,7 +129,7 @@
   gap: var(--spacing-xxs);
   padding: var(--spacing-md) var(--spacing-sm);
   text-align: center;
-  background: color-mix(in srgb, var(--colors-error) 8%, var(--colors-background));
+  background: var(--colors-messaging-background);
   color: var(--colors-text);
 }
 

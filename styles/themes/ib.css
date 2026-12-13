@@ -26,6 +26,7 @@
   --ib-option-grey: #cccccc;
   --ib-stone-grey:  #cccccc;
   --ib-graphite:    #707070;
+  --ib-sky-blue:    #c8d9e6; /* cart messaging banner */
 }
 
 /* ── Semantic tokens ──────────────────────────────────────────────────────── */
@@ -39,6 +40,8 @@
   --colors-background:        var(--ib-white);
   --colors-surface-primary:   var(--ib-light-blue);
   --colors-surface-secondary: var(--ib-light-stone);
+  /* Cart messaging banner (Text format) */
+  --colors-messaging-background: var(--ib-sky-blue);
   --colors-surface-disabled:  var(--ib-stone);
   /* Scrim behind a modal. Shared across brands — a dim is a dim — and the
      one value the existing hardcoded overlays already agreed on. */
