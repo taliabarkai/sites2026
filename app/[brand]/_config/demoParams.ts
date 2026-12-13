@@ -462,14 +462,16 @@ export function readCartNoteVariant(params: ReadableParams): CartNoteVariant {
 
 /**
  * Where the bag page puts an extra Continue to Checkout on desktop
- * (`?checkoutcta=v2`): V1 a sticky bar along the bottom while the summary's
+ * (`?checkoutcta=v2`): None, only the summary's own button, as today and as
+ * the sticky-checkout ticket keeps desktop. V1 a sticky bar along the bottom while the summary's
  * button is below the fold, V2 a quick checkout row at the top of the page,
  * above My Bag, only while the summary's button is out of sight. V3 the top
  * row's button always, beside the summary's: both on screen at once, to show
- * how much that is. Mobile has its own setting. V3 by default.
+ * how much that is. Mobile has its own setting. None by default.
  */
 export const CHECKOUT_CTA_PARAM = 'checkoutcta'
 export const CHECKOUT_CTA_VARIANTS = [
+  { value: 'none', label: 'None – Summary only' },
   { value: 'v1', label: 'V1 – Sticky bottom bar' },
   { value: 'v2', label: 'V2 – Quick checkout at top' },
   { value: 'v3', label: 'V3 – Top and summary, both shown' },
@@ -478,12 +480,12 @@ export type CheckoutCtaVariant = (typeof CHECKOUT_CTA_VARIANTS)[number]['value']
 
 export function readCheckoutCtaVariant(params: ReadableParams): CheckoutCtaVariant {
   const raw = params.get(CHECKOUT_CTA_PARAM)?.toLowerCase()
-  return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'v3'
+  return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'none'
 }
 
 /**
  * The bag page's mobile sticky bar (`?stickytotal=show`): the button alone,
- * or the Order Total line above it, as in the summary. Hidden by default.
+ * or the Order Total line above it, as in the summary. Shown by default.
  */
 export const STICKY_TOTAL_PARAM = 'stickytotal'
 export const STICKY_TOTAL_OPTIONS = [
@@ -494,14 +496,14 @@ export type StickyTotalOption = (typeof STICKY_TOTAL_OPTIONS)[number]['value']
 
 export function readStickyTotal(params: ReadableParams): StickyTotalOption {
   const raw = params.get(STICKY_TOTAL_PARAM)?.toLowerCase()
-  return STICKY_TOTAL_OPTIONS.find(o => o.value === raw)?.value ?? 'hide'
+  return STICKY_TOTAL_OPTIONS.find(o => o.value === raw)?.value ?? 'show'
 }
 
 /**
  * Where the bag page's Continue to Checkout sits on mobile
  * (`?mobilecta=inline`): `sticky` a bar along the bottom of the screen while
  * the summary's button is below the fold; `inline` in the page, under the My
- * Bag title. Inline by default.
+ * Bag title. Sticky by default.
  */
 export const MOBILE_CTA_PARAM = 'mobilecta'
 export const MOBILE_CTA_LOCATIONS = [
@@ -512,7 +514,7 @@ export type MobileCtaLocation = (typeof MOBILE_CTA_LOCATIONS)[number]['value']
 
 export function readMobileCta(params: ReadableParams): MobileCtaLocation {
   const raw = params.get(MOBILE_CTA_PARAM)?.toLowerCase()
-  return MOBILE_CTA_LOCATIONS.find(l => l.value === raw)?.value ?? 'inline'
+  return MOBILE_CTA_LOCATIONS.find(l => l.value === raw)?.value ?? 'sticky'
 }
 
 /**
@@ -568,7 +570,7 @@ export function readCartMessagingLocation(params: ReadableParams): CartMessaging
 /**
  * A text-only reminder by the bag page's Order Total and Continue to
  * Checkout (`?ctareminder=show`): choose shipping and gift packaging here,
- * before checkout. Shown by default.
+ * before checkout. Hidden by default.
  */
 export const CTA_REMINDER_PARAM = 'ctareminder'
 export const CTA_REMINDER_OPTIONS = [
@@ -579,7 +581,7 @@ export type CtaReminderOption = (typeof CTA_REMINDER_OPTIONS)[number]['value']
 
 export function readCtaReminder(params: ReadableParams): CtaReminderOption {
   const raw = params.get(CTA_REMINDER_PARAM)?.toLowerCase()
-  return CTA_REMINDER_OPTIONS.find(o => o.value === raw)?.value ?? 'show'
+  return CTA_REMINDER_OPTIONS.find(o => o.value === raw)?.value ?? 'hide'
 }
 
 // ─── Free-preview USP strip ───────────────────────────────────────────────────
