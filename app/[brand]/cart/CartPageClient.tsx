@@ -613,6 +613,27 @@ function CartPageInner() {
   const summaryRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const [summaryCtaReached, setSummaryCtaReached] = useState(false)
+  /* While a text field has focus (the promo code, say), the block does not
+     stick, so it never sits over the field or the phone's keyboard */
+  const [typing, setTyping] = useState(false)
+  useEffect(() => {
+    const isTextField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (
+        el.isContentEditable ||
+        el instanceof HTMLTextAreaElement ||
+        (el instanceof HTMLInputElement &&
+          !['button', 'checkbox', 'radio', 'submit', 'reset', 'range', 'color', 'file', 'image', 'hidden'].includes(el.type))
+      )
+    const update = () => setTyping(isTextField(document.activeElement))
+    // After a blur, focus lands on the next element a moment later
+    const afterBlur = () => requestAnimationFrame(update)
+    document.addEventListener('focusin', update)
+    document.addEventListener('focusout', afterBlur)
+    return () => {
+      document.removeEventListener('focusin', update)
+      document.removeEventListener('focusout', afterBlur)
+    }
+  }, [])
   // V2's top button is only for when the summary's own is out of sight
   const [summaryCtaInView, setSummaryCtaInView] = useState(false)
   /* V2's quick checkout row is only there on a screen too short to show the
@@ -1045,8 +1066,8 @@ function CartPageInner() {
       {items.length > 0 && (
         <div
           ref={stickyRef}
-          className={`${styles.stickyCheckout} ${checkoutCta !== 'v1' ? styles.stickyCheckoutMobileOnly : ''} ${mobileCtaInline ? styles.stickyCheckoutDesktopOnly : ''} ${summaryCtaReached ? styles.stickyCheckoutHidden : ''}`}
-          inert={summaryCtaReached}
+          className={`${styles.stickyCheckout} ${checkoutCta !== 'v1' ? styles.stickyCheckoutMobileOnly : ''} ${mobileCtaInline ? styles.stickyCheckoutDesktopOnly : ''} ${summaryCtaReached || typing ? styles.stickyCheckoutHidden : ''}`}
+          inert={summaryCtaReached || typing}
         >
           <div className={styles.stickyCheckoutInner}>
             {/* Mobile only, when switched on: the summary's own Order Total

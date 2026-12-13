@@ -1028,7 +1028,9 @@
   padding: var(--spacing-sm);
   padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px));
   background: var(--colors-background);
-  border-top: var(--border-width) solid var(--border-color);
+  /* A light shadow along the top edge, cast up over the page */
+  box-shadow: 0 calc(-1 * var(--spacing-xxxs)) var(--spacing-xs)
+    color-mix(in srgb, var(--colors-text) 8%, transparent);
 }
 
 .stickyCheckoutHidden {
@@ -1063,7 +1065,9 @@
 /* Mobile, when switched on: the Order Total line over the button, with the
    floating cart footer's gap between them */
 .stickyCheckoutMobileTotal {
-  margin-bottom: var(--spacing-xs);
+  /* The summary's own gap between Order Total and the button, so the two
+     line up exactly where the block docks */
+  margin-bottom: var(--spacing-sm);
 }
 
 /* Mobile, Inline Top: the checkout button under the My Bag title, in place
