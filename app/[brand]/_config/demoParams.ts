@@ -478,6 +478,56 @@ export function readCheckoutCtaVariant(params: ReadableParams): CheckoutCtaVaria
   return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'v1'
 }
 
+/**
+ * The bag page's mobile sticky bar (`?stickytotal=show`): the button alone,
+ * or the Order Total line above it, as in the summary. Hidden by default.
+ */
+export const STICKY_TOTAL_PARAM = 'stickytotal'
+export const STICKY_TOTAL_OPTIONS = [
+  { value: 'hide', label: 'Hidden' },
+  { value: 'show', label: 'Shown' },
+] as const
+export type StickyTotalOption = (typeof STICKY_TOTAL_OPTIONS)[number]['value']
+
+export function readStickyTotal(params: ReadableParams): StickyTotalOption {
+  const raw = params.get(STICKY_TOTAL_PARAM)?.toLowerCase()
+  return STICKY_TOTAL_OPTIONS.find(o => o.value === raw)?.value ?? 'hide'
+}
+
+/**
+ * The bag page's messaging slot above My Bag (`?cartmsg=text`): none, a
+ * campaign image, or text on a background color. None by default.
+ */
+export const CART_MESSAGING_PARAM = 'cartmsg'
+export const CART_MESSAGING_FORMATS = [
+  { value: 'image', label: 'Image' },
+  { value: 'text',  label: 'Text' },
+  { value: 'none',  label: 'None' },
+] as const
+export type CartMessagingFormat = (typeof CART_MESSAGING_FORMATS)[number]['value']
+
+export function readCartMessaging(params: ReadableParams): CartMessagingFormat {
+  const raw = params.get(CART_MESSAGING_PARAM)?.toLowerCase()
+  return CART_MESSAGING_FORMATS.find(f => f.value === raw)?.value ?? 'none'
+}
+
+/**
+ * Where the messaging slot sits (`?cartmsgpos=full`): `left` under the My Bag
+ * title, in the bag's column on desktop; `full` above My Bag, across both
+ * columns on desktop. Left column by default.
+ */
+export const CART_MESSAGING_POSITION_PARAM = 'cartmsgpos'
+export const CART_MESSAGING_POSITIONS = [
+  { value: 'full', label: 'Full Width' },
+  { value: 'left', label: 'Left Column' },
+] as const
+export type CartMessagingPosition = (typeof CART_MESSAGING_POSITIONS)[number]['value']
+
+export function readCartMessagingPosition(params: ReadableParams): CartMessagingPosition {
+  const raw = params.get(CART_MESSAGING_POSITION_PARAM)?.toLowerCase()
+  return CART_MESSAGING_POSITIONS.find(p => p.value === raw)?.value ?? 'left'
+}
+
 // ─── Free-preview USP strip ───────────────────────────────────────────────────
 
 /**

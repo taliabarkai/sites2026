@@ -29,6 +29,79 @@
   box-sizing: border-box;
 }
 
+/* ─── Messaging slot ─────────────────────────────────────────────────────────── */
+
+/* Above My Bag: the content width (both columns on desktop, inside the page
+   margins on mobile). Holds a campaign image, or text on a background. */
+.messaging {
+  margin-bottom: var(--spacing-lg);
+  overflow: hidden;
+}
+
+/* Capped at 220px, so a tall campaign image reads as a strip, not a
+   hero. Cropped,
+   never squashed. The focus point keeps the placeholder's headline ("Made
+   To Treasure. Just Like Mom.") in the strip; a real campaign image would
+   set its own. */
+.messagingImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: center 75%;
+}
+
+/* Text format: centered on a light shade of the brand's own red (there is no
+   light-red token, so the error red is tinted over the page background) */
+.messagingText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding: var(--spacing-md) var(--spacing-sm);
+  text-align: center;
+  background: color-mix(in srgb, var(--colors-error) 8%, var(--colors-background));
+  color: var(--colors-text);
+}
+
+.messagingText p {
+  margin: 0;
+}
+
+.messagingEyebrow {
+  font-family:    var(--typography-rules-paragraph3-font-family);
+  font-size:      var(--typography-rules-paragraph3-font-size);
+  line-height:    var(--typography-rules-paragraph3-line-height);
+  letter-spacing: var(--typography-rules-paragraph3-letter-spacing, normal);
+  text-transform: var(--typography-rules-paragraph3-text-transform, none);
+  font-weight:    var(--typography-rules-paragraph3-font-weight, normal);
+}
+
+.messagingHeadline {
+  font-family:    var(--typography-rules-headline4-font-family);
+  font-size:      var(--typography-rules-headline4-font-size);
+  line-height:    var(--typography-rules-headline4-line-height);
+  letter-spacing: var(--typography-rules-headline4-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline4-text-transform, none);
+  font-weight:    var(--typography-rules-headline4-font-weight, normal);
+}
+
+.messagingBody {
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+@media (min-width: 1024px) {
+  .messagingText {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+}
+
 /* ─── Progress Steps ─────────────────────────────────────────────────────────── */
 
 .progressSteps {
@@ -741,6 +814,37 @@
   margin-bottom: 0;
 }
 
+/* "Have a promo code?" as the button that opens the field: the checkout's
+   question styling, without the button chrome */
+.cartPromoRow .promoToggle {
+  display: inline-flex;
+  width: auto;
+  justify-content: flex-start;
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.promoToggle:disabled {
+  cursor: default;
+}
+
+/* The brand chevron points right: down while closed, up while open */
+.promoChevron,
+.promoChevronOpen {
+  display: inline-flex;
+  align-items: center;
+  transform: rotate(90deg);
+  transition: transform var(--transition-fast);
+}
+
+.promoChevronOpen {
+  transform: rotate(-90deg);
+}
+
 .summaryRows {
   display: flex;
   flex-direction: column;
@@ -840,6 +944,18 @@
 
 .stickyCheckoutTitle {
   display: none;
+}
+
+/* Mobile, when switched on: the Order Total line over the button, with the
+   floating cart footer's gap between them */
+.stickyCheckoutMobileTotal {
+  margin-bottom: var(--spacing-xs);
+}
+
+@media (min-width: 1024px) {
+  .stickyCheckoutMobileTotal {
+    display: none;
+  }
 }
 
 /* V2: quick checkout at the top of the page, desktop only */

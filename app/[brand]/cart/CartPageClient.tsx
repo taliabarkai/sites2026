@@ -22,7 +22,7 @@ import { GiftingDrawer } from '../_components/cart/GiftingOptions/GiftingDrawer'
 import { GiftPanel } from '../_components/cart/GiftingV2/GiftPanel'
 import { getGiftOptions } from '../_config/giftOptions'
 import { BRAND_GIFT_CONFIG, type BrandKey } from '../_config/brands'
-import { readFlow, readGiftingVariant, readCartNoteVariant, readCheckoutCtaVariant, displayCartNote, type CartNoteVariant } from '../_config/demoParams'
+import { readFlow, readGiftingVariant, readCartNoteVariant, readCheckoutCtaVariant, readStickyTotal, readCartMessaging, readCartMessagingPosition, displayCartNote, type CartNoteVariant } from '../_config/demoParams'
 import { getBrandFeatures, getFlowConfig } from '../_config/flow'
 import { Header } from '../_components/Header'
 import { CheckoutFooter } from '../_components/CheckoutFooter'
@@ -452,6 +452,30 @@ function CartPageInner() {
   const giftingVariant = readGiftingVariant(searchParams)
   // Desktop's extra Continue to Checkout: V1 sticky bottom bar, V2 quick checkout at the top
   const checkoutCta = readCheckoutCtaVariant(searchParams)
+  // Mobile: the Order Total line above the sticky button, or the button alone
+  const showStickyTotal = readStickyTotal(searchParams) === 'show'
+  // The messaging slot above My Bag: none, a campaign image, or text
+  const messaging = readCartMessaging(searchParams)
+  // …and where: under the My Bag title in the bag's column, or full width
+  const messagingPosition = readCartMessagingPosition(searchParams)
+  /* A campaign image, or text on a background color. Placeholder content
+     for now. */
+  const messagingSlot =
+    messaging === 'image' ? (
+      <div className={styles.messaging}>
+        <img
+          src="/images/cart/messaging-banner.jpg"
+          alt="Made to treasure. Just like Mom."
+          className={styles.messagingImage}
+        />
+      </div>
+    ) : messaging === 'text' ? (
+      <div className={`${styles.messaging} ${styles.messagingText}`}>
+        <p className={styles.messagingEyebrow}>Our Gift to You:</p>
+        <p className={styles.messagingHeadline}>Complimentary Express Shipping</p>
+        <p className={styles.messagingBody}>Order before 12/21 for guaranteed delivery by Christmas</p>
+      </div>
+    ) : null
   // Shipping Options: Option 2 (the guarantee line with background), light,
   // in Text 4 — the chosen design, no longer switched from the demo bar.
   const shippingMethods = useMemo(() => shippingMethodsFor('v3-background', 'light'), [])
@@ -576,7 +600,6 @@ function CartPageInner() {
      page's own height, never by scrolling, so the layout never shifts under a
      scroll. The test is the same in both layouts: where the summary's button
      would end with the row gone. */
-  const layoutRef = useRef<HTMLDivElement>(null)
   const quickRowRef = useRef<HTMLDivElement>(null)
   const [quickRowNeeded, setQuickRowNeeded] = useState(true)
   const hasItems = items.length > 0
@@ -590,16 +613,16 @@ function CartPageInner() {
       const rect = inline.getBoundingClientRect()
       setSummaryCtaReached(rect.bottom <= sticky.getBoundingClientRect().bottom)
       setSummaryCtaInView(rect.top >= 0 && rect.bottom <= window.innerHeight)
-      const layout = layoutRef.current
-      if (layout) {
-        const layoutTop = layout.getBoundingClientRect().top
-        // Without the row, the grid starts where the row does now (a row
-        // hidden by CSS, as on mobile, has no box to measure)
-        const row = quickRowRef.current?.getBoundingClientRect()
-        const start = row && row.height > 0 ? row.top : layoutTop
-        const bottomOnLoad = start + window.scrollY + (rect.bottom - layoutTop)
-        setQuickRowNeeded(bottomOnLoad > window.innerHeight)
-      }
+      // Without the row, everything after it moves up by the row's height
+      // and its margin: from its top to the top of whatever follows it (the
+      // messaging, or the grid). A row hidden by CSS, as on mobile, has no
+      // box and takes no room.
+      const rowEl = quickRowRef.current
+      const row = rowEl?.getBoundingClientRect()
+      const next = rowEl?.nextElementSibling?.getBoundingClientRect()
+      const rowRoom = row && next && row.height > 0 ? next.top - row.top : 0
+      const bottomOnLoad = rect.bottom + window.scrollY - rowRoom
+      setQuickRowNeeded(bottomOnLoad > window.innerHeight)
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(check) }
     check()
@@ -619,6 +642,8 @@ function CartPageInner() {
   const showQuickRow = checkoutCta === 'v2' && hasItems && quickRowNeeded
   const [promoCode,    setPromoCode]    = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
+  // The promo field folds away under its question until asked for
+  const [promoOpen,    setPromoOpen]    = useState(false)
   const [appliedCode,  setAppliedCode]  = useState('')
 
   const handleApplyPromo = () => {
@@ -659,6 +684,11 @@ function CartPageInner() {
         <div className={styles.pageInner}>
         {/* <ProgressSteps /> */}
 
+        {/* Messaging slot, Full Width: above My Bag, across both columns on
+            desktop, inside the page margins on mobile. Under V2's quick
+            checkout row when that row is there, so the button stays first. */}
+        {messagingPosition === 'full' && !showQuickRow && messagingSlot}
+
         {/* V2, desktop only, and only where the summary's button starts below
             the fold: quick checkout — the My Bag title moves up into this row,
             with the button beside it in the page's columns. Static, so no
@@ -685,8 +715,9 @@ function CartPageInner() {
             </div>
           </div>
         )}
+        {messagingPosition === 'full' && showQuickRow && messagingSlot}
 
-        <div ref={layoutRef} className={styles.layout}>
+        <div className={styles.layout}>
 
           {/* ── Left: My Bag ─────────────────────────────────────── */}
           <section className={styles.bagSection} aria-labelledby="bag-heading">
@@ -699,6 +730,10 @@ function CartPageInner() {
                 ( {items.length} {items.length === 1 ? 'item' : 'items'} )
               </span>
             </h1>
+
+            {/* Messaging slot, Left Column: under the My Bag title, in the
+                bag's column on desktop */}
+            {messagingPosition === 'left' && messagingSlot}
 
             <div className={styles.cartItems}>
               {items.map(item => (
@@ -767,6 +802,7 @@ function CartPageInner() {
                 brand={brand}
                 title="Shipping Options"
                 showShipTo="mobile"
+                joined
                 showProtection={false}
                 methods={shippingMethods}
                 selectedMethodId={selectedShipping}
@@ -782,11 +818,25 @@ function CartPageInner() {
               {/* The checkout's promo control, inside the card and above the
                   figures it changes — not a separate accordion above it. */}
               <div className={`${checkoutStyles.promoRow} ${styles.cartPromoRow}`}>
-                <span className={checkoutStyles.promoQuestion}>
+                {/* Collapsed by default: the question opens the field. Once a
+                    code is applied, the applied code always shows. */}
+                <button
+                  type="button"
+                  className={`${checkoutStyles.promoQuestion} ${styles.promoToggle}`}
+                  onClick={() => setPromoOpen(open => !open)}
+                  aria-expanded={promoOpen || promoApplied}
+                  aria-controls="cart-promo-field"
+                  disabled={promoApplied}
+                >
                   <icons.CouponIcon size={16} />
                   Have a promo code?
-                </span>
-                {promoApplied ? (
+                  {!promoApplied && (
+                    <span className={promoOpen ? styles.promoChevronOpen : styles.promoChevron} aria-hidden="true">
+                      <icons.ChevronIcon size={16} />
+                    </span>
+                  )}
+                </button>
+                {!promoOpen && !promoApplied ? null : promoApplied ? (
                   <div className={checkoutStyles.promoAppliedWrap}>
                     <div className={checkoutStyles.appliedPromoBox}>
                       <span className={checkoutStyles.appliedPromoIcon}>
@@ -805,10 +855,11 @@ function CartPageInner() {
                     <p className={checkoutStyles.promoSuccessMsg}>You saved 20% with this coupon.</p>
                   </div>
                 ) : (
-                  <div className={checkoutStyles.storeCreditRow}>
+                  <div id="cart-promo-field" className={checkoutStyles.storeCreditRow}>
                     <div className={checkoutStyles.storeCreditInput}>
                       <input
                         type="text"
+                        autoFocus
                         placeholder="Promo code"
                         value={promoCode}
                         onChange={e => setPromoCode(e.target.value)}
@@ -914,6 +965,14 @@ function CartPageInner() {
           inert={summaryCtaReached}
         >
           <div className={styles.stickyCheckoutInner}>
+            {/* Mobile only, when switched on: the summary's own Order Total
+                line, label on the left and amount on the right */}
+            {showStickyTotal && (
+              <div className={`${styles.summaryTotal} ${styles.stickyCheckoutMobileTotal}`}>
+                <span className={styles.totalLabel}>Order Total:</span>
+                <span className={styles.totalValue}>{formatPrice(orderTotal)}</span>
+              </div>
+            )}
             {/* Desktop only: the total beside the button, in paragraph3 as
                 the summary's own Order Total line */}
             <p className={`${styles.totalLabel} ${styles.stickyCheckoutTitle}`}>

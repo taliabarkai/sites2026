@@ -79,6 +79,36 @@
   border-color: var(--colors-text);
 }
 
+/* Joined: no gap, and each card after the first tucks up over the one
+   above by a border's width, so neighbors share a single line. The chosen
+   card sits on top, so its dark border shows all the way round. Only the
+   list's outer corners are rounded. */
+.methodsJoined {
+  gap: 0;
+}
+
+.methodsJoined > .method + .method {
+  margin-top: calc(var(--border-width) * -1);
+}
+
+.methodsJoined > .method {
+  border-radius: 0;
+}
+
+.methodsJoined > .method:first-child {
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+}
+
+.methodsJoined > .method:last-child {
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.methodsJoined > .methodSelected {
+  z-index: var(--z-raised);
+}
+
 .radioInput {
   position: absolute;
   opacity: 0;

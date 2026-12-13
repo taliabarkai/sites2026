@@ -30,6 +30,9 @@ import { isFinalFlow, isPocFlow, personalizationFlowOf } from '../../_config/per
 import { isNestedDrawerProduct, isFreePreviewProduct, readToplineMode, TOPLINE_PROMO } from '../../_config/demoParams'
 import { CartNoteToggle } from './CartNoteToggle'
 import { CheckoutCtaToggle } from './CheckoutCtaToggle'
+import { StickyTotalToggle } from './StickyTotalToggle'
+import { CartMessagingToggle } from './CartMessagingToggle'
+import { CartMessagingPositionToggle } from './CartMessagingPositionToggle'
 import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { ArVersionToggle } from './ArVersionToggle'
@@ -255,6 +258,11 @@ export function Header({
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}
       {/* The bag page's extra desktop Continue to Checkout: sticky bottom bar or quick checkout at the top */}
       {isCartPage && <CheckoutCtaToggle className={`${styles.cartSizeToggle} ${styles.desktopOnlyControl}`} />}
+      {/* Mobile only: the Order Total above the bag page's sticky button, or not */}
+      {isCartPage && <StickyTotalToggle className={`${styles.cartSizeToggle} ${styles.mobileOnlyControl}`} />}
+      {/* The messaging slot near My Bag: image, text or none, and its width */}
+      {isCartPage && <CartMessagingToggle className={styles.cartSizeToggle} />}
+      {isCartPage && <CartMessagingPositionToggle className={styles.cartSizeToggle} />}
     </>
   ) : null
   const demoBar = demoControls && <div className={styles.demoBar}>{demoControls}</div>
