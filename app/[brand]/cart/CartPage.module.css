@@ -83,13 +83,19 @@
   position: relative;
 }
 
+/* Tall enough for the eyebrow, headline and line under it on a phone, where
+   the photo's own shape would be too short */
+.messagingPhoto .messagingImage {
+  min-height: 200px;
+}
+
 .messagingOverlay {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: var(--spacing-xxxs);
+  gap: var(--spacing-xxs);
   padding: var(--spacing-md);
   color: var(--colors-text-inverse);
   background: linear-gradient(
@@ -101,6 +107,12 @@
 
 .messagingOverlay p {
   margin: 0;
+}
+
+/* The headline and the line under it each on two lines, except at desktop
+   Full Width, where they have the room for one */
+.messagingFullWidth .messagingBreak {
+  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -392,6 +404,28 @@
   padding-top: 0;
 }
 
+/* A banner straight over the bag (Left Column, or on mobile below My Bag):
+   the first product gets its rule back, so the banner reads apart from it.
+   The mobile-only and desktop-only wrappers count only where they show. */
+.messaging + .cartItems > .cartItem:first-of-type {
+  border-top: var(--border-width) solid var(--border-color);
+  padding-top: var(--spacing-lg);
+}
+
+@media (max-width: 1023px) {
+  .messagingMobileOnly + .cartItems > .cartItem:first-of-type {
+    border-top: var(--border-width) solid var(--border-color);
+    padding-top: var(--spacing-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .messagingDesktopOnly + .cartItems > .cartItem:first-of-type {
+    border-top: var(--border-width) solid var(--border-color);
+    padding-top: var(--spacing-lg);
+  }
+}
+
 .cartItem:last-of-type {
   border-bottom: var(--border-width) solid var(--border-color);
 }
@@ -591,6 +625,7 @@
 .viewDetailsToggle {
   display: inline-flex;
   align-items: center;
+  margin-top: var(--spacing-xxxs);
   gap: var(--spacing-xxxs);
   background: none;
   border: none;
@@ -602,16 +637,18 @@
   color: var(--colors-text);
 }
 
+/* Every brand's chevron points right: down while closed, up while open */
 .chevronClosed {
   display: inline-flex;
   align-items: center;
+  transform: rotate(90deg);
   transition: transform var(--transition-fast);
 }
 
 .chevronOpen {
   display: inline-flex;
   align-items: center;
-  transform: rotate(180deg);
+  transform: rotate(-90deg);
   transition: transform var(--transition-fast);
 }
 

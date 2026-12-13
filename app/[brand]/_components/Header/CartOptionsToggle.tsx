@@ -47,7 +47,9 @@ export function CartOptionsToggle({ className }: { className?: string }) {
     { label: 'Checkout reminder', param: CTA_REMINDER_PARAM, options: CTA_REMINDER_OPTIONS, current: readCtaReminder(searchParams) },
     { label: 'Messaging', param: CART_MESSAGING_PARAM, options: CART_MESSAGING_FORMATS, current: readCartMessaging(searchParams) },
     { label: 'Messaging width', param: CART_MESSAGING_POSITION_PARAM, options: CART_MESSAGING_POSITIONS, current: readCartMessagingPosition(searchParams), only: 'desktop' },
-    { label: 'Messaging location', param: CART_MESSAGING_LOCATION_PARAM, options: CART_MESSAGING_LOCATIONS, current: readCartMessagingLocation(searchParams) },
+    // Desktop's Left Column sits beside the top row, so above/below My Bag
+    // only applies there to Full Width; mobile always has it
+    { label: 'Messaging location', param: CART_MESSAGING_LOCATION_PARAM, options: CART_MESSAGING_LOCATIONS, current: readCartMessagingLocation(searchParams), ...(readCartMessagingPosition(searchParams) === 'left' ? { only: 'mobile' as const } : {}) },
   ]
 
   return (

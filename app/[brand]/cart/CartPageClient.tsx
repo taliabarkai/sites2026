@@ -484,7 +484,8 @@ function CartPageInner() {
         {/* Live text over the photo (the photo's own text is painted out), no CTA */}
         <div className={styles.messagingOverlay}>
           <p className={styles.messagingEyebrow}>Our Gift to You</p>
-          <p className={styles.messagingHeadline}>Free Express Shipping</p>
+          <p className={styles.messagingHeadline}>Complimentary <br className={styles.messagingBreak} />Express Shipping</p>
+          <p className={styles.messagingBody}>Order before 12/21 for <br className={styles.messagingBreak} />guaranteed delivery by Christmas</p>
         </div>
       </div>
     ) : messaging === 'text' ? (
@@ -675,6 +676,17 @@ function CartPageInner() {
     messagingPosition === 'left' ? messagingSlot
     : messagingSlot ? <div className={styles.messagingMobileOnly}>{messagingSlot}</div>
     : null
+  // Desktop's Left Column has no above/below: always under the My Bag title.
+  // Mobile still follows the location setting.
+  const leftColumnBanner = messagingPosition === 'left' && messagingSlot !== null
+  const sectionAbove = leftColumnBanner
+    ? <div className={styles.messagingMobileOnly}>{messagingSlot}</div>
+    : sectionMessaging
+  const sectionBelow = !messagingAbove
+    ? sectionMessaging
+    : leftColumnBanner
+      ? <div className={styles.messagingDesktopOnly}>{messagingSlot}</div>
+      : null
   const [promoCode,    setPromoCode]    = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
   // The promo field folds away under its question until asked for
@@ -772,7 +784,7 @@ function CartPageInner() {
           <section className={styles.bagSection} aria-labelledby="bag-heading">
             {/* Messaging slot, above the My Bag title: in the bag's column on
                 desktop (Left Column), and always on mobile */}
-            {messagingAbove && sectionMessaging}
+            {messagingAbove && sectionAbove}
             <h1
               id="bag-heading"
               className={`${styles.bagTitle} ${showTopRow ? styles.bagTitleMobileOnly : ''}`}
@@ -803,7 +815,7 @@ function CartPageInner() {
 
             {/* Messaging slot, below the My Bag title: in the bag's column on
                 desktop (Left Column), and always on mobile */}
-            {!messagingAbove && sectionMessaging}
+            {sectionBelow}
 
             <div className={styles.cartItems}>
               {items.map(item => (
