@@ -519,7 +519,7 @@ export function readMobileCta(params: ReadableParams): MobileCtaLocation {
 
 /**
  * The bag page's messaging slot above My Bag (`?cartmsg=text`): none, a
- * campaign image, or text on a background color. Image by default.
+ * campaign image, or text on a background color. None by default.
  */
 export const CART_MESSAGING_PARAM = 'cartmsg'
 export const CART_MESSAGING_FORMATS = [
@@ -531,7 +531,7 @@ export type CartMessagingFormat = (typeof CART_MESSAGING_FORMATS)[number]['value
 
 export function readCartMessaging(params: ReadableParams): CartMessagingFormat {
   const raw = params.get(CART_MESSAGING_PARAM)?.toLowerCase()
-  return CART_MESSAGING_FORMATS.find(f => f.value === raw)?.value ?? 'image'
+  return CART_MESSAGING_FORMATS.find(f => f.value === raw)?.value ?? 'none'
 }
 
 /**
