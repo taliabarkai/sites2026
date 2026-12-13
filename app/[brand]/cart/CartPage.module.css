@@ -625,7 +625,7 @@
   display: inline-flex;
   align-items: center;
   margin-top: var(--spacing-xxxs);
-  gap: var(--spacing-xxxs);
+  gap: var(--spacing-xxs);
   background: none;
   border: none;
   padding: 0;

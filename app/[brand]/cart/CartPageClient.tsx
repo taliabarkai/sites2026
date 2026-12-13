@@ -45,6 +45,7 @@ import checkoutStyles from '../checkout/CheckoutPage.module.css'
 interface BrandIcons {
   TrashCanIcon:  React.ComponentType<IconProps>
   ChevronIcon:   React.ComponentType<IconProps>
+  DropdownIcon:  React.ComponentType<IconProps>
   GiftIcon:      React.ComponentType<IconProps>
   PlusMinusIcon: React.ComponentType<IconProps>
   ArrowIcon:     React.ComponentType<IconProps>
@@ -288,7 +289,7 @@ function CartItemRow({ item, onRemove, icons, giftOptions, designs, onSelectGift
   )
 
   const hasOptions = item.selectedOptions && item.selectedOptions.length > 0
-  const { TrashCanIcon, ChevronIcon, EyeOpenIcon } = icons
+  const { TrashCanIcon, DropdownIcon, EyeOpenIcon } = icons
 
   // A promise bound to this item (e.g. LAL Royal Romance's free preview), as a
   // beige tag led by an open eye. EyeOpenIcon is LAL-only, like the note itself.
@@ -350,9 +351,10 @@ function CartItemRow({ item, onRemove, icons, giftOptions, designs, onSelectGift
             onClick={() => setDetailsOpen(prev => !prev)}
             aria-expanded={detailsOpen}
           >
-            View details
+            {/* The floating cart's View Details arrow: same icon, size and gap */}
+            View details{' '}
             <span className={detailsOpen ? styles.chevronOpen : styles.chevronClosed} aria-hidden="true">
-              <ChevronIcon size={16} />
+              <DropdownIcon size={24} />
             </span>
           </button>
         )}
