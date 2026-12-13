@@ -460,7 +460,7 @@ function CartPageInner() {
   // Order Total and Continue to Checkout (not in the Order Summary)
   const ctaReminder = readCtaReminder(searchParams) === 'show' ? (
     <p className={styles.ctaReminder}>
-      Please choose your shipping and any gift packaging before checking out.
+      Please choose any gift packaging and your shipping before checking out.
     </p>
   ) : null
   // The messaging slot above My Bag: none, a campaign image, or text
