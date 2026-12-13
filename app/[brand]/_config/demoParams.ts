@@ -458,6 +458,26 @@ export function readCartNoteVariant(params: ReadableParams): CartNoteVariant {
   return CART_NOTE_VARIANTS.find(v => v.value === raw)?.value ?? 'v1'
 }
 
+// ─── Bag page: desktop checkout CTA ───────────────────────────────────────────
+
+/**
+ * Where the bag page puts an extra Continue to Checkout on desktop
+ * (`?checkoutcta=v2`): V1 a sticky bar along the bottom while the summary's
+ * button is below the fold, V2 a quick checkout row at the top of the page,
+ * above My Bag. Mobile keeps its sticky bar either way. V1 by default.
+ */
+export const CHECKOUT_CTA_PARAM = 'checkoutcta'
+export const CHECKOUT_CTA_VARIANTS = [
+  { value: 'v1', label: 'V1 – Sticky bottom bar' },
+  { value: 'v2', label: 'V2 – Quick checkout at top' },
+] as const
+export type CheckoutCtaVariant = (typeof CHECKOUT_CTA_VARIANTS)[number]['value']
+
+export function readCheckoutCtaVariant(params: ReadableParams): CheckoutCtaVariant {
+  const raw = params.get(CHECKOUT_CTA_PARAM)?.toLowerCase()
+  return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'v1'
+}
+
 // ─── Free-preview USP strip ───────────────────────────────────────────────────
 
 /**

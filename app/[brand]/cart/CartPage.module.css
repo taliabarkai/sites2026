@@ -21,8 +21,8 @@
 /* ─── Page inner — shared max-width + margin container ───────────────────────── */
 
 .pageInner {
-  /* The checkout's measure, so the two pages' columns line up. */
-  max-width: 1200px;
+  /* Wider than the checkout (1200px): the bag gets the room. */
+  max-width: 1440px;
   margin: 0 auto;
   padding: var(--spacing-lg) var(--layout-page-margin);
   width: 100%;
@@ -117,13 +117,13 @@
 @media (min-width: 1024px) {
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 500px);
     grid-template-rows: auto auto auto;
     grid-template-areas:
       'bag     right'
       'upsell  right'
       'continue right';
-    column-gap: var(--spacing-lg);
+    column-gap: var(--spacing-xxl);
     row-gap: 0;
     align-items: start;
   }
@@ -298,10 +298,12 @@
      The cards get row two. That way opening them only ever adds height below —
      centring the whole group instead made the copy jump upward the moment the
      group outgrew the image. */
+  /* Desktop: a 200px image, 32px from the copy */
   .cartItem {
-    grid-template-rows: minmax(160px, auto) auto;
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: minmax(200px, auto) auto;
     align-content: start;
-    column-gap: var(--spacing-sm);
+    column-gap: var(--spacing-lg);
     row-gap: 0;
   }
 
@@ -364,9 +366,20 @@
    rather than in the grid block above — same specificity, source order
    decides. */
 @media (min-width: 1024px) {
+  /* Re-centred for the 200px image: the 160px inset plus half the 40px it grew */
   .itemContent {
     justify-content: flex-start;
-    padding-top: var(--spacing-lg);
+    padding-top: calc(var(--spacing-lg) + (200px - 160px) / 2);
+  }
+
+  /* The 200px desktop image, after the base 160px rules so it wins */
+  .itemImage {
+    width: 200px;
+    height: 200px;
+  }
+
+  .itemImageNoteWrap {
+    width: 200px;
   }
 }
 
@@ -500,32 +513,10 @@
   margin: 0;
 }
 
-/* ─── Gift + Subtotal ────────────────────────────────────────────────────────── */
+/* ─── Gift ─────────────────────────────────────────────────────────────────── */
 
 .giftButtonRow {
   padding: var(--spacing-sm) 0;
-}
-
-.subtotalRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-sm) 0;
-}
-
-.subtotalLabel {
-  font-family: var(--typography-rules-text1-font-family);
-  font-size: var(--typography-rules-text1-font-size);
-  line-height: var(--typography-rules-text1-line-height);
-  color: var(--colors-text);
-}
-
-.subtotalAmount {
-  font-family: var(--typography-rules-text2-font-family);
-  font-size: var(--typography-rules-text2-font-size);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-  line-height: var(--typography-rules-text2-line-height);
-  color: var(--colors-text);
 }
 
 /* ─── Upsell Carousel ────────────────────────────────────────────────────────── */
@@ -664,9 +655,11 @@
 /* The same card as the order summary beneath it: both are panels in the right
    column, so they read as two of a kind rather than one framed and one loose.
    The bottom rule goes with it — the frame is the separation now. */
+/* Desktop: a light-surface panel with no frame, as in production (light grey
+   on OAL, the light olive on MNN). Mobile drops the panel entirely, below. */
 .shippingSection {
-  background: var(--colors-background);
-  border: var(--border-width) solid var(--border-color);
+  background: var(--colors-surface-primary);
+  border: none;
   border-radius: var(--radius-lg);
   padding: var(--spacing-md);
   margin-bottom: var(--spacing-md);
@@ -721,9 +714,10 @@
 
 /* The checkout's summary card, matched: same frame, same radius, same inset —
    the two pages show the same figures and should look like the same object. */
+/* The same light-surface panel as Shipping Options on desktop */
 .orderSummary {
-  background: var(--colors-background);
-  border: var(--border-width) solid var(--border-color);
+  background: var(--colors-surface-primary);
+  border: none;
   border-radius: var(--radius-lg);
   padding: var(--spacing-md);
   display: flex;
@@ -844,9 +838,82 @@
   visibility: hidden;
 }
 
+.stickyCheckoutTitle {
+  display: none;
+}
+
+/* V2: quick checkout at the top of the page, desktop only */
+.quickCheckout {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  /* V2 keeps the sticky bar for mobile only */
+  .stickyCheckoutMobileOnly {
+    display: none;
+  }
+
+  /* The page's columns: the My Bag title over the bag, the button the full
+     width of the right column. A rule beneath sets the row apart from the
+     bag and the panels. */
+  .quickCheckout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 500px);
+    column-gap: var(--spacing-xxl);
+    align-items: center;
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    border-bottom: var(--border-width) solid var(--border-color);
+  }
+
+  .quickCheckout > .bagTitle {
+    margin: 0;
+  }
+
+  /* V2 moves the title up into the quick checkout row */
+  .bagTitleMobileOnly {
+    display: none;
+  }
+
+  .quickCheckout .checkoutButton {
+    width: 100%;
+  }
+
+  .quickCheckoutCtaHidden {
+    visibility: hidden;
+  }
+}
+
+/* Desktop: still the full width of the screen, but its content sits in the
+   page's own container and columns: the Order Total under the bag, the button
+   the width of the right column. */
 @media (min-width: 1024px) {
   .stickyCheckout {
-    display: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .stickyCheckoutInner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--layout-page-margin);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 500px);
+    column-gap: var(--spacing-xxl);
+    align-items: center;
+  }
+
+  .stickyCheckoutTitle {
+    display: block;
+    margin: 0;
+  }
+
+  /* The summary card's inset (its padding), so this button is the
+     same width as the card's own and in line with it */
+  .stickyCheckoutInner .checkoutButton {
+    width: auto;
+    margin: 0 var(--spacing-md);
   }
 }
 

@@ -75,7 +75,10 @@ export function readShippingTone(params: { get(name: string): string | null }): 
   )
 }
 
-/** Free and Express, both arriving before Christmas, marked the design's way */
+/** The methods that carry the Christmas mark: only Urgent is guaranteed in time */
+const CHRISTMAS_METHOD_IDS: readonly string[] = ['urgent']
+
+/** Free, Express and Urgent; only Urgent marked, the design's way */
 export function shippingMethodsFor(design: ShippingDesign, tone: ShippingTone = 'light'): ShippingMethod[] {
   const { christmas } = SHIPPING_DESIGNS.find((d) => d.value === design)!
   const toneFor = (t: ShippingBadge['tone']): ShippingBadge['tone'] => (tone === 'dark' && t === 'subtle' ? 'solid' : t)
@@ -83,7 +86,9 @@ export function shippingMethodsFor(design: ShippingDesign, tone: ShippingTone = 
   if (marked.badge) marked.badge = { ...marked.badge, tone: toneFor(marked.badge.tone) }
   if (marked.guaranteeStyle)
     marked.guaranteeStyle = { ...marked.guaranteeStyle, tone: toneFor(marked.guaranteeStyle.tone) }
-  return DEFAULT_SHIPPING_METHODS.map(({ badge: _badge, ...m }) => ({ ...m, ...marked }))
+  return DEFAULT_SHIPPING_METHODS.map(({ badge: _badge, ...m }) =>
+    CHRISTMAS_METHOD_IDS.includes(m.id) ? { ...m, ...marked } : m,
+  )
 }
 
 /** The two designs offered side by side; the rest go under Other */

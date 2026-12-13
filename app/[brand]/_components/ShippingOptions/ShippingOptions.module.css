@@ -39,6 +39,12 @@
   font-weight:    var(--typography-rules-text3-font-weight, normal);
 }
 
+@media (min-width: 1024px) {
+  .shipToMobileOnly {
+    display: none;
+  }
+}
+
 .flag {
   display: block;
   width: var(--spacing-md);

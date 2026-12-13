@@ -73,6 +73,13 @@ export const DEFAULT_SHIPPING_METHODS: ShippingMethod[] = [
     price: 14.95,
     badge: ARRIVES_BY_CHRISTMAS,
   },
+  {
+    id: 'urgent',
+    name: 'Urgent Shipping',
+    estimate: 'Get it by Tue, Dec 15 - Wed, Dec 16',
+    price: 29.95,
+    badge: ARRIVES_BY_CHRISTMAS,
+  },
 ]
 
 const CARRIERS = [
@@ -93,8 +100,11 @@ export interface ShippingOptionsProps {
   /** Which brand's icons to use. Defaults to the brand in the URL. */
   brand?: BrandKey
   title?: string
-  /** "Ship to:" and the country's flag beside the title */
-  showShipTo?: boolean
+  /**
+   * "Ship to:" and the country's flag beside the title. 'mobile' shows it
+   * below 1024px only, where the bag page is a single column.
+   */
+  showShipTo?: boolean | 'mobile'
   methods?: ShippingMethod[]
   defaultMethodId?: string
   /**
@@ -204,7 +214,7 @@ export function ShippingOptions({
       <div className={styles.header}>
         <h2 id={`${id}-title`} className={styles.title}>{title}</h2>
         {showShipTo && (
-          <div className={styles.shipTo}>
+          <div className={`${styles.shipTo} ${showShipTo === 'mobile' ? styles.shipToMobileOnly : ''}`}>
             <span>Ship to:</span>
             <img src="/images/flags/us.svg" alt="United States" className={styles.flag} />
           </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import * as oalIcons from '@/src/components/icons/oal'
 import * as mnnIcons from '@/src/components/icons/mnn'
@@ -22,7 +22,7 @@ import { GiftingDrawer } from '../_components/cart/GiftingOptions/GiftingDrawer'
 import { GiftPanel } from '../_components/cart/GiftingV2/GiftPanel'
 import { getGiftOptions } from '../_config/giftOptions'
 import { BRAND_GIFT_CONFIG, type BrandKey } from '../_config/brands'
-import { readFlow, readGiftingVariant, readCartNoteVariant, displayCartNote, type CartNoteVariant } from '../_config/demoParams'
+import { readFlow, readGiftingVariant, readCartNoteVariant, readCheckoutCtaVariant, displayCartNote, type CartNoteVariant } from '../_config/demoParams'
 import { getBrandFeatures, getFlowConfig } from '../_config/flow'
 import { Header } from '../_components/Header'
 import { CheckoutFooter } from '../_components/CheckoutFooter'
@@ -99,6 +99,10 @@ interface UpsellProduct {
  */
 const SHOW_UPSELL_CAROUSEL = false
 const SHOW_CONTINUE_SHOPPING = false
+
+/** The bag's shipping methods and what each adds to the total, in cents */
+type CartShippingId = 'free' | 'express' | 'urgent'
+const SHIPPING_COST_CENTS: Record<CartShippingId, number> = { free: 0, express: 1495, urgent: 2995 }
 /* The per-item protection plan. Still sold in the floating cart, and its price
    still counts towards this page's totals — only the control here is parked. */
 const SHOW_ITEM_WARRANTY = false
@@ -446,6 +450,8 @@ function CartPageInner() {
   // Printed designs are brand-scoped and shared by every option flagged `designs`.
   const giftDesigns = BRAND_GIFT_CONFIG[brand]?.assets?.designOptions ?? []
   const giftingVariant = readGiftingVariant(searchParams)
+  // Desktop's extra Continue to Checkout: V1 sticky bottom bar, V2 quick checkout at the top
+  const checkoutCta = readCheckoutCtaVariant(searchParams)
   // Shipping Options: Option 2 (the guarantee line with background), light,
   // in Text 4 — the chosen design, no longer switched from the demo bar.
   const shippingMethods = useMemo(() => shippingMethodsFor('v3-background', 'light'), [])
@@ -552,34 +558,65 @@ function CartPageInner() {
     return sum + (chosen?.price ?? 0)
   }, 0)
 
-  const [selectedShipping, setSelectedShipping] = useState<'free' | 'express'>('free')
+  const [selectedShipping, setSelectedShipping] = useState<CartShippingId>('free')
 
-  /* Mobile and tablet: the sticky Continue to Checkout bar gives way to the
-     Order Summary's own button once that button scrolls up to where the bar's
-     button sits, so it looks as if the bar lands in place. Scrolling back up
-     brings the bar back. */
+  /* The sticky Continue to Checkout bar shows while the Order Summary's own
+     button is below the fold, and gives way to it once that button scrolls up
+     to where the bar's button sits, so it looks as if the bar lands in place.
+     Scrolling back up brings the bar back; where the summary's button is
+     already on screen, the bar never shows. */
   const summaryRef = useRef<HTMLElement>(null)
   const stickyRef = useRef<HTMLDivElement>(null)
   const [summaryCtaReached, setSummaryCtaReached] = useState(false)
-  useEffect(() => {
+  // V2's top button is only for when the summary's own is out of sight
+  const [summaryCtaInView, setSummaryCtaInView] = useState(false)
+  /* V2's quick checkout row is only there on a screen too short to show the
+     summary's button on load. Where the page fits, the row goes, and the My
+     Bag title is back over the bag as in V1. Decided by the screen and the
+     page's own height, never by scrolling, so the layout never shifts under a
+     scroll. The test is the same in both layouts: where the summary's button
+     would end with the row gone. */
+  const layoutRef = useRef<HTMLDivElement>(null)
+  const quickRowRef = useRef<HTMLDivElement>(null)
+  const [quickRowNeeded, setQuickRowNeeded] = useState(true)
+  const hasItems = items.length > 0
+  useLayoutEffect(() => {
     let frame = 0
     const check = () => {
       frame = 0
       const inline = summaryRef.current?.querySelector(`.${styles.checkoutButton}`)
       const sticky = stickyRef.current?.querySelector(`.${styles.checkoutButton}`)
       if (!inline || !sticky) return
-      setSummaryCtaReached(inline.getBoundingClientRect().bottom <= sticky.getBoundingClientRect().bottom)
+      const rect = inline.getBoundingClientRect()
+      setSummaryCtaReached(rect.bottom <= sticky.getBoundingClientRect().bottom)
+      setSummaryCtaInView(rect.top >= 0 && rect.bottom <= window.innerHeight)
+      const layout = layoutRef.current
+      if (layout) {
+        const layoutTop = layout.getBoundingClientRect().top
+        // Without the row, the grid starts where the row does now (a row
+        // hidden by CSS, as on mobile, has no box to measure)
+        const row = quickRowRef.current?.getBoundingClientRect()
+        const start = row && row.height > 0 ? row.top : layoutTop
+        const bottomOnLoad = start + window.scrollY + (rect.bottom - layoutTop)
+        setQuickRowNeeded(bottomOnLoad > window.innerHeight)
+      }
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(check) }
     check()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
+    // Layout moves without a scroll too: a gift tray opening, the page settling
+    const resize = new ResizeObserver(schedule)
+    resize.observe(document.body)
     return () => {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      resize.disconnect()
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [])
+    // The bar is only in the DOM once the bag has items, so start again then
+  }, [hasItems])
+  const showQuickRow = checkoutCta === 'v2' && hasItems && quickRowNeeded
   const [promoCode,    setPromoCode]    = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
   const [appliedCode,  setAppliedCode]  = useState('')
@@ -605,7 +642,7 @@ function CartPageInner() {
   const totalOriginalValue = items.reduce((sum, item) => sum + (item.originalPrice ?? item.price), 0)
   const savings    = totalOriginalValue - subtotal
   // Only a flow that asks here can charge here.
-  const shippingCost   = flowConfig.shipping === 'cart' && selectedShipping === 'express' ? 1495 : 0
+  const shippingCost   = flowConfig.shipping === 'cart' ? SHIPPING_COST_CENTS[selectedShipping] : 0
   /* A markdown is a promotional discount too, so it lands on the same line
      rather than inventing a second one; the coupon adds to it when both are
      on. Zero whenever nothing in the bag carries an original price. */
@@ -622,11 +659,41 @@ function CartPageInner() {
         <div className={styles.pageInner}>
         {/* <ProgressSteps /> */}
 
-        <div className={styles.layout}>
+        {/* V2, desktop only, and only where the summary's button starts below
+            the fold: quick checkout — the My Bag title moves up into this row,
+            with the button beside it in the page's columns. Static, so no
+            sticky bar on desktop. The bag's own title then shows on mobile
+            only, so there is one title on screen either way. */}
+        {showQuickRow && (
+          <div ref={quickRowRef} className={styles.quickCheckout}>
+            <h1 className={styles.bagTitle}>
+              My Bag{' '}
+              <span className={styles.bagCount}>
+                ( {items.length} {items.length === 1 ? 'item' : 'items'} )
+              </span>
+            </h1>
+            {/* Hidden while the summary's own button is fully on screen, so
+                the two are never seen at once. Hidden rather than removed, so
+                the row keeps its height and nothing below it jumps. */}
+            <div
+              className={summaryCtaInView ? styles.quickCheckoutCtaHidden : undefined}
+              inert={summaryCtaInView}
+            >
+              <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
+                Continue to Checkout
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div ref={layoutRef} className={styles.layout}>
 
           {/* ── Left: My Bag ─────────────────────────────────────── */}
           <section className={styles.bagSection} aria-labelledby="bag-heading">
-            <h1 id="bag-heading" className={styles.bagTitle}>
+            <h1
+              id="bag-heading"
+              className={`${styles.bagTitle} ${showQuickRow ? styles.bagTitleMobileOnly : ''}`}
+            >
               My Bag{' '}
               <span className={styles.bagCount}>
                 ( {items.length} {items.length === 1 ? 'item' : 'items'} )
@@ -651,10 +718,6 @@ function CartPageInner() {
               ))}
             </div>
 
-            <div className={styles.subtotalRow}>
-              <span className={styles.subtotalLabel}>Subtotal</span>
-              <span className={styles.subtotalAmount}>{formatPrice(subtotal + giftTotal)}</span>
-            </div>
           </section>
 
           {/* ── Left: Upsell Carousel ─────────────────────────────── */}
@@ -703,11 +766,11 @@ function CartPageInner() {
               <ShippingOptions
                 brand={brand}
                 title="Shipping Options"
-                showShipTo
+                showShipTo="mobile"
                 showProtection={false}
                 methods={shippingMethods}
                 selectedMethodId={selectedShipping}
-                onMethodChange={(id) => setSelectedShipping(id as 'free' | 'express')}
+                onMethodChange={(id) => setSelectedShipping(id as CartShippingId)}
               />
             </div>
             )}
@@ -806,8 +869,8 @@ function CartPageInner() {
                 <span className={styles.totalValue}>{formatPrice(orderTotal)}</span>
               </div>
 
-              {/* Below 1024px the sticky bar stands in for this button until
-                  it scrolls into place. */}
+              {/* The sticky bar stands in for this button until it scrolls
+                  into place. */}
               <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
                 Continue to Checkout
               </Button>
@@ -839,19 +902,27 @@ function CartPageInner() {
         </div>
       </main>
 
-      {/* Mobile and tablet: the CTA rides the bottom of the screen, as the
-          floating cart's does — same padding, same rule above it, but no
-          totals, which the summary already shows. Hidden (and inert) once the
-          summary's own button has reached it. */}
+      {/* The CTA rides the bottom of the screen while the summary's button is
+          below the fold, full width. Mobile: as the floating cart's footer
+          (same padding, same rule above it, no totals). Desktop: the Order
+          Total on the left, the button on the right, in the page's columns.
+          Hidden (and inert) once the summary's button reaches it. */}
       {items.length > 0 && (
         <div
           ref={stickyRef}
-          className={`${styles.stickyCheckout} ${summaryCtaReached ? styles.stickyCheckoutHidden : ''}`}
+          className={`${styles.stickyCheckout} ${checkoutCta === 'v2' ? styles.stickyCheckoutMobileOnly : ''} ${summaryCtaReached ? styles.stickyCheckoutHidden : ''}`}
           inert={summaryCtaReached}
         >
-          <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
-            Continue to Checkout
-          </Button>
+          <div className={styles.stickyCheckoutInner}>
+            {/* Desktop only: the total beside the button, in paragraph3 as
+                the summary's own Order Total line */}
+            <p className={`${styles.totalLabel} ${styles.stickyCheckoutTitle}`}>
+              Order Total: {formatPrice(orderTotal)}
+            </p>
+            <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
+              Continue to Checkout
+            </Button>
+          </div>
         </div>
       )}
 

@@ -29,6 +29,7 @@ import { flowProductFor, livePreviewProductFor, renderedTemplateFor } from '../.
 import { isFinalFlow, isPocFlow, personalizationFlowOf } from '../../_config/personalizationFlows'
 import { isNestedDrawerProduct, isFreePreviewProduct, readToplineMode, TOPLINE_PROMO } from '../../_config/demoParams'
 import { CartNoteToggle } from './CartNoteToggle'
+import { CheckoutCtaToggle } from './CheckoutCtaToggle'
 import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { ArVersionToggle } from './ArVersionToggle'
@@ -252,6 +253,8 @@ export function Header({
       {isFreePreviewPdp && <UspStripToggle className={styles.cartSizeToggle} />}
       {isViewInRoomPdp && <ArVersionToggle className={styles.cartSizeToggle} />}
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}
+      {/* The bag page's extra desktop Continue to Checkout: sticky bottom bar or quick checkout at the top */}
+      {isCartPage && <CheckoutCtaToggle className={`${styles.cartSizeToggle} ${styles.desktopOnlyControl}`} />}
     </>
   ) : null
   const demoBar = demoControls && <div className={styles.demoBar}>{demoControls}</div>
