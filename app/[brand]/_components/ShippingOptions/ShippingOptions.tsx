@@ -105,11 +105,8 @@ export interface ShippingOptionsProps {
    * below 1024px only, where the bag page is a single column.
    */
   showShipTo?: boolean | 'mobile'
-  /**
-   * The method cards stacked with no gap, sharing one border between them,
-   * as one list with rounded outer corners only. Separate cards by default.
-   */
-  joined?: boolean
+  /** The method cards 4px apart instead of 12px, each with its own border */
+  compact?: boolean
   methods?: ShippingMethod[]
   defaultMethodId?: string
   /**
@@ -134,7 +131,7 @@ export function ShippingOptions({
   brand: brandProp,
   title = 'Shipping',
   showShipTo = false,
-  joined = false,
+  compact = false,
   methods = DEFAULT_SHIPPING_METHODS,
   defaultMethodId,
   selectedMethodId,
@@ -229,7 +226,7 @@ export function ShippingOptions({
 
       <div
         ref={methodsRef}
-        className={`${styles.methods} ${joined ? styles.methodsJoined : ''}`}
+        className={`${styles.methods} ${compact ? styles.methodsCompact : ''}`}
         role="radiogroup"
         aria-labelledby={`${id}-title`}
         style={badgeHeight ? ({ '--shipping-badge-height': `${badgeHeight}px` } as CSSProperties) : undefined}

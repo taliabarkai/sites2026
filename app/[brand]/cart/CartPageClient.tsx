@@ -456,8 +456,9 @@ function CartPageInner() {
   const showStickyTotal = readStickyTotal(searchParams) === 'show'
   // Mobile: the checkout button in a sticky bar, or inline under My Bag
   const mobileCtaInline = readMobileCta(searchParams) === 'inline'
-  // A text reminder in the sticky bar and the mobile Inline Top, by the
-  // Order Total and Continue to Checkout (not in the Order Summary)
+  // A text reminder by every extra Continue to Checkout — the sticky bar,
+  // mobile Inline Top, and under My Bag in desktop V2/V3's top row — not the
+  // Order Summary
   const ctaReminder = readCtaReminder(searchParams) === 'show' ? (
     <p className={styles.ctaReminder}>
       Please choose any gift packaging and your shipping before checking out.
@@ -473,12 +474,13 @@ function CartPageInner() {
      for now. */
   const messagingSlot =
     messaging === 'image' ? (
-      <div className={styles.messaging}>
-        <img
-          src="/images/cart/messaging-banner.jpg"
-          alt="Made to treasure. Just like Mom."
-          className={styles.messagingImage}
-        />
+      <div className={`${styles.messaging} ${styles.messagingPhoto}`}>
+        <img src="/images/cart/messaging-banner.jpg" alt="" className={styles.messagingImage} />
+        {/* Live text over the photo (the photo's own text is painted out), no CTA */}
+        <div className={styles.messagingOverlay}>
+          <p className={styles.messagingEyebrow}>Our Gift to You</p>
+          <p className={styles.messagingHeadline}>Free Express Shipping</p>
+        </div>
       </div>
     ) : messaging === 'text' ? (
       <div className={`${styles.messaging} ${styles.messagingText}`}>
@@ -715,7 +717,7 @@ function CartPageInner() {
         {/* Messaging slot, Full Width (desktop): across both columns, above
             the My Bag title, or below it */}
         {messagingPosition === 'full' && messagingAbove && messagingSlot && (
-          <div className={styles.messagingDesktopOnly}>{messagingSlot}</div>
+          <div className={`${styles.messagingDesktopOnly} ${styles.messagingFullWidth}`}>{messagingSlot}</div>
         )}
 
         {/* Desktop only. V2, where the summary's button starts below the
@@ -730,18 +732,22 @@ function CartPageInner() {
             ref={quickRowRef}
             className={`${styles.quickCheckout} ${showQuickRow ? '' : styles.quickCheckoutTitleOnly}`}
           >
-            <h1 className={styles.bagTitle}>
-              My Bag{' '}
-              <span className={styles.bagCount}>
-                ( {items.length} {items.length === 1 ? 'item' : 'items'} )
-              </span>
-            </h1>
+            <div className={styles.quickCheckoutLead}>
+              <h1 className={styles.bagTitle}>
+                My Bag{' '}
+                <span className={styles.bagCount}>
+                  ( {items.length} {items.length === 1 ? 'item' : 'items'} )
+                </span>
+              </h1>
+              {/* The checkout reminder under the title, with the top button */}
+              {showQuickRow && ctaReminder}
+            </div>
             {/* Hidden while the summary's own button is fully on screen, so
                 the two are never seen at once. Hidden rather than removed, so
                 the row keeps its height and nothing below it jumps. */}
             {showQuickRow && (
               <div
-                className={summaryCtaInView && !bothCtas ? styles.quickCheckoutCtaHidden : undefined}
+                className={`${summaryCtaInView && !bothCtas ? styles.quickCheckoutCtaHidden : ''} ${bothCtas ? styles.quickCheckoutCtaInset : ''}`}
                 inert={summaryCtaInView && !bothCtas}
               >
                 <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
@@ -752,7 +758,7 @@ function CartPageInner() {
           </div>
         )}
         {messagingPosition === 'full' && !messagingAbove && messagingSlot && (
-          <div className={styles.messagingDesktopOnly}>{messagingSlot}</div>
+          <div className={`${styles.messagingDesktopOnly} ${styles.messagingFullWidth}`}>{messagingSlot}</div>
         )}
 
         <div className={styles.layout}>
@@ -861,7 +867,7 @@ function CartPageInner() {
                 brand={brand}
                 title="Shipping Options"
                 showShipTo="mobile"
-                joined
+                compact
                 showProtection={false}
                 methods={shippingMethods}
                 selectedMethodId={selectedShipping}

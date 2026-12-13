@@ -65,6 +65,44 @@
   object-position: center 75%;
 }
 
+/* Full width: the band is far wider than tall, so it shows the top of the
+   photo, where the faces are */
+.messagingFullWidth .messagingImage {
+  object-position: center 12%;
+}
+
+/* Image format: the photo with live text over its left side, on a soft
+   shade so the inverse text reads against the photo */
+.messagingPhoto {
+  position: relative;
+}
+
+.messagingOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-xxxs);
+  padding: var(--spacing-md);
+  color: var(--colors-text-inverse);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--colors-text) 45%, transparent),
+    transparent 65%
+  );
+}
+
+.messagingOverlay p {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .messagingOverlay {
+    padding: var(--spacing-lg) var(--spacing-xl);
+  }
+}
+
 /* Text format: centered on a light shade of the brand's own red (there is no
    light-red token, so the error red is tinted over the page background) */
 .messagingText {
@@ -960,9 +998,10 @@
 }
 
 /* The reminder by the Order Total and checkout button: text1 in the text
-   color, text only, left-aligned. In the sticky bar and the mobile Inline
-   Top only: under the Order Total and over the button (under the total on
-   the left of the desktop sticky bar). */
+   color, text only, left-aligned. By the extra checkout buttons only (sticky
+   bar, mobile Inline Top, under My Bag in desktop V2/V3's top row): under the Order Total
+   and over the button (under the total on the left of the desktop sticky
+   bar). */
 .ctaReminder {
   margin: 0;
   color: var(--colors-text);
@@ -1038,8 +1077,13 @@
     border-bottom: var(--border-width) solid var(--border-color);
   }
 
-  .quickCheckout > .bagTitle {
+  .quickCheckoutLead .bagTitle {
     margin: 0;
+  }
+
+  /* V2/V3: the checkout reminder under the My Bag title */
+  .quickCheckoutLead .ctaReminder {
+    margin-top: var(--spacing-xxs);
   }
 
   /* V2 moves the title up into the quick checkout row */
@@ -1053,6 +1097,12 @@
 
   .quickCheckoutCtaHidden {
     visibility: hidden;
+  }
+
+  /* V3: the button inset by the summary card's padding, so it is the same
+     width as the summary's own button and in line with it */
+  .quickCheckoutCtaInset {
+    padding: 0 var(--spacing-md);
   }
 
   /* The row holding only the title (over a Full Width banner below My
