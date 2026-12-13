@@ -71,6 +71,12 @@
   object-position: center 12%;
 }
 
+/* Oak and Luna's photo has the faces at the very top: keep them in frame at
+   every width */
+.messagingImage.messagingImageOal {
+  object-position: center 5%;
+}
+
 /* Image format: the photo with live text over its left side, on a soft
    shade so the inverse text reads against the photo */
 .messagingPhoto {

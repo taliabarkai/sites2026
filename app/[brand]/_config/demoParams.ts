@@ -466,7 +466,7 @@ export function readCartNoteVariant(params: ReadableParams): CartNoteVariant {
  * button is below the fold, V2 a quick checkout row at the top of the page,
  * above My Bag, only while the summary's button is out of sight. V3 the top
  * row's button always, beside the summary's: both on screen at once, to show
- * how much that is. Mobile has its own setting. V1 by default.
+ * how much that is. Mobile has its own setting. V3 by default.
  */
 export const CHECKOUT_CTA_PARAM = 'checkoutcta'
 export const CHECKOUT_CTA_VARIANTS = [
@@ -478,7 +478,7 @@ export type CheckoutCtaVariant = (typeof CHECKOUT_CTA_VARIANTS)[number]['value']
 
 export function readCheckoutCtaVariant(params: ReadableParams): CheckoutCtaVariant {
   const raw = params.get(CHECKOUT_CTA_PARAM)?.toLowerCase()
-  return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'v1'
+  return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'v3'
 }
 
 /**
@@ -517,7 +517,7 @@ export function readMobileCta(params: ReadableParams): MobileCtaLocation {
 
 /**
  * The bag page's messaging slot above My Bag (`?cartmsg=text`): none, a
- * campaign image, or text on a background color. None by default.
+ * campaign image, or text on a background color. Image by default.
  */
 export const CART_MESSAGING_PARAM = 'cartmsg'
 export const CART_MESSAGING_FORMATS = [
@@ -529,13 +529,13 @@ export type CartMessagingFormat = (typeof CART_MESSAGING_FORMATS)[number]['value
 
 export function readCartMessaging(params: ReadableParams): CartMessagingFormat {
   const raw = params.get(CART_MESSAGING_PARAM)?.toLowerCase()
-  return CART_MESSAGING_FORMATS.find(f => f.value === raw)?.value ?? 'none'
+  return CART_MESSAGING_FORMATS.find(f => f.value === raw)?.value ?? 'image'
 }
 
 /**
  * Where the messaging slot sits (`?cartmsgpos=full`): `left` under the My Bag
  * title, in the bag's column on desktop; `full` above My Bag, across both
- * columns on desktop. Left column by default.
+ * columns on desktop. Full width by default.
  */
 export const CART_MESSAGING_POSITION_PARAM = 'cartmsgpos'
 export const CART_MESSAGING_POSITIONS = [
@@ -546,12 +546,12 @@ export type CartMessagingPosition = (typeof CART_MESSAGING_POSITIONS)[number]['v
 
 export function readCartMessagingPosition(params: ReadableParams): CartMessagingPosition {
   const raw = params.get(CART_MESSAGING_POSITION_PARAM)?.toLowerCase()
-  return CART_MESSAGING_POSITIONS.find(p => p.value === raw)?.value ?? 'left'
+  return CART_MESSAGING_POSITIONS.find(p => p.value === raw)?.value ?? 'full'
 }
 
 /**
  * Whether the messaging slot sits above or below the My Bag title
- * (`?cartmsgloc=above`), on mobile and desktop. Below by default.
+ * (`?cartmsgloc=above`), on mobile and desktop. Above by default.
  */
 export const CART_MESSAGING_LOCATION_PARAM = 'cartmsgloc'
 export const CART_MESSAGING_LOCATIONS = [
@@ -562,13 +562,13 @@ export type CartMessagingLocation = (typeof CART_MESSAGING_LOCATIONS)[number]['v
 
 export function readCartMessagingLocation(params: ReadableParams): CartMessagingLocation {
   const raw = params.get(CART_MESSAGING_LOCATION_PARAM)?.toLowerCase()
-  return CART_MESSAGING_LOCATIONS.find(l => l.value === raw)?.value ?? 'below'
+  return CART_MESSAGING_LOCATIONS.find(l => l.value === raw)?.value ?? 'above'
 }
 
 /**
  * A text-only reminder by the bag page's Order Total and Continue to
  * Checkout (`?ctareminder=show`): choose shipping and gift packaging here,
- * before checkout. Hidden by default.
+ * before checkout. Shown by default.
  */
 export const CTA_REMINDER_PARAM = 'ctareminder'
 export const CTA_REMINDER_OPTIONS = [
@@ -579,7 +579,7 @@ export type CtaReminderOption = (typeof CTA_REMINDER_OPTIONS)[number]['value']
 
 export function readCtaReminder(params: ReadableParams): CtaReminderOption {
   const raw = params.get(CTA_REMINDER_PARAM)?.toLowerCase()
-  return CTA_REMINDER_OPTIONS.find(o => o.value === raw)?.value ?? 'hide'
+  return CTA_REMINDER_OPTIONS.find(o => o.value === raw)?.value ?? 'show'
 }
 
 // ─── Free-preview USP strip ───────────────────────────────────────────────────

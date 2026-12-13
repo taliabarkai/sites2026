@@ -475,7 +475,12 @@ function CartPageInner() {
   const messagingSlot =
     messaging === 'image' ? (
       <div className={`${styles.messaging} ${styles.messagingPhoto}`}>
-        <img src="/images/cart/messaging-banner.jpg" alt="" className={styles.messagingImage} />
+        {/* Oak and Luna has its own campaign photo; the other brands share one */}
+        <img
+          src={brand === 'oal' ? '/images/cart/messaging-banner-oal.webp' : '/images/cart/messaging-banner.jpg'}
+          alt=""
+          className={`${styles.messagingImage} ${brand === 'oal' ? styles.messagingImageOal : ''}`}
+        />
         {/* Live text over the photo (the photo's own text is painted out), no CTA */}
         <div className={styles.messagingOverlay}>
           <p className={styles.messagingEyebrow}>Our Gift to You</p>
