@@ -825,6 +825,31 @@
   width: 100%;
 }
 
+/* The floating cart's footer, minus its totals: the same inset on every side
+   and the same rule along the top. Fixed, so hiding it never moves the page;
+   it hides before the footer comes up, once the summary's button takes over. */
+.stickyCheckout {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  padding: var(--spacing-sm);
+  padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px));
+  background: var(--colors-background);
+  border-top: var(--border-width) solid var(--border-color);
+}
+
+.stickyCheckoutHidden {
+  visibility: hidden;
+}
+
+@media (min-width: 1024px) {
+  .stickyCheckout {
+    display: none;
+  }
+}
+
 .savingsNote {
   font-family: var(--typography-rules-text3-font-family);
   font-size: var(--typography-rules-text3-font-size);

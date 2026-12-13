@@ -29,7 +29,6 @@ import { flowProductFor, livePreviewProductFor, renderedTemplateFor } from '../.
 import { isFinalFlow, isPocFlow, personalizationFlowOf } from '../../_config/personalizationFlows'
 import { isNestedDrawerProduct, isFreePreviewProduct, readToplineMode, TOPLINE_PROMO } from '../../_config/demoParams'
 import { CartNoteToggle } from './CartNoteToggle'
-import { ShippingDesignToggle } from './ShippingDesignToggle'
 import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { ArVersionToggle } from './ArVersionToggle'
@@ -253,9 +252,6 @@ export function Header({
       {isFreePreviewPdp && <UspStripToggle className={styles.cartSizeToggle} />}
       {isViewInRoomPdp && <ArVersionToggle className={styles.cartSizeToggle} />}
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}
-      {/* The bag page's Shipping Options: the designs from /[brand]/shipping-options */}
-      {/* Desktop only: on mobile it sits in the page, over the Shipping Options it changes */}
-      {isCartPage && <ShippingDesignToggle className={styles.cartSizeToggle} wrapperClassName={styles.desktopOnlyControl} />}
     </>
   ) : null
   const demoBar = demoControls && <div className={styles.demoBar}>{demoControls}</div>

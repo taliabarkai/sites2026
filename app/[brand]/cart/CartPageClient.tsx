@@ -29,13 +29,9 @@ import { CheckoutFooter } from '../_components/CheckoutFooter'
 import { Button } from '../_components/Button'
 import {
   ShippingOptions,
-  readShippingDesign,
-  readShippingFont,
-  readShippingTone,
   shippingFontStyle,
   shippingMethodsFor,
 } from '../_components/ShippingOptions'
-import { ShippingDesignToggle } from '../_components/Header/ShippingDesignToggle'
 import { getBrandFromPathname } from '../_config/brands'
 import { prefixFooterColumns, prefixNavLinks, withBrandPrefix } from '../_config/brandPaths'
 import { DEFAULT_FOOTER_COLUMNS, DEFAULT_NAV_LINKS, DEFAULT_TOPLINE } from '../_config/siteContent'
@@ -450,12 +446,10 @@ function CartPageInner() {
   // Printed designs are brand-scoped and shared by every option flagged `designs`.
   const giftDesigns = BRAND_GIFT_CONFIG[brand]?.assets?.designOptions ?? []
   const giftingVariant = readGiftingVariant(searchParams)
-  // The Shipping Options design picked in the demo bar (`?shipdesign=`)
-  const shippingDesign = readShippingDesign(searchParams)
-  const shippingTone = readShippingTone(searchParams)
-  const shippingMethods = useMemo(() => shippingMethodsFor(shippingDesign, shippingTone), [shippingDesign, shippingTone])
-  // …and the badge's font size (`?shipfont=`), padding to match
-  const shippingFontVars = shippingFontStyle(readShippingFont(searchParams)) as CSSProperties
+  // Shipping Options: Option 2 (the guarantee line with background), light,
+  // in Text 4 — the chosen design, no longer switched from the demo bar.
+  const shippingMethods = useMemo(() => shippingMethodsFor('v3-background', 'light'), [])
+  const shippingFontVars = shippingFontStyle('text4') as CSSProperties
   const flowConfig = getFlowConfig(readFlow(searchParams))
   const features   = getBrandFeatures(brand)
 
@@ -559,6 +553,33 @@ function CartPageInner() {
   }, 0)
 
   const [selectedShipping, setSelectedShipping] = useState<'free' | 'express'>('free')
+
+  /* Mobile and tablet: the sticky Continue to Checkout bar gives way to the
+     Order Summary's own button once that button scrolls up to where the bar's
+     button sits, so it looks as if the bar lands in place. Scrolling back up
+     brings the bar back. */
+  const summaryRef = useRef<HTMLElement>(null)
+  const stickyRef = useRef<HTMLDivElement>(null)
+  const [summaryCtaReached, setSummaryCtaReached] = useState(false)
+  useEffect(() => {
+    let frame = 0
+    const check = () => {
+      frame = 0
+      const inline = summaryRef.current?.querySelector(`.${styles.checkoutButton}`)
+      const sticky = stickyRef.current?.querySelector(`.${styles.checkoutButton}`)
+      if (!inline || !sticky) return
+      setSummaryCtaReached(inline.getBoundingClientRect().bottom <= sticky.getBoundingClientRect().bottom)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(check) }
+    check()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
   const [promoCode,    setPromoCode]    = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
   const [appliedCode,  setAppliedCode]  = useState('')
@@ -679,8 +700,6 @@ function CartPageInner() {
                 cart keeps the chosen method, since the total depends on it. */}
             {flowConfig.shipping === 'cart' && (
             <div className={styles.shippingSection} style={shippingFontVars}>
-              {/* Mobile: the demo's design switch, over the section it changes */}
-              <ShippingDesignToggle inPage />
               <ShippingOptions
                 brand={brand}
                 title="Shipping Options"
@@ -694,7 +713,7 @@ function CartPageInner() {
             )}
 
             {/* Order Summary */}
-            <section className={styles.orderSummary} aria-labelledby="summary-heading">
+            <section ref={summaryRef} className={styles.orderSummary} aria-labelledby="summary-heading">
               <h2 id="summary-heading" className={styles.sectionTitle}>Order Summary</h2>
 
               {/* The checkout's promo control, inside the card and above the
@@ -787,6 +806,8 @@ function CartPageInner() {
                 <span className={styles.totalValue}>{formatPrice(orderTotal)}</span>
               </div>
 
+              {/* Below 1024px the sticky bar stands in for this button until
+                  it scrolls into place. */}
               <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
                 Continue to Checkout
               </Button>
@@ -817,6 +838,22 @@ function CartPageInner() {
         </div>
         </div>
       </main>
+
+      {/* Mobile and tablet: the CTA rides the bottom of the screen, as the
+          floating cart's does — same padding, same rule above it, but no
+          totals, which the summary already shows. Hidden (and inert) once the
+          summary's own button has reached it. */}
+      {items.length > 0 && (
+        <div
+          ref={stickyRef}
+          className={`${styles.stickyCheckout} ${summaryCtaReached ? styles.stickyCheckoutHidden : ''}`}
+          inert={summaryCtaReached}
+        >
+          <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
+            Continue to Checkout
+          </Button>
+        </div>
+      )}
 
       {/* Item and packaging are both settled by the time this opens, so either
           panel goes straight to the fields — no item step, no picker. */}
