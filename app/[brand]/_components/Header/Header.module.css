@@ -168,6 +168,22 @@
   color: var(--colors-text-secondary);
 }
 
+/* The bag page's Cart options: one labeled row per setting, scrolling
+   inside the panel where the screen is short */
+.cartOptions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.cartOptionsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+}
+
 .scenarioRow {
   display: flex;
   align-items: center;

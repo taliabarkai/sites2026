@@ -43,6 +43,19 @@
    never squashed. The focus point keeps the placeholder's headline ("Made
    To Treasure. Just Like Mom.") in the strip; a real campaign image would
    set its own. */
+/* Full Width is a desktop choice: on mobile the slot sits under My Bag */
+@media (max-width: 1023px) {
+  .messagingDesktopOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .messagingMobileOnly {
+    display: none;
+  }
+}
+
 .messagingImage {
   display: block;
   width: 100%;
@@ -946,10 +959,53 @@
   display: none;
 }
 
+/* The reminder by the Order Total and checkout button: text1 in the text
+   color, text only, left-aligned. In the sticky bar and the mobile Inline
+   Top only: under the Order Total and over the button (under the total on
+   the left of the desktop sticky bar). */
+.ctaReminder {
+  margin: 0;
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.stickyCheckoutLead .ctaReminder,
+.inlineCheckout .ctaReminder {
+  margin-bottom: var(--spacing-xs);
+}
+
 /* Mobile, when switched on: the Order Total line over the button, with the
    floating cart footer's gap between them */
 .stickyCheckoutMobileTotal {
   margin-bottom: var(--spacing-xs);
+}
+
+/* Mobile, Inline Top: the checkout button under the My Bag title, in place
+   of the sticky bar (kept in the page, hidden, so the desktop bar and its
+   checks are unaffected). Desktop keeps its own CTA versions. */
+.inlineCheckout {
+  margin-bottom: var(--spacing-md);
+}
+
+.inlineCheckout .checkoutButton {
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .stickyCheckoutDesktopOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .inlineCheckout {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -998,6 +1054,15 @@
   .quickCheckoutCtaHidden {
     visibility: hidden;
   }
+
+  /* The row holding only the title (over a Full Width banner below My
+     Bag): no rule under it, and the bag column's 16px between the title
+     and what follows */
+  .quickCheckoutTitleOnly {
+    padding-bottom: 0;
+    margin-bottom: var(--spacing-sm);
+    border-bottom: none;
+  }
 }
 
 /* Desktop: still the full width of the screen, but its content sits in the
@@ -1023,6 +1088,10 @@
   .stickyCheckoutTitle {
     display: block;
     margin: 0;
+  }
+
+  .stickyCheckoutLead .ctaReminder {
+    margin: var(--spacing-xxxs) 0 0;
   }
 
   /* The summary card's inset (its padding), so this button is the

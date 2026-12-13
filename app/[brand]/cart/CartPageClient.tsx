@@ -22,7 +22,7 @@ import { GiftingDrawer } from '../_components/cart/GiftingOptions/GiftingDrawer'
 import { GiftPanel } from '../_components/cart/GiftingV2/GiftPanel'
 import { getGiftOptions } from '../_config/giftOptions'
 import { BRAND_GIFT_CONFIG, type BrandKey } from '../_config/brands'
-import { readFlow, readGiftingVariant, readCartNoteVariant, readCheckoutCtaVariant, readStickyTotal, readCartMessaging, readCartMessagingPosition, displayCartNote, type CartNoteVariant } from '../_config/demoParams'
+import { readFlow, readGiftingVariant, readCartNoteVariant, readCheckoutCtaVariant, readStickyTotal, readMobileCta, readCtaReminder, readCartMessaging, readCartMessagingPosition, readCartMessagingLocation, displayCartNote, type CartNoteVariant } from '../_config/demoParams'
 import { getBrandFeatures, getFlowConfig } from '../_config/flow'
 import { Header } from '../_components/Header'
 import { CheckoutFooter } from '../_components/CheckoutFooter'
@@ -454,10 +454,21 @@ function CartPageInner() {
   const checkoutCta = readCheckoutCtaVariant(searchParams)
   // Mobile: the Order Total line above the sticky button, or the button alone
   const showStickyTotal = readStickyTotal(searchParams) === 'show'
+  // Mobile: the checkout button in a sticky bar, or inline under My Bag
+  const mobileCtaInline = readMobileCta(searchParams) === 'inline'
+  // A text reminder in the sticky bar and the mobile Inline Top, by the
+  // Order Total and Continue to Checkout (not in the Order Summary)
+  const ctaReminder = readCtaReminder(searchParams) === 'show' ? (
+    <p className={styles.ctaReminder}>
+      Please choose your shipping and any gift packaging before checking out.
+    </p>
+  ) : null
   // The messaging slot above My Bag: none, a campaign image, or text
   const messaging = readCartMessaging(searchParams)
   // …and where: under the My Bag title in the bag's column, or full width
   const messagingPosition = readCartMessagingPosition(searchParams)
+  // …and above or below the My Bag title
+  const messagingAbove = readCartMessagingLocation(searchParams) === 'above'
   /* A campaign image, or text on a background color. Placeholder content
      for now. */
   const messagingSlot =
@@ -601,6 +612,7 @@ function CartPageInner() {
      scroll. The test is the same in both layouts: where the summary's button
      would end with the row gone. */
   const quickRowRef = useRef<HTMLDivElement>(null)
+  const titleRowStaysRef = useRef(false)
   const [quickRowNeeded, setQuickRowNeeded] = useState(true)
   const hasItems = items.length > 0
   useLayoutEffect(() => {
@@ -620,7 +632,8 @@ function CartPageInner() {
       const rowEl = quickRowRef.current
       const row = rowEl?.getBoundingClientRect()
       const next = rowEl?.nextElementSibling?.getBoundingClientRect()
-      const rowRoom = row && next && row.height > 0 ? next.top - row.top : 0
+      // A row that holds the title over a full-width banner stays either way
+      const rowRoom = row && next && row.height > 0 && !titleRowStaysRef.current ? next.top - row.top : 0
       const bottomOnLoad = rect.bottom + window.scrollY - rowRoom
       setQuickRowNeeded(bottomOnLoad > window.innerHeight)
     }
@@ -639,7 +652,22 @@ function CartPageInner() {
     }
     // The bar is only in the DOM once the bag has items, so start again then
   }, [hasItems])
-  const showQuickRow = checkoutCta === 'v2' && hasItems && quickRowNeeded
+  // V3: the top row and its button always, beside the summary's own button
+  const bothCtas = checkoutCta === 'v3'
+  const showQuickRow = hasItems && ((checkoutCta === 'v2' && quickRowNeeded) || bothCtas)
+  /* Desktop, Full Width below My Bag: the title can't sit in the bag's
+     column with a banner across both columns under it, so it moves up into
+     the quick checkout row, as in V2: the title alone, with the bag
+     column's spacing under it, unless V2 adds its button. */
+  const titleRowForBanner = messagingPosition === 'full' && !messagingAbove && messagingSlot !== null && hasItems
+  titleRowStaysRef.current = titleRowForBanner
+  const showTopRow = showQuickRow || titleRowForBanner
+  // The slot inside the bag's column: Left Column on desktop, and on mobile
+  // always (the width choice is a desktop one)
+  const sectionMessaging =
+    messagingPosition === 'left' ? messagingSlot
+    : messagingSlot ? <div className={styles.messagingMobileOnly}>{messagingSlot}</div>
+    : null
   const [promoCode,    setPromoCode]    = useState('')
   const [promoApplied, setPromoApplied] = useState(false)
   // The promo field folds away under its question until asked for
@@ -684,18 +712,24 @@ function CartPageInner() {
         <div className={styles.pageInner}>
         {/* <ProgressSteps /> */}
 
-        {/* Messaging slot, Full Width: above My Bag, across both columns on
-            desktop, inside the page margins on mobile. Under V2's quick
-            checkout row when that row is there, so the button stays first. */}
-        {messagingPosition === 'full' && !showQuickRow && messagingSlot}
+        {/* Messaging slot, Full Width (desktop): across both columns, above
+            the My Bag title, or below it */}
+        {messagingPosition === 'full' && messagingAbove && messagingSlot && (
+          <div className={styles.messagingDesktopOnly}>{messagingSlot}</div>
+        )}
 
-        {/* V2, desktop only, and only where the summary's button starts below
-            the fold: quick checkout — the My Bag title moves up into this row,
+        {/* Desktop only. V2, where the summary's button starts below the
+            fold: quick checkout — the My Bag title moves up into this row,
             with the button beside it in the page's columns. Static, so no
-            sticky bar on desktop. The bag's own title then shows on mobile
-            only, so there is one title on screen either way. */}
-        {showQuickRow && (
-          <div ref={quickRowRef} className={styles.quickCheckout}>
+            sticky bar on desktop. Also the title's home over a Full Width
+            banner below My Bag, with the button hidden unless V2 shows it.
+            The bag's own title then shows on mobile only, so there is one
+            title on screen either way. */}
+        {showTopRow && (
+          <div
+            ref={quickRowRef}
+            className={`${styles.quickCheckout} ${showQuickRow ? '' : styles.quickCheckoutTitleOnly}`}
+          >
             <h1 className={styles.bagTitle}>
               My Bag{' '}
               <span className={styles.bagCount}>
@@ -705,25 +739,32 @@ function CartPageInner() {
             {/* Hidden while the summary's own button is fully on screen, so
                 the two are never seen at once. Hidden rather than removed, so
                 the row keeps its height and nothing below it jumps. */}
-            <div
-              className={summaryCtaInView ? styles.quickCheckoutCtaHidden : undefined}
-              inert={summaryCtaInView}
-            >
-              <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
-                Continue to Checkout
-              </Button>
-            </div>
+            {showQuickRow && (
+              <div
+                className={summaryCtaInView && !bothCtas ? styles.quickCheckoutCtaHidden : undefined}
+                inert={summaryCtaInView && !bothCtas}
+              >
+                <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
+                  Continue to Checkout
+                </Button>
+              </div>
+            )}
           </div>
         )}
-        {messagingPosition === 'full' && showQuickRow && messagingSlot}
+        {messagingPosition === 'full' && !messagingAbove && messagingSlot && (
+          <div className={styles.messagingDesktopOnly}>{messagingSlot}</div>
+        )}
 
         <div className={styles.layout}>
 
           {/* ── Left: My Bag ─────────────────────────────────────── */}
           <section className={styles.bagSection} aria-labelledby="bag-heading">
+            {/* Messaging slot, above the My Bag title: in the bag's column on
+                desktop (Left Column), and always on mobile */}
+            {messagingAbove && sectionMessaging}
             <h1
               id="bag-heading"
-              className={`${styles.bagTitle} ${showQuickRow ? styles.bagTitleMobileOnly : ''}`}
+              className={`${styles.bagTitle} ${showTopRow ? styles.bagTitleMobileOnly : ''}`}
             >
               My Bag{' '}
               <span className={styles.bagCount}>
@@ -731,9 +772,27 @@ function CartPageInner() {
               </span>
             </h1>
 
-            {/* Messaging slot, Left Column: under the My Bag title, in the
-                bag's column on desktop */}
-            {messagingPosition === 'left' && messagingSlot}
+            {/* Mobile, when set to Inline Top: the checkout button under the
+                My Bag title, in place of the sticky bar. With the Order
+                Total line above it when that is switched on. */}
+            {mobileCtaInline && items.length > 0 && (
+              <div className={styles.inlineCheckout}>
+                {showStickyTotal && (
+                  <div className={`${styles.summaryTotal} ${styles.stickyCheckoutMobileTotal}`}>
+                    <span className={styles.totalLabel}>Order Total:</span>
+                    <span className={styles.totalValue}>{formatPrice(orderTotal)}</span>
+                  </div>
+                )}
+                {ctaReminder}
+                <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
+                  Continue to Checkout
+                </Button>
+              </div>
+            )}
+
+            {/* Messaging slot, below the My Bag title: in the bag's column on
+                desktop (Left Column), and always on mobile */}
+            {!messagingAbove && sectionMessaging}
 
             <div className={styles.cartItems}>
               {items.map(item => (
@@ -961,7 +1020,7 @@ function CartPageInner() {
       {items.length > 0 && (
         <div
           ref={stickyRef}
-          className={`${styles.stickyCheckout} ${checkoutCta === 'v2' ? styles.stickyCheckoutMobileOnly : ''} ${summaryCtaReached ? styles.stickyCheckoutHidden : ''}`}
+          className={`${styles.stickyCheckout} ${checkoutCta !== 'v1' ? styles.stickyCheckoutMobileOnly : ''} ${mobileCtaInline ? styles.stickyCheckoutDesktopOnly : ''} ${summaryCtaReached ? styles.stickyCheckoutHidden : ''}`}
           inert={summaryCtaReached}
         >
           <div className={styles.stickyCheckoutInner}>
@@ -973,11 +1032,15 @@ function CartPageInner() {
                 <span className={styles.totalValue}>{formatPrice(orderTotal)}</span>
               </div>
             )}
-            {/* Desktop only: the total beside the button, in paragraph3 as
-                the summary's own Order Total line */}
-            <p className={`${styles.totalLabel} ${styles.stickyCheckoutTitle}`}>
-              Order Total: {formatPrice(orderTotal)}
-            </p>
+            {/* Desktop: the total beside the button, in paragraph3 as the
+                summary's own Order Total line, with the reminder under it.
+                Mobile: the reminder alone, over the button. */}
+            <div className={styles.stickyCheckoutLead}>
+              <p className={`${styles.totalLabel} ${styles.stickyCheckoutTitle}`}>
+                Order Total: {formatPrice(orderTotal)}
+              </p>
+              {ctaReminder}
+            </div>
             <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>
               Continue to Checkout
             </Button>
