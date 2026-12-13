@@ -747,7 +747,7 @@ function CartPageInner() {
                 the row keeps its height and nothing below it jumps. */}
             {showQuickRow && (
               <div
-                className={`${summaryCtaInView && !bothCtas ? styles.quickCheckoutCtaHidden : ''} ${bothCtas ? styles.quickCheckoutCtaInset : ''}`}
+                className={summaryCtaInView && !bothCtas ? styles.quickCheckoutCtaHidden : undefined}
                 inert={summaryCtaInView && !bothCtas}
               >
                 <Button variant="add-to-cart" href={checkoutHref} className={styles.checkoutButton}>

@@ -1099,12 +1099,6 @@
     visibility: hidden;
   }
 
-  /* V3: the button inset by the summary card's padding, so it is the same
-     width as the summary's own button and in line with it */
-  .quickCheckoutCtaInset {
-    padding: 0 var(--spacing-md);
-  }
-
   /* The row holding only the title (over a Full Width banner below My
      Bag): no rule under it, and the bag column's 16px between the title
      and what follows */
