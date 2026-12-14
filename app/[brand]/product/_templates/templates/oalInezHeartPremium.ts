@@ -148,11 +148,11 @@ export const oalInezHeartPremium: PdpTemplate = {
 
   // Phase 2's full screen: the material, then each piece left to right
   fullscreenSteps: [
-    { label: 'Material',fieldIds: [400] },
-    { label: 'Initial', fieldIds: [401] },
-    { label: 'Heart',   fieldIds: [404] },
-    { label: 'Diamond', fieldIds: [403, 405] },
-    { label: 'Zodiac',  fieldIds: [402] },
+    { label: 'Material', fieldIds: [400], tab: { part: 'chain', place: 'beside' } },
+    { label: 'Initial', fieldIds: [401], tab: { part: 'letter', place: 'above', align: 'end' } },
+    { label: 'Heart',   fieldIds: [404], tab: { part: 'heart', place: 'below', align: 'end' } },
+    { label: 'Diamond', fieldIds: [403, 405], tab: { part: 'stone', place: 'below', align: 'start' } },
+    { label: 'Zodiac',  fieldIds: [402], tab: { part: 'coin', place: 'above', align: 'start' } },
   ],
 
   flow: {

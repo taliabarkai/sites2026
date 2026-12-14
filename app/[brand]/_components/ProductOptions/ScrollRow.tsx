@@ -80,6 +80,52 @@ export function ScrollRow({ label, rowProps, rowClassName, labelBelow = false, c
     return () => ro.disconnect()
   }, [centre, centerIndex])
 
+  // Wrapped into rows (the full screen on desktop): as narrow as it can be
+  // for the same number of rows, the last row never wider than those above —
+  // even rows, not one long row and a few left over
+  useLayoutEffect(() => {
+    const el = rowRef.current
+    const parent = el?.parentElement
+    if (!el || !parent) return
+    const balance = () => {
+      el.style.maxWidth = ''
+      el.style.alignSelf = ''
+      const cs = getComputedStyle(el)
+      if (cs.flexWrap !== 'wrap') return
+      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
+      const gap = parseFloat(cs.columnGap) || 0
+      const widths = (Array.from(el.children) as HTMLElement[]).map((c) => c.getBoundingClientRect().width)
+      const room = el.clientWidth - pad
+      // Each row's width at a given width, filled left to right
+      const rowsAt = (max: number) => {
+        const rows: number[] = []
+        for (const w of widths) {
+          const last = rows.length - 1
+          if (last >= 0 && rows[last] + gap + w <= max) rows[last] += gap + w
+          else rows.push(w)
+        }
+        return rows
+      }
+      const count = rowsAt(room).length
+      if (count < 2) return
+      const total = widths.reduce((a, w) => a + w, 0) + gap * (widths.length - 1)
+      for (let max = Math.ceil(total / count); max <= room; max++) {
+        const rows = rowsAt(max)
+        const lastRow = rows[rows.length - 1]
+        if (rows.length === count && rows.slice(0, -1).every((r) => r >= lastRow)) {
+          // (a pixel spare, so a fraction of a pixel never pushes a choice down)
+          el.style.maxWidth = `${max + pad + 1}px`
+          el.style.alignSelf = 'center'
+          return
+        }
+      }
+    }
+    balance()
+    const ro = new ResizeObserver(balance)
+    ro.observe(parent)
+    return () => ro.disconnect()
+  }, [children])
+
   const scroll = (direction: 1 | -1) => {
     const el = rowRef.current
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' })

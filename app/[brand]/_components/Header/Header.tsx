@@ -25,6 +25,7 @@ import { StepsLayoutToggle } from './StepsLayoutToggle'
 import { ToplineToggle } from './ToplineToggle'
 import { GallerySwitchToggle } from './GallerySwitchToggle'
 import { DesktopGalleryToggle } from './DesktopGalleryToggle'
+import { FullscreenVersionToggle } from './FullscreenVersionToggle'
 import { flowProductFor, livePreviewProductFor, renderedTemplateFor } from '../../product/_templates'
 import { isFinalFlow, isPocFlow, personalizationFlowOf } from '../../_config/personalizationFlows'
 import { isNestedDrawerProduct, isFreePreviewProduct, readToplineMode, TOPLINE_PROMO } from '../../_config/demoParams'
@@ -236,6 +237,8 @@ export function Header({
       {flowPage?.flow === 'v2' && <GallerySwitchToggle className={`${styles.cartSizeToggle} ${styles.mobileOnlyControl}`} />}
       {/* Final-Poc and V3 (desktop, jewelry): the gallery two across, or the first image in focus */}
       {(isPocFlow(flowPage?.flow) || flowPage?.flow === 'v3') && brandSegment !== 'lal' && <DesktopGalleryToggle className={`${styles.cartSizeToggle} ${styles.desktopOnlyControl}`} />}
+      {/* Phase 2: which full screen the expand arrows open */}
+      {flowPage?.flow === 'phase2' && <FullscreenVersionToggle className={styles.cartSizeToggle} />}
       {/* The phases only reach the cart and checkout. Track My Order and the
           nested items Drawer product each get only their own controls. */}
       {(isCheckout || isCartPage) && <FlowControls brand={brandSegment} />}

@@ -23,9 +23,13 @@ const INTRO_MS = 1400
 const INTRO_DROP = 36
 /** How hard the always-on float pushes each link (logical units per frame²): a slow drift, never still */
 const FLOAT = 0.035
-/** A choice made: how much further it leans (a push per link, logical units per frame²) and over how long it swells and fades */
-const NUDGE = 0.07
-const NUDGE_MS = 1600
+/** A choice made: how much further it leans (a push per link, logical units per frame²) and over how long it swells and fades — swift and small */
+const NUDGE = 0.03
+const NUDGE_MS = 1000
+/** …and for a while after, the chain is held back harder (more damping), so it settles instead of swinging side to side */
+const SETTLE_MS = 2600
+const DAMP = 0.985
+const SETTLE_DAMP = 0.95
 
 /**
  * One piece on the pendant, left to right: a letter (in the engraving font),
@@ -41,7 +45,11 @@ export type NecklacePiece =
 /** A piece laid out along the chain: its centre as a distance along the chain from the necklace's middle, and its size, in logical units. */
 type Placed = { piece: NecklacePiece; s: number; w: number }
 /** Where a piece is drawn this frame (logical units) — for anything placed over it, as Phase 2's hotspots */
-export type PieceSpot = { piece: NecklacePiece; x: number; y: number; angle: number }
+/** A piece's outline as drawn (logical units): left, top, right, bottom */
+export type PieceBox = { left: number; top: number; right: number; bottom: number }
+export type PieceSpot = { piece: NecklacePiece; x: number; y: number; angle: number; box: PieceBox }
+/** Where a part hangs, as fractions of the frame — for a piece, with its outline */
+export type PartPoint = { x: number; y: number; box?: PieceBox }
 
 /**
  * The pieces' sizes and spacing, logical units (the scene is 390 across), as
@@ -61,9 +69,13 @@ const CHAIN_BOTTOM = 262
 /** Hung from the sides (the full screen): the ends come in at the left and right edges at this height, the chain a half circle under them */
 const SIDES_Y = 110
 const SIDES_BOTTOM = 290
+/** Hung from above (the full screen on desktop): a long chain from past the frame's top, its ends wide apart, down to here */
+const DROP_X = 55
+const DROP_TOP = -20
+const DROP_BOTTOM = 268
 
-/** Where the chain is hung from: the frame's top corners (the gallery), or its left and right edges (the full screen) */
-export type NecklaceHang = 'top' | 'sides'
+/** Where the chain is hung from: the frame's top corners (the gallery), its left and right edges (the full screen), or high above the frame (the full screen on desktop) */
+export type NecklaceHang = 'top' | 'sides' | 'drop'
 
 // A diamond drawn on the canvas — as the gallery preview draws it (necklaceStudio's DIAMOND)
 const DIAMOND = { light: '#FFFFFF', body: '#E4E9EF', facet: '#B9C2CC' }
@@ -111,7 +123,8 @@ export class NecklaceSim {
     },
   ) {
     this.hintStart = performance.now()
-    this.introStart = this.hintStart
+    // (The entrance starts on the first frame actually drawn — on screen — not now)
+    this.introStart = -1
     this.pieces = opts.pieces?.length ? opts.pieces : null
     this.loadImages()
     this.build()
@@ -178,10 +191,12 @@ export class NecklaceSim {
     const cx = 195, py = strung ? 200 : 228, n = 22
     const slack = strung ? 1.15 : 1.05, pim = strung ? 1 : 0.3
     // From the sides: the ends just past the left and right edges, a half circle between
+    // From above: a longer chain, its ends out of sight above the frame's top
     const sides = this.opts.hang === 'sides'
-    const bottom = sides ? SIDES_BOTTOM : CHAIN_BOTTOM
-    const AL = sides ? { x: -14, y: SIDES_Y } : strung ? { x: 12, y: -30 } : { x: 26, y: -30 }
-    const AR = sides ? { x: LOGICAL + 14, y: SIDES_Y } : strung ? { x: 378, y: -30 } : { x: 364, y: -30 }
+    const drop = this.opts.hang === 'drop'
+    const bottom = sides ? SIDES_BOTTOM : drop ? DROP_BOTTOM : CHAIN_BOTTOM
+    const AL = sides ? { x: -14, y: SIDES_Y } : drop ? { x: DROP_X, y: DROP_TOP } : strung ? { x: 12, y: -30 } : { x: 26, y: -30 }
+    const AR = sides ? { x: LOGICAL + 14, y: SIDES_Y } : drop ? { x: LOGICAL - DROP_X, y: DROP_TOP } : strung ? { x: 378, y: -30 } : { x: 364, y: -30 }
     const pL = { x: cx - pw / 2, y: strung ? bottom : py }, pR = { x: cx + pw / 2, y: strung ? bottom : py }
     this.pts = []
     this.cons = []
@@ -219,8 +234,8 @@ export class NecklaceSim {
     this.cons.push([s.prev, a1, s.len, true])
   }
 
-  /** When the necklace first appeared: it fades in and settles down from a little higher */
-  introStart = 0
+  /** When the necklace was first drawn on screen (-1: not yet): it fades in from then and settles down from a little higher */
+  introStart = -1
 
   /** Swap the metal (a material picked) — only the colors: the chain hangs on as it is. */
   setMetal(metal: Metal) {
@@ -307,7 +322,7 @@ export class NecklaceSim {
    */
   private floatForce(now: number) {
     if (this.drag || this.opts.reduceMotion || this.opts.hint === 'ghost') return { fx: 0, fy: 0 }
-    const t = (now - this.introStart) / 1000
+    const t = (now - this.hintStart) / 1000
     const amp = this.opts.hint === 'sway' ? FLOAT * 3 : FLOAT
     // A choice's lean: a smooth swell and fade (half a sine), nothing sudden
     const k = (now - this.nudgeAt) / NUDGE_MS
@@ -324,7 +339,10 @@ export class NecklaceSim {
   }
 
   private step(now: number) {
-    const g = 0.45, damp = 0.985
+    // Just after a choice: damped harder, easing back to the usual float
+    const since = (now - this.nudgeAt) / SETTLE_MS
+    const damp = since >= 0 && since < 1 ? SETTLE_DAMP + (DAMP - SETTLE_DAMP) * since * since : DAMP
+    const g = 0.45
     const { fx, fy } = this.floatForce(now)
     this.pts.forEach((p) => {
       if (p.im === 0) return
@@ -481,6 +499,7 @@ export class NecklaceSim {
     c.setTransform(scale, 0, 0, scale, 0, 0)
     c.clearRect(0, 0, LOGICAL, LOGICAL)
     // Coming in: fades up and drifts down into place, slowly (ease-out over INTRO_MS)
+    if (this.introStart < 0) this.introStart = now
     const k = this.opts.reduceMotion ? 1 : Math.min(1, (now - this.introStart) / INTRO_MS)
     const ease = 1 - (1 - k) ** 3
     c.globalAlpha = ease
@@ -545,6 +564,49 @@ export class NecklaceSim {
   /** Where each piece was drawn last frame */
   spots: PieceSpot[] = []
 
+  /**
+   * Where a part hangs right now, as fractions of the frame: the first piece
+   * of that kind (its point on the chain), or — 'chain' — a point up the
+   * left strand. A piece not on the necklace (no stone chosen) answers where
+   * it would go, just right of the middle.
+   */
+  partPoint(part: 'chain' | NecklacePiece['kind']): PartPoint {
+    // (The chain's point well up the left strand, clear of the pieces' tabs below it)
+    const spot = part === 'chain' ? undefined : this.spots.find((s) => s.piece.kind === part)
+    const p = spot ?? (part === 'chain' ? this.along(-290) : this.along(40))
+    const f = (v: number) => v / LOGICAL
+    return {
+      x: f(p.x), y: f(p.y),
+      box: spot ? { left: f(spot.box.left), top: f(spot.box.top), right: f(spot.box.right), bottom: f(spot.box.bottom) } : undefined,
+    }
+  }
+
+  /** A piece's outline as drawn at `at`, turned by `ang` (its own shape, in its own frame, then rotated) */
+  private pieceBox(p: NecklacePiece, w: number, at: { x: number; y: number }, ang: number): PieceBox {
+    let x0: number, y0: number, x1: number, y1: number
+    if (p.kind === 'letter') {
+      const S = PIECE.letter
+      this.ctx.font = `${S}px ${this.opts.fontFamily}`
+      const hw = this.ctx.measureText(p.char).width / 2
+      x0 = -hw; x1 = hw; y0 = 0; y1 = S * 0.72
+    } else if (p.kind === 'heart') {
+      x0 = -w / 2; x1 = w / 2; y0 = -w * 0.1; y1 = w * 0.85
+    } else if (p.kind === 'coin') {
+      const r = w / 2
+      x0 = -r; x1 = r; y0 = -r * 0.15; y1 = r * 0.3 + r * 2
+    } else {
+      const r = (this.stoneD(p) / 2) * 1.3
+      x0 = -r; x1 = r; y0 = -r; y1 = r
+    }
+    const cos = Math.cos(ang), sin = Math.sin(ang)
+    const xs: number[] = [], ys: number[] = []
+    for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) {
+      xs.push(at.x + x * cos - y * sin)
+      ys.push(at.y + x * sin + y * cos)
+    }
+    return { left: Math.min(...xs), top: Math.min(...ys), right: Math.max(...xs), bottom: Math.max(...ys) }
+  }
+
   /** The point `d` along the chain from its middle (the short link's centre), and the chain's direction there. */
   along(d: number) {
     const pts = this.pts
@@ -577,12 +639,13 @@ export class NecklaceSim {
     this.spots = []
     for (const { piece: p, s, w } of this.placed) {
       const at = this.along(s)
-      this.spots.push({ piece: p, ...at })
-      c.save()
-      c.translate(at.x, at.y)
       // A stone is set in the chain and turns with it; a hanging piece swings
       // back toward upright under its own weight
-      c.rotate(p.kind === 'stone' ? at.angle : at.angle * 0.45)
+      const ang = p.kind === 'stone' ? at.angle : at.angle * 0.45
+      this.spots.push({ piece: p, ...at, box: this.pieceBox(p, w, at, ang) })
+      c.save()
+      c.translate(at.x, at.y)
+      c.rotate(ang)
       c.shadowColor = 'rgba(40,30,10,.25)'; c.shadowBlur = 4; c.shadowOffsetY = 2.5
       if (p.kind === 'letter') {
         // Hung by its top from the chain

@@ -345,6 +345,26 @@ export function readToplineMode(params: ReadableParams): ToplineMode {
 }
 
 /**
+ * Phase 2's full screen (`?fs=v2`). `v1`: the white sheet at the bottom —
+ * "Personalize your necklace", then a step per part with arrows. `v2`: no
+ * sheet — a Personalize button brings out tabs floating over the necklace,
+ * one per part; a tab's choices float over the canvas, Apply returns to the
+ * tabs, Done leaves personalizing.
+ */
+export const FULLSCREEN_VERSION_PARAM = 'fs'
+
+export const FULLSCREEN_VERSIONS = [
+  { value: 'v1', label: 'V1 – steps in a sheet at the bottom' },
+  { value: 'v2', label: 'V2 – tabs floating on the necklace' },
+] as const
+export type FullscreenVersion = (typeof FULLSCREEN_VERSIONS)[number]['value']
+
+export function readFullscreenVersion(params: ReadableParams): FullscreenVersion {
+  const raw = params.get(FULLSCREEN_VERSION_PARAM)
+  return FULLSCREEN_VERSIONS.find((m) => m.value === raw)?.value ?? 'v1'
+}
+
+/**
  * Final-Poc and V3 on desktop: the gallery's layout (`?dgallery=hero`).
  * `grid`: the photos two across, the preview growing in above them once the
  * shopper types; `hero`: the first image in focus, full width, the rest two

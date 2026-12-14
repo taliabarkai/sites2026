@@ -64,7 +64,7 @@ import { ProductOptions, useProductOptions } from '../_components/ProductOptions
 import type { OptionGroup, SelectedOption } from '../_components/ProductOptions'
 import { OPTION_GROUPS, OPTIONS_SHOWCASE_PRODUCT_ID, optionsShowcaseProduct } from './[id]/_data/optionGroups'
 import { flowPath, isPocFlow, isV2Flow, type FinalFlow } from '../_config/personalizationFlows'
-import { isNestedDrawerProduct, personalizeFlowFor, readGalleryLayout, readNestedDescriptionState, readPersonalizePlacement, readNestedItemOn, readMaterialDisplay, readNestedDrawerCount, readStepsLayout, readGallerySwitch, readDesktopGallery, type GallerySwitch } from '../_config/demoParams'
+import { isNestedDrawerProduct, personalizeFlowFor, readGalleryLayout, readNestedDescriptionState, readPersonalizePlacement, readNestedItemOn, readMaterialDisplay, readNestedDrawerCount, readStepsLayout, readGallerySwitch, readDesktopGallery, readFullscreenVersion, type GallerySwitch } from '../_config/demoParams'
 import type { DiamondSetting, PersonalizeFields, PersonalizeFlow } from '../_config/demoParams'
 
 // LAL products that use the song-based Music Memories customizer
@@ -2617,6 +2617,16 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   const desktopGallery: GalleryDisplay = galleryOverride
     ?? (brand === 'tgr' || brand === 'oal' || ((isPocFlow(finalFlow) || finalFlow === 'v3') && template) ? 'heroGridPhotoFirst' : template?.gallery.desktop)
     ?? (brand === 'lal' ? 'sideScroll' : 'grid')
+  // Desktop: the gallery is pinned while a taller details column scrolls past
+  // it. Its height is kept on it (--gallery-height), so one taller than the
+  // screen scrolls until its last image is in view and pins from there.
+  useEffect(() => {
+    const el = galleryRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => el.style.setProperty('--gallery-height', `${el.offsetHeight}px`))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [desktopGallery])
   // `replaceHero`: the preview takes the first photo's place — that photo is
   // for category pages; the PDP leads with the preview itself
   // The Personalize toggle (?personalize=): "In panel" keeps the product's
@@ -3142,7 +3152,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
               onPersonalizedChange={setPreviewPersonalized}
               onOwnTextChange={setOwnText}
               onEngravingChange={setEngraving}
-              fullscreen={fullscreenOffered ? { open: fullscreenOpen, onClose: closeFullscreen } : undefined}
+              fullscreen={fullscreenOffered ? { open: fullscreenOpen, onClose: closeFullscreen, version: readFullscreenVersion(searchParams) } : undefined}
               previewLabel={previewDock ? 'Your name, in our signature script – see it as you type' : undefined}
               placement={placement}
               headerSlot={headerAbove ? headerSlot : null}

@@ -168,9 +168,9 @@ export const oalInez: PdpTemplate = {
 
   // Phase 2's full screen: the material, the initials, the stone
   fullscreenSteps: [
-    { label: 'Material',fieldIds: [301] },
-    { label: 'Initials', fieldIds: [307, 305] },
-    { label: 'Stone',    fieldIds: [302, 310, 303, 311] },
+    { label: 'Material', fieldIds: [301], tab: { part: 'chain', place: 'beside' } },
+    { label: 'Initials', fieldIds: [307, 305], tab: { part: 'letter', place: 'above', align: 'end' } },
+    { label: 'Stone',    fieldIds: [302, 310, 303, 311], tab: { part: 'stone', place: 'below' } },
   ],
 
   flow: {

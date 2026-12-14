@@ -250,11 +250,14 @@ export interface PlaceholderSpec {
 /**
  * One step of the full-screen preview: its fields. A one-field step is
  * titled with the field's own name from the page (the material: "Material");
- * a step of several takes `label`.
+ * a step of several takes `label`. `tab`: where V2 floats its tab — over or
+ * under its piece on the necklace, or beside the chain (the material).
  */
 export interface FullscreenStep {
   label: string
   fieldIds: number[]
+  /** `align`: which way the tab runs from its piece — centred on it, or off to its left (`end`) or right (`start`), for pieces that sit close */
+  tab: { part: 'chain' | 'letter' | 'stone' | 'heart' | 'coin'; place: 'above' | 'below' | 'beside'; align?: 'center' | 'start' | 'end' }
 }
 
 /** One kind of piece on a charm necklace, read from a field's value. */

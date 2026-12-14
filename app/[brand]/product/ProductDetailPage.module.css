@@ -2145,6 +2145,20 @@
 }
 
 
+/* Desktop, the 2×2 grid and Hero + grid: when the details column is taller,
+   the gallery stays pinned under the header while the column scrolls, and
+   lets go where the column ends. A gallery taller than the screen scrolls
+   until its bottom is in view (24px clear) and pins from there. (Not while
+   the personalization is open: then only the preview pins — above.) */
+@media (min-width: 1024px) {
+  .layout > .desktopGallery,
+  .layout:not(:has(.formPanelUnpinned)) > .heroGridGallery {
+    position: sticky;
+    top: min(var(--sticky-top), calc(100vh - var(--gallery-height, 0px) - var(--spacing-md)));
+    align-self: start;
+  }
+}
+
 /* Live-preview (template) pages, every gallery: gallery and form split the
    width 50/50; the form hugs the gallery (100px in) and the leftover white
    space sits on the right */
