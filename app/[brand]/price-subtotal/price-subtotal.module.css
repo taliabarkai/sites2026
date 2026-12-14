@@ -30,15 +30,6 @@
     color: var(--colors-text);
 }
 
-.introText {
-    margin: 0;
-    max-width: 70ch;
-    font-family: var(--typography-rules-paragraph2-font-family);
-    font-size:   var(--typography-rules-paragraph2-font-size);
-    line-height: var(--typography-rules-paragraph2-line-height);
-    color: var(--colors-text-secondary);
-}
-
 /* ── Current / New toggle ─────────────────────────────────────────────────── */
 .toggleBar {
     position: sticky;
@@ -134,17 +125,6 @@
     letter-spacing: var(--typography-rules-headline6-letter-spacing, normal);
     text-transform: var(--typography-rules-headline6-text-transform, none);
     color: var(--colors-text);
-}
-
-.frameTag {
-    padding: var(--spacing-xxxs) var(--spacing-xxs);
-    border: var(--border-width) solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--colors-background);
-    color: var(--colors-text-secondary);
-    font-family: var(--typography-rules-text3-font-family);
-    font-size:   var(--typography-rules-text3-font-size);
-    line-height: var(--typography-rules-text3-line-height);
 }
 
 .frame {

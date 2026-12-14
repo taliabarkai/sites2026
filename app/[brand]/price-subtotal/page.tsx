@@ -55,7 +55,7 @@ const PER_INSCRIPTION = 2500
 const INSCRIPTION_COUNTS = [1, 2, 3, 4]
 const inscriptionName = (index: number) => (index === 0 ? INSCRIPTION_OPTION : `${INSCRIPTION_OPTION} ${index + 1}`)
 
-const FRAMES: { variant: Variant; title: string; tag?: string; current: string; next: string }[] = [
+const FRAMES: { variant: Variant; title: string; current: string; next: string }[] = [
     {
         variant: 'pdp',
         title: 'Product page',
@@ -71,9 +71,8 @@ const FRAMES: { variant: Variant; title: string; tag?: string; current: string; 
     {
         variant: 'edit',
         title: 'Cart panel — edit item',
-        tag: 'Not confirmed in the ticket',
         current: 'The price moves with the option. There is no subtotal.',
-        next: 'The price stays at Catalog’s values. A subtotal row sits above Cancel and Update.',
+        next: 'The price stays at Catalog’s values. A subtotal row sits above Cancel and Update Item.',
     },
 ]
 
@@ -263,12 +262,6 @@ export default function PriceSubtotalPage() {
             <main id="main-content" className={styles.content}>
                 <header className={styles.intro}>
                     <h1 className={styles.pageTitle}>Price and subtotal</h1>
-                    <p className={styles.introText}>
-                        Catalog sends {formatPrice(catalogCrossedFor(selling))} crossed-out, {formatPrice(selling)} selling
-                        and {DISCOUNT}% off for this product. Each inscription after the first
-                        adds {formatPrice(PER_INSCRIPTION)}. Change the number of inscriptions in a frame, then switch
-                        between Current and New to see what moves.
-                    </p>
                 </header>
 
                 <div className={styles.toggleBar}>
@@ -311,7 +304,6 @@ export default function PriceSubtotalPage() {
                             {mode === 'new' && frame.variant !== 'pdp' && <SubtotalPointer Icon={BRAND_ICONS[brand].ArrowIcon} />}
                             <div className={styles.frameCaption}>
                                 <h2 className={styles.frameTitle}>{frame.title}</h2>
-                                {frame.tag && <span className={styles.frameTag}>{frame.tag}</span>}
                             </div>
                             <p className={styles.frameNote}>{mode === 'current' ? frame.current : frame.next}</p>
                             <div className={styles.frame}>
