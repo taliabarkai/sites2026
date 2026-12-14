@@ -61,6 +61,15 @@
 .centered .scrollRow,
 .centered .grid { justify-content: safe center; }
 
+/* Desktop (the full screen): no carousel — every choice in view, in centred rows */
+@media (min-width: 1024px) {
+  .centered .scrollRow {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+  }
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

@@ -25,10 +25,13 @@ import { StepsLayoutToggle } from './StepsLayoutToggle'
 import { ToplineToggle } from './ToplineToggle'
 import { GallerySwitchToggle } from './GallerySwitchToggle'
 import { DesktopGalleryToggle } from './DesktopGalleryToggle'
+import { FullscreenVersionToggle } from './FullscreenVersionToggle'
 import { flowProductFor, livePreviewProductFor, renderedTemplateFor } from '../../product/_templates'
 import { isFinalFlow, isPocFlow, personalizationFlowOf } from '../../_config/personalizationFlows'
 import { isNestedDrawerProduct, isFreePreviewProduct, readToplineMode, TOPLINE_PROMO } from '../../_config/demoParams'
 import { CartNoteToggle } from './CartNoteToggle'
+import { CartOptionsToggle } from './CartOptionsToggle'
+import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { FlowControls } from '../FloatingCart/FlowControls'
 import { Topline, type ToplineProps } from '../Topline'
@@ -230,6 +233,8 @@ export function Header({
       {flowPage?.flow === 'v2' && <GallerySwitchToggle className={`${styles.cartSizeToggle} ${styles.mobileOnlyControl}`} />}
       {/* Final-Poc and V3 (desktop, jewelry): the gallery two across, or the first image in focus */}
       {(isPocFlow(flowPage?.flow) || flowPage?.flow === 'v3') && brandSegment !== 'lal' && <DesktopGalleryToggle className={`${styles.cartSizeToggle} ${styles.desktopOnlyControl}`} />}
+      {/* Phase 2: which full screen the expand arrows open */}
+      {flowPage?.flow === 'phase2' && <FullscreenVersionToggle className={styles.cartSizeToggle} />}
       {/* The phases only reach the cart and checkout. Track My Order and the
           nested items Drawer product each get only their own controls. */}
       {(isCheckout || isCartPage) && <FlowControls brand={brandSegment} />}
@@ -246,6 +251,9 @@ export function Header({
       {isFinalFlow(flowPage?.flow) && <ToplineToggle className={styles.cartSizeToggle} />}
       {isFreePreviewPdp && <UspStripToggle className={styles.cartSizeToggle} />}
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}
+      {/* The bag page's own settings — checkout button, Order Total and
+          reminder, messaging — together in one dropdown */}
+      {isCartPage && <CartOptionsToggle className={styles.cartSizeToggle} />}
     </>
   ) : null
   const demoBar = demoControls && <div className={styles.demoBar}>{demoControls}</div>
@@ -271,6 +279,22 @@ export function Header({
     )
   }
 
+  // The bag page's Christmas shipping bar sticks with the header bar under it;
+  // its height is published so the bag's sticky summary column clears it
+  const christmasBarRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = christmasBarRef.current
+    const root = document.documentElement
+    if (!isCartPage || !bar) return
+    const sync = () => root.style.setProperty('--header-christmas-bar-height', `${bar.offsetHeight}px`)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--header-christmas-bar-height')
+    }
+  }, [isCartPage])
   /* ── Default & transparent modes ── */
   const shellClass = [
     styles.shell,
@@ -339,6 +363,15 @@ export function Header({
         </div>
         {/* The final flows: the promo bar under the header bar, in the theme's promo colors */}
         {promoBarShown && <div ref={promoRef}><Topline promoCenter={TOPLINE_PROMO} variant="promo" /></div>}
+        {/* The bag page: the Christmas shipping promise, in the delivery-guarantee green */}
+        {isCartPage && (
+          <div
+            ref={christmasBarRef}
+            className={`${styles.christmasBar} ${readShippingBar(searchParams) === 'light' ? styles.christmasBarLight : ''}`}
+          >
+            <p>Select Urgent Shipping for Guaranteed Delivery By Christmas</p>
+          </div>
+        )}
       </div>
 
       {/* Always in the DOM: the CSS transform drives show/hide so the panel

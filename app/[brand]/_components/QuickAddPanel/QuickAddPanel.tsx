@@ -48,6 +48,8 @@ export interface QuickAddProduct {
   options: QuickAddOption[]
   /** A short tag on its nested items card — an offer, say "50% off". */
   ribbon?: string
+  /** The product card's badges, over the panel gallery's first image — "20% Off", "Limited Stock". */
+  ribbons?: string[]
   /** Hide the panel's image gallery on mobile (images still show on desktop). */
   hideGalleryOnMobile?: boolean
   /** Hide the panel's image gallery entirely (all breakpoints) — options only. */

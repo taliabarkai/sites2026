@@ -16,12 +16,15 @@
   --tgr-border-grey: #ebebeb;
   --tgr-mid-grey:    #808080;
   --tgr-green:       #478978;
+  --tgr-forest-green:  #166534;
+  --tgr-pale-green:    #E7F3EB;
   --tgr-red:         #b6475f;
   --tgr-warning:     #f36641;
   --tgr-snow:        #f6f8fa;
   --tgr-option-grey: #cccccc;
   --tgr-stone-grey:  #cccccc;
   --tgr-graphite:    #707070;
+  --tgr-sky-blue:    #c8d9e6; /* cart messaging banner */
 }
 
 /* ── Semantic tokens ──────────────────────────────────────────────────────── */
@@ -35,6 +38,8 @@
   --colors-background:        var(--tgr-white);
   --colors-surface-primary:   var(--tgr-light-grey);
   --colors-surface-secondary: var(--tgr-neutral);
+  /* Cart messaging banner (Text format) */
+  --colors-messaging-background: var(--tgr-sky-blue);
   --colors-surface-disabled:  var(--tgr-mid-grey);
   /* Scrim behind a modal. Shared across brands — a dim is a dim — and the
      one value the existing hardcoded overlays already agreed on. */
@@ -53,6 +58,8 @@
 
   /* Status */
   --colors-success: var(--tgr-green);
+  --colors-delivery-guarantee: var(--tgr-forest-green);  /* "Christmas delivery guaranteed" in shipping options */
+  --colors-delivery-guarantee-surface: var(--tgr-pale-green);  /* light badge behind the delivery-guarantee green */
   --colors-error:   var(--tgr-red);
 
   /* Footer */

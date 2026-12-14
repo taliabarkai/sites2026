@@ -130,7 +130,7 @@ export const parsePriceLabel = (label?: string) => {
   return Number.isFinite(n) ? Math.round(n * 100) : 0
 }
 
-const selectedValue = (field: Field, state: OptionsState) =>
+export const selectedValue = (field: Field, state: OptionsState) =>
   field.values?.find((v) => v.id === state.choices[groupId(field.fieldId)])
 
 /** base (the `pricing: 'base'` field's priceLabel) + every visible `delta` field's priceDelta. */

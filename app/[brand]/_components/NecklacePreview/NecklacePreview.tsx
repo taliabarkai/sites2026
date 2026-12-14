@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { NecklaceSim, LOGICAL, type Metal, type CanvasHint, type NecklacePiece, type NecklaceHang } from './necklacePhysics'
+import { NecklaceSim, LOGICAL, type Metal, type CanvasHint, type NecklacePiece, type NecklaceHang, type PartPoint } from './necklacePhysics'
 import styles from './NecklacePreview.module.css'
 
 // The frame the name is kept inside (logical units): this far from the sides
@@ -68,6 +68,8 @@ export type NecklacePreviewProps = {
   fontFamily?: string
   /** 'none' = just the gravity physics with a subtle idle sway (default). */
   hint?: CanvasHint
+  /** Filled with a way to ask where a part hangs (fractions of the frame) — V2's tabs are placed from it. */
+  locateRef?: { current: ((part: 'chain' | NecklacePiece['kind']) => PartPoint) | null }
   /** Where the chain is hung from: the frame's top corners (default), or its sides — a half circle (the full screen). */
   hang?: NecklaceHang
   /** Called once, the first time the shopper grabs the necklace (for analytics). */
@@ -82,6 +84,7 @@ export function NecklacePreview({
   fontFamily = '"Great Vibes", cursive',
   hint = 'none',
   hang = 'top',
+  locateRef,
   onFirstInteract,
   className,
 }: NecklacePreviewProps) {
@@ -118,6 +121,7 @@ export function NecklacePreview({
       hang,
     })
     simRef.current = sim
+    if (locateRef) locateRef.current = (part) => sim.partPoint(part)
 
     // Scale the 390×390 logical scene to the real (responsive, square) size
     let scale = 1
@@ -134,7 +138,9 @@ export function NecklacePreview({
 
     // Only animate while on screen
     let visible = true
-    const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+    // (The latest entry wins: when the preview's row opens, "hidden" then
+    // "shown" can arrive together — reading the first froze it mid-fade)
+    const io = new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting })
     io.observe(wrap)
 
     let raf = 0
@@ -206,6 +212,7 @@ export function NecklacePreview({
       canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('touchstart', onTouchStart)
       simRef.current = null
+      if (locateRef) locateRef.current = null
     }
   }, [fontFamily, hint, hang])
 

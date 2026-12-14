@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState, type ComponentType, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { Button } from '../Button'
+import type { PartPoint } from '../NecklacePreview'
 import styles from './PersonalizeFullscreen.module.css'
 
 type IconCmp = ComponentType<{ size?: number; color?: string; className?: string }>
+
+/** A part of the necklace a V2 tab floats by */
+export type FullscreenTabPart = 'chain' | 'letter' | 'stone' | 'heart' | 'coin'
 
 /** One step of the full screen: what it's called, what's chosen in it, and its fields. */
 export type FullscreenStepView = {
@@ -13,6 +17,10 @@ export type FullscreenStepView = {
   /** What's chosen, beside the step's name in the list ("F", "Red", "0.03 ct, Round") */
   summary: string
   content: ReactNode
+  /** V2: the tab's little picture of what's chosen — its image, its color, or a short text ("N", "♋") */
+  thumb?: { image?: string; color?: string; text?: string }
+  /** V2: where its tab floats — over or under its piece, or beside the chain */
+  tab?: { part: FullscreenTabPart; place: 'above' | 'below' | 'beside'; align?: 'center' | 'start' | 'end' }
 }
 
 export type PersonalizeFullscreenProps = {
@@ -27,6 +35,18 @@ export type PersonalizeFullscreenProps = {
   stage: ReactNode
   /** TitleIcon: before "Personalize your necklace" — the wand the page's Your Personalization tab uses */
   icons: { ArrowIcon: IconCmp; XIcon: IconCmp; TitleIcon: IconCmp; CheckmarkIcon: IconCmp }
+  /** V1: the steps in a sheet at the bottom. V2: tabs floating on the necklace. */
+  version?: 'v1' | 'v2'
+  /** V2: where a part of the necklace hangs, as fractions of the stage — asked once, as the tabs come in */
+  locate?: (part: FullscreenTabPart) => PartPoint | null
+}
+
+/** V2: just the necklace (Personalize), its tabs (Done), or one tab's choices (Apply) */
+type FloatMode = 'view' | 'tabs' | 'option'
+
+/** V2: how far a tab stands off its piece — clear of the letter, the coin and the diamond; the heart's close under it */
+const TAB_GAP: Record<FullscreenTabPart, string> = {
+  chain: '0px', letter: 'var(--spacing-lg)', coin: 'var(--spacing-lg)', stone: 'var(--spacing-lg)', heart: 'var(--spacing-xxs)',
 }
 
 /** How far the sheet sits open: just its handle and "Customize", the list of steps, or one step. */
@@ -50,10 +70,16 @@ const SWIPE = 30
  * screen and can be dragged throughout. The X leaves at any point,
  * everything chosen kept.
  *
+ * V2 has no sheet: one button at the bottom. Personalize brings out a tab
+ * floating by each part of the necklace (its picture and name), fixed where
+ * the part hangs; a tab's choices float over the canvas, and Apply goes back
+ * to the tabs. Done — or a tap on the empty canvas — leaves personalizing,
+ * back to the necklace alone. The X still leaves full screen from anywhere.
+ *
  * Always in the DOM — it fades in and the sheet slides up, as FloatingCart's
  * panel does. The stage mounts on first open.
  */
-export function PersonalizeFullscreen({ open, onClose, title, price, steps, stage, icons }: PersonalizeFullscreenProps) {
+export function PersonalizeFullscreen({ open, onClose, title, price, steps, stage, icons, version = 'v1', locate }: PersonalizeFullscreenProps) {
   const { ArrowIcon, XIcon, TitleIcon, CheckmarkIcon } = icons
   const [level, setLevel] = useState<SheetLevel>('peek')
   const [active, setActive] = useState(0)
@@ -63,11 +89,17 @@ export function PersonalizeFullscreen({ open, onClose, title, price, steps, stag
   const doneRef = useRef<HTMLButtonElement>(null)
   const dragFrom = useRef<number | null>(null)
 
-  // Each visit starts with the sheet down
+  // V2
+  const [mode, setMode] = useState<FloatMode>('view')
+  const [spots, setSpots] = useState<Record<string, PartPoint>>({})
+  const tapFrom = useRef<{ x: number; y: number } | null>(null)
+
+  // Each visit starts with the sheet down (V2: the necklace alone)
   useEffect(() => {
     if (!open) return
     setOpened(true)
     setLevel('peek')
+    setMode('view')
     doneRef.current?.focus({ preventScroll: true })
     // The page underneath stays put
     const html = document.documentElement
@@ -127,6 +159,49 @@ export function PersonalizeFullscreen({ open, onClose, title, price, steps, stag
   }
   const handleLabel = level === 'peek' ? 'Personalize your necklace' : level === 'list' ? 'Hide' : 'Back to all steps'
 
+  // ── V2 ──
+  const floating = version === 'v2'
+  // Personalize: each tab placed where its part hangs now, and kept there
+  const showTabs = () => {
+    const next: Record<string, PartPoint> = {}
+    for (const st of steps) {
+      if (!st.tab) continue
+      const p = locate?.(st.tab.part)
+      if (p) next[st.id] = p
+    }
+    setSpots(next)
+    setMode('tabs')
+  }
+  const mainAction = mode === 'view' ? showTabs : mode === 'tabs' ? () => setMode('view') : () => setMode('tabs')
+  const mainLabel = mode === 'view' ? 'Personalize' : mode === 'tabs' ? 'Done' : 'Apply'
+  // A tap on the empty canvas (not the necklace, which keeps its own touches) leaves personalizing
+  const onStageDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    tapFrom.current = mode === 'tabs' && !(e.target as HTMLElement).closest('[data-tab]') ? { x: e.clientX, y: e.clientY } : null
+  }
+  const onStageUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const from = tapFrom.current
+    tapFrom.current = null
+    if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) setMode('view')
+  }
+  const tabStyle = (st: FullscreenStepView) => {
+    const p = spots[st.id]
+    if (!p || !st.tab) return undefined
+    const { part, place, align = 'center' } = st.tab
+    // The material: in the middle, in the open space between the two strands
+    if (part === 'chain') return { left: '50%', top: `${p.y * 100}%`, transform: 'translate(-50%, -50%)' }
+    // A piece: off its outline as drawn, by its gap
+    const b = p.box ?? { left: p.x, right: p.x, top: p.y, bottom: p.y }
+    const cx = (b.left + b.right) / 2
+    const gap = TAB_GAP[part]
+    // 'end': off to the left (ending at the piece's middle); 'start': off to the right;
+    // centred otherwise — near an edge, leaning inward to stay on screen
+    const lean = align === 'end' ? '-100%' : align === 'start' ? '0%' : cx < 0.22 ? '-20%' : cx > 0.78 ? '-80%' : '-50%'
+    if (place === 'beside') return { left: `${b.right * 100}%`, top: `${((b.top + b.bottom) / 2) * 100}%`, transform: `translate(${gap}, -50%)` }
+    if (place === 'above') return { left: `${cx * 100}%`, top: `${b.top * 100}%`, transform: `translate(${lean}, calc(-100% - ${gap}))` }
+    return { left: `${cx * 100}%`, top: `${b.bottom * 100}%`, transform: `translate(${lean}, ${gap})` }
+  }
+  const optionStep = mode === 'option' ? step : undefined
+
   return (
     <div
       className={`${styles.root} ${open ? styles.rootOpen : ''}`}
@@ -149,11 +224,46 @@ export function PersonalizeFullscreen({ open, onClose, title, price, steps, stag
       </div>
       </div>
 
-      <div className={styles.stage}>
-        <div className={styles.stageFrame}>{opened && stage}</div>
+      <div className={styles.stage} onPointerDown={floating ? onStageDown : undefined} onPointerUp={floating ? onStageUp : undefined}>
+        <div className={styles.stageFrame}>
+          {opened && stage}
+          {/* V2: a tab by each part, fixed where it hung when they came in */}
+          {floating && mode === 'tabs' && steps.map((st, i) => {
+            const style = tabStyle(st)
+            if (!style) return null
+            return (
+              <button key={st.id} type="button" data-tab className={styles.floatTab} style={style} onClick={() => { setActive(i); setMode('option') }}>
+                {st.thumb && <span className={styles.floatTabThumb} aria-hidden="true">
+                  {st.thumb?.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={st.thumb.image} alt="" />
+                  ) : st.thumb?.color ? (
+                    <span className={styles.floatTabColor} style={{ backgroundColor: st.thumb.color }} />
+                  ) : (
+                    <span className={`${styles.floatTabText} ${(st.thumb?.text?.length ?? 0) > 2 ? styles.floatTabTextSmall : ''}`}>{st.thumb?.text}</span>
+                  )}
+                </span>}
+                {st.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
-      <div className={`${styles.sheet} ${open ? styles.sheetOpen : ''}`}>
+      {floating && (
+        /* V2: no sheet — a tab's choices float over the canvas, then one button */
+        <div className={styles.floatBottom}>
+          {optionStep && (
+            <div key={optionStep.id} className={styles.floatPanel}>
+              <p className={styles.stepTitle}>{optionStep.label}</p>
+              {optionStep.content}
+            </div>
+          )}
+          <Button variant="primary" className={styles.cta} onClick={mainAction}>{mainLabel}</Button>
+        </div>
+      )}
+
+      {!floating && <div className={`${styles.sheet} ${open ? styles.sheetOpen : ''}`}>
         {/* The handle, and under it "Personalize your necklace" until a step is open */}
         <button
           type="button"
@@ -227,7 +337,7 @@ export function PersonalizeFullscreen({ open, onClose, title, price, steps, stag
             </div>
           </>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

@@ -345,6 +345,26 @@ export function readToplineMode(params: ReadableParams): ToplineMode {
 }
 
 /**
+ * Phase 2's full screen (`?fs=v2`). `v1`: the white sheet at the bottom —
+ * "Personalize your necklace", then a step per part with arrows. `v2`: no
+ * sheet — a Personalize button brings out tabs floating over the necklace,
+ * one per part; a tab's choices float over the canvas, Apply returns to the
+ * tabs, Done leaves personalizing.
+ */
+export const FULLSCREEN_VERSION_PARAM = 'fs'
+
+export const FULLSCREEN_VERSIONS = [
+  { value: 'v1', label: 'V1 – steps in a sheet at the bottom' },
+  { value: 'v2', label: 'V2 – tabs floating on the necklace' },
+] as const
+export type FullscreenVersion = (typeof FULLSCREEN_VERSIONS)[number]['value']
+
+export function readFullscreenVersion(params: ReadableParams): FullscreenVersion {
+  const raw = params.get(FULLSCREEN_VERSION_PARAM)
+  return FULLSCREEN_VERSIONS.find((m) => m.value === raw)?.value ?? 'v1'
+}
+
+/**
  * Final-Poc and V3 on desktop: the gallery's layout (`?dgallery=hero`).
  * `grid`: the photos two across, the preview growing in above them once the
  * shopper types; `hero`: the first image in focus, full width, the rest two
@@ -456,6 +476,132 @@ export type CartNoteVariant = (typeof CART_NOTE_VARIANTS)[number]['value']
 export function readCartNoteVariant(params: ReadableParams): CartNoteVariant {
   const raw = params.get(CART_NOTE_PARAM)?.toLowerCase()
   return CART_NOTE_VARIANTS.find(v => v.value === raw)?.value ?? 'v1'
+}
+
+// ─── Bag page: desktop checkout CTA ───────────────────────────────────────────
+
+/**
+ * Where the bag page puts an extra Continue to Checkout on desktop
+ * (`?checkoutcta=v2`): None, only the summary's own button, as today and as
+ * the sticky-checkout ticket keeps desktop. V1 a sticky bar along the bottom while the summary's
+ * button is below the fold, V2 a quick checkout row at the top of the page,
+ * above My Bag, only while the summary's button is out of sight. V3 the top
+ * row's button always, beside the summary's: both on screen at once, to show
+ * how much that is. Mobile has its own setting. None by default.
+ */
+export const CHECKOUT_CTA_PARAM = 'checkoutcta'
+export const CHECKOUT_CTA_VARIANTS = [
+  { value: 'none', label: 'None – Summary only' },
+  { value: 'v1', label: 'V1 – Sticky bottom bar' },
+  { value: 'v2', label: 'V2 – Quick checkout at top' },
+  { value: 'v3', label: 'V3 – Top and summary, both shown' },
+] as const
+export type CheckoutCtaVariant = (typeof CHECKOUT_CTA_VARIANTS)[number]['value']
+
+export function readCheckoutCtaVariant(params: ReadableParams): CheckoutCtaVariant {
+  const raw = params.get(CHECKOUT_CTA_PARAM)?.toLowerCase()
+  return CHECKOUT_CTA_VARIANTS.find(v => v.value === raw)?.value ?? 'none'
+}
+
+/**
+ * The bag page's mobile sticky bar (`?stickytotal=show`): the button alone,
+ * or the Order Total line above it, as in the summary. Shown by default.
+ */
+export const STICKY_TOTAL_PARAM = 'stickytotal'
+export const STICKY_TOTAL_OPTIONS = [
+  { value: 'hide', label: 'Hidden' },
+  { value: 'show', label: 'Shown' },
+] as const
+export type StickyTotalOption = (typeof STICKY_TOTAL_OPTIONS)[number]['value']
+
+export function readStickyTotal(params: ReadableParams): StickyTotalOption {
+  const raw = params.get(STICKY_TOTAL_PARAM)?.toLowerCase()
+  return STICKY_TOTAL_OPTIONS.find(o => o.value === raw)?.value ?? 'show'
+}
+
+/**
+ * Where the bag page's Continue to Checkout sits on mobile
+ * (`?mobilecta=inline`): `sticky` a bar along the bottom of the screen while
+ * the summary's button is below the fold; `inline` in the page, under the My
+ * Bag title. Sticky by default.
+ */
+export const MOBILE_CTA_PARAM = 'mobilecta'
+export const MOBILE_CTA_LOCATIONS = [
+  { value: 'sticky', label: 'Sticky Bottom' },
+  { value: 'inline', label: 'Inline Top' },
+] as const
+export type MobileCtaLocation = (typeof MOBILE_CTA_LOCATIONS)[number]['value']
+
+export function readMobileCta(params: ReadableParams): MobileCtaLocation {
+  const raw = params.get(MOBILE_CTA_PARAM)?.toLowerCase()
+  return MOBILE_CTA_LOCATIONS.find(l => l.value === raw)?.value ?? 'sticky'
+}
+
+/**
+ * The bag page's messaging slot above My Bag (`?cartmsg=text`): none, a
+ * campaign image, or text on a background color. None by default.
+ */
+export const CART_MESSAGING_PARAM = 'cartmsg'
+export const CART_MESSAGING_FORMATS = [
+  { value: 'image', label: 'Image' },
+  { value: 'text',  label: 'Text' },
+  { value: 'none',  label: 'None' },
+] as const
+export type CartMessagingFormat = (typeof CART_MESSAGING_FORMATS)[number]['value']
+
+export function readCartMessaging(params: ReadableParams): CartMessagingFormat {
+  const raw = params.get(CART_MESSAGING_PARAM)?.toLowerCase()
+  return CART_MESSAGING_FORMATS.find(f => f.value === raw)?.value ?? 'none'
+}
+
+/**
+ * Where the messaging slot sits (`?cartmsgpos=full`): `left` under the My Bag
+ * title, in the bag's column on desktop; `full` above My Bag, across both
+ * columns on desktop. Full width by default.
+ */
+export const CART_MESSAGING_POSITION_PARAM = 'cartmsgpos'
+export const CART_MESSAGING_POSITIONS = [
+  { value: 'full', label: 'Full Width' },
+  { value: 'left', label: 'Left Column' },
+] as const
+export type CartMessagingPosition = (typeof CART_MESSAGING_POSITIONS)[number]['value']
+
+export function readCartMessagingPosition(params: ReadableParams): CartMessagingPosition {
+  const raw = params.get(CART_MESSAGING_POSITION_PARAM)?.toLowerCase()
+  return CART_MESSAGING_POSITIONS.find(p => p.value === raw)?.value ?? 'full'
+}
+
+/**
+ * Whether the messaging slot sits above or below the My Bag title
+ * (`?cartmsgloc=above`), on mobile and desktop. Above by default.
+ */
+export const CART_MESSAGING_LOCATION_PARAM = 'cartmsgloc'
+export const CART_MESSAGING_LOCATIONS = [
+  { value: 'above', label: 'Above My Bag' },
+  { value: 'below', label: 'Below My Bag' },
+] as const
+export type CartMessagingLocation = (typeof CART_MESSAGING_LOCATIONS)[number]['value']
+
+export function readCartMessagingLocation(params: ReadableParams): CartMessagingLocation {
+  const raw = params.get(CART_MESSAGING_LOCATION_PARAM)?.toLowerCase()
+  return CART_MESSAGING_LOCATIONS.find(l => l.value === raw)?.value ?? 'above'
+}
+
+/**
+ * A text-only reminder by the bag page's Order Total and Continue to
+ * Checkout (`?ctareminder=show`): choose shipping and gift packaging here,
+ * before checkout. Hidden by default.
+ */
+export const CTA_REMINDER_PARAM = 'ctareminder'
+export const CTA_REMINDER_OPTIONS = [
+  { value: 'hide', label: 'Hidden' },
+  { value: 'show', label: 'Shown' },
+] as const
+export type CtaReminderOption = (typeof CTA_REMINDER_OPTIONS)[number]['value']
+
+export function readCtaReminder(params: ReadableParams): CtaReminderOption {
+  const raw = params.get(CTA_REMINDER_PARAM)?.toLowerCase()
+  return CTA_REMINDER_OPTIONS.find(o => o.value === raw)?.value ?? 'hide'
 }
 
 // ─── Free-preview USP strip ───────────────────────────────────────────────────

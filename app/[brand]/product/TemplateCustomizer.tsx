@@ -16,11 +16,11 @@ import type { PersonalizePlacement } from '../_config/demoParams'
 import { materialLabel, startingAtPricing } from '../_config/brands'
 import { fieldById, stepFields, type Field, type FieldDisplayType, type PdpTemplate, type PresentationStep } from './_templates'
 import {
-  allGroups, cartOptions, derivedText, startingPrice, groupId, groupsForField, isVisible, offeredValues, repeatCount, setLength, shortOfSetLength, tooShort, missingRequired, parsePriceLabel, previewInput, previewKey, summaryLines, templatePrice, textValues, type PreviewInput,
+  allGroups, cartOptions, derivedText, startingPrice, groupId, groupsForField, isVisible, offeredValues, repeatCount, setLength, shortOfSetLength, tooShort, missingRequired, parsePriceLabel, previewInput, previewKey, selectedValue, summaryLines, templatePrice, textValues, type PreviewInput,
 } from './_templates/fieldState'
 import { blankPreview, debounceFor, isRemote, movingNecklacePieces, placeholderSpecOf, readPreviewColors, renderPreview } from './_templates/previewEngine'
-import { NecklacePreview, metalForMaterial } from '../_components/NecklacePreview'
-import { PersonalizeFullscreen, type FullscreenStepView } from '../_components/PersonalizeFullscreen'
+import { NecklacePreview, metalForMaterial, type PartPoint } from '../_components/NecklacePreview'
+import { PersonalizeFullscreen, type FullscreenStepView, type FullscreenTabPart } from '../_components/PersonalizeFullscreen'
 import pdp from './ProductDetailPage.module.css'
 // The subtotal row matches Music Memories', so it reuses MM's styles
 import mm from './MusicMemoriesCustomizer.module.css'
@@ -94,7 +94,7 @@ export interface TemplateCustomizerProps {
    * Phase 2: the design in full screen, its parts customized step by step
    * (the template's `fullscreenSteps`). The page opens and closes it.
    */
-  fullscreen?: { open: boolean; onClose: () => void }
+  fullscreen?: { open: boolean; onClose: () => void; version?: 'v1' | 'v2' }
   /** Demo: offer a second of this product at 50% off, just above Add to Bag. */
   nestedOffer?: boolean
   /**
@@ -183,6 +183,8 @@ export function TemplateCustomizer({
 }: TemplateCustomizerProps) {
   const { AiMagicIcon, ArrowIcon, CheckmarkIcon, ChevronIcon, StarIcon, XIcon, TooltipIcon } = icons
   const isMobile = useIsMobile()
+  // Full screen on desktop: the necklace hangs from the top of the screen, not in from the sides
+  const isDesktop = !useIsMobile('(max-width: 1023px)')
   const rootRef = useRef<HTMLElement>(null)
   const ctaRef = useRef<HTMLDivElement>(null)
 
@@ -1026,11 +1028,39 @@ export function TemplateCustomizer({
   const [portalRoot, setPortalRoot] = useState<Element | null>(null)
   useEffect(() => setPortalRoot(rootRef.current?.closest('[data-theme]') ?? document.body), [])
   const fsSteps = template.fullscreenSteps
-  const fsPieces = fsSteps ? movingNecklacePieces(placeholderSpecOf(template), shopperInput) : null
+  // (Until an initial is picked, the sample's letter — the product photo's — hangs in its place)
+  const fsPieces = fsSteps ? movingNecklacePieces(placeholderSpecOf(template), input) : null
+  // V2: the necklace says where its parts hang, so the tabs can float by them
+  const fsLocate = useRef<((part: FullscreenTabPart) => PartPoint) | null>(null)
+  /**
+   * V2: a step's tab picture — the letters typed ("N", "EM"), else the
+   * picked value's image or color, else its text if it's short enough for
+   * the circle ("♋", "0.03"). Nothing that fits: the tab is just its name.
+   */
+  const tabThumb = (fields: Field[]): FullscreenStepView['thumb'] => {
+    const shown = fields.filter((f) => isVisible(f, state))
+    for (const f of shown) {
+      if (f.type !== 'text') continue
+      const t = textValues(template, f, state).map((x) => x.trim()).filter(Boolean).join('')
+      if (t) return { text: t.slice(0, 2) }
+    }
+    for (const f of shown) {
+      const v = selectedValue(f, state)
+      if (v?.image) return { image: v.image }
+      if (v?.swatchColor) return { color: v.swatchColor }
+    }
+    for (const f of shown) {
+      const short = selectedValue(f, state)?.label.split(' ')[0]
+      if (short && short.replace(/\uFE0E/g, '').length <= 4) return { text: short }
+    }
+    return undefined
+  }
   const fullscreenView = fullscreen && fsSteps && portalRoot ? createPortal(
     <PersonalizeFullscreen
       open={fullscreen.open}
       onClose={fullscreen.onClose}
+      version={fullscreen.version}
+      locate={(part) => fsLocate.current?.(part) ?? null}
       title={product.name}
       price={formatPrice(price)}
       icons={{ ArrowIcon, XIcon, TitleIcon: AiMagicIcon, CheckmarkIcon }}
@@ -1043,6 +1073,8 @@ export function TemplateCustomizer({
           id: `${i}-${st.label}`,
           label: title,
           summary: summaryLines(template, fields, state).map((l) => l.value).join(', '),
+          thumb: tabThumb(fields),
+          tab: st.tab,
           content: (
             <div className={styles.stepFields}>
               {fields.map((f) => renderField(f, undefined, { inPanel: true, centered: true, fullscreen: true }))}
@@ -1056,7 +1088,8 @@ export function TemplateCustomizer({
           pieces={fsPieces?.pieces}
           fontFamily={fsPieces?.font}
           metal={metalForMaterial(pickedMaterial)}
-          hang="sides"
+          hang={isDesktop ? 'drop' : 'sides'}
+          locateRef={fsLocate}
         />
       }
     />,

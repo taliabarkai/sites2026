@@ -21,12 +21,153 @@
 /* ─── Page inner — shared max-width + margin container ───────────────────────── */
 
 .pageInner {
-  /* The checkout's measure, so the two pages' columns line up. */
-  max-width: 1200px;
+  /* Wider than the checkout (1200px): the bag gets the room. */
+  max-width: 1440px;
   margin: 0 auto;
   padding: var(--spacing-lg) var(--layout-page-margin);
   width: 100%;
   box-sizing: border-box;
+}
+
+/* ─── Messaging slot ─────────────────────────────────────────────────────────── */
+
+/* Above My Bag: the content width (both columns on desktop, inside the page
+   margins on mobile). Holds a campaign image, or text on a background. */
+.messaging {
+  margin-bottom: var(--spacing-lg);
+  overflow: hidden;
+}
+
+/* Capped at 220px, so a tall campaign image reads as a strip, not a
+   hero. Cropped,
+   never squashed. The focus point keeps the placeholder's headline ("Made
+   To Treasure. Just Like Mom.") in the strip; a real campaign image would
+   set its own. */
+/* Full Width is a desktop choice: on mobile the slot sits under My Bag */
+@media (max-width: 1023px) {
+  .messagingDesktopOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .messagingMobileOnly {
+    display: none;
+  }
+}
+
+.messagingImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: center 75%;
+}
+
+/* Full width: the band is far wider than tall, so it shows the top of the
+   photo, where the faces are */
+.messagingFullWidth .messagingImage {
+  object-position: center 12%;
+}
+
+/* Oak and Luna's photo has the faces at the very top: keep them in frame at
+   every width */
+.messagingImage.messagingImageOal {
+  object-position: center 5%;
+}
+
+/* Image format: the photo with live text over its left side, on a soft
+   shade so the inverse text reads against the photo */
+.messagingPhoto {
+  position: relative;
+}
+
+/* Tall enough for the eyebrow, headline and line under it on a phone, where
+   the photo's own shape would be too short */
+.messagingPhoto .messagingImage {
+  min-height: 200px;
+}
+
+.messagingOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-xxs);
+  padding: var(--spacing-md);
+  color: var(--colors-text-inverse);
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--colors-text) 45%, transparent),
+    transparent 65%
+  );
+}
+
+.messagingOverlay p {
+  margin: 0;
+}
+
+/* The headline and the line under it each on two lines, except at desktop
+   Full Width, where they have the room for one */
+.messagingFullWidth .messagingBreak {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .messagingOverlay {
+    padding: var(--spacing-lg) var(--spacing-xl);
+  }
+}
+
+/* Text format: centered on the brand light blue */
+.messagingText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding: var(--spacing-md) var(--spacing-sm);
+  text-align: center;
+  background: var(--colors-messaging-background);
+  color: var(--colors-text);
+}
+
+.messagingText p {
+  margin: 0;
+}
+
+.messagingEyebrow {
+  font-family:    var(--typography-rules-paragraph3-font-family);
+  font-size:      var(--typography-rules-paragraph3-font-size);
+  line-height:    var(--typography-rules-paragraph3-line-height);
+  letter-spacing: var(--typography-rules-paragraph3-letter-spacing, normal);
+  text-transform: var(--typography-rules-paragraph3-text-transform, none);
+  font-weight:    var(--typography-rules-paragraph3-font-weight, normal);
+}
+
+.messagingHeadline {
+  font-family:    var(--typography-rules-headline4-font-family);
+  font-size:      var(--typography-rules-headline4-font-size);
+  line-height:    var(--typography-rules-headline4-line-height);
+  letter-spacing: var(--typography-rules-headline4-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline4-text-transform, none);
+  font-weight:    var(--typography-rules-headline4-font-weight, normal);
+}
+
+.messagingBody {
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+@media (min-width: 1024px) {
+  .messagingText {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
 }
 
 /* ─── Progress Steps ─────────────────────────────────────────────────────────── */
@@ -117,13 +258,13 @@
 @media (min-width: 1024px) {
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 500px);
     grid-template-rows: auto auto auto;
     grid-template-areas:
       'bag     right'
       'upsell  right'
       'continue right';
-    column-gap: var(--spacing-lg);
+    column-gap: var(--spacing-xxl);
     row-gap: 0;
     align-items: start;
   }
@@ -141,7 +282,8 @@
   .rightCol {
     grid-area: right;
     position: sticky;
-    top: var(--sticky-top);
+    /* Clears the Christmas shipping bar that sticks under the header */
+    top: calc(var(--sticky-top) + var(--header-christmas-bar-height, 0px));
     align-self: start;
   }
 }
@@ -261,6 +403,28 @@
   padding-top: 0;
 }
 
+/* A banner straight over the bag (Left Column, or on mobile below My Bag):
+   the first product gets its rule back, so the banner reads apart from it.
+   The mobile-only and desktop-only wrappers count only where they show. */
+.messaging + .cartItems > .cartItem:first-of-type {
+  border-top: var(--border-width) solid var(--border-color);
+  padding-top: var(--spacing-lg);
+}
+
+@media (max-width: 1023px) {
+  .messagingMobileOnly + .cartItems > .cartItem:first-of-type {
+    border-top: var(--border-width) solid var(--border-color);
+    padding-top: var(--spacing-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .messagingDesktopOnly + .cartItems > .cartItem:first-of-type {
+    border-top: var(--border-width) solid var(--border-color);
+    padding-top: var(--spacing-lg);
+  }
+}
+
 .cartItem:last-of-type {
   border-bottom: var(--border-width) solid var(--border-color);
 }
@@ -297,10 +461,12 @@
      The cards get row two. That way opening them only ever adds height below —
      centring the whole group instead made the copy jump upward the moment the
      group outgrew the image. */
+  /* Desktop: a 200px image, 32px from the copy */
   .cartItem {
-    grid-template-rows: minmax(160px, auto) auto;
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: minmax(200px, auto) auto;
     align-content: start;
-    column-gap: var(--spacing-sm);
+    column-gap: var(--spacing-lg);
     row-gap: 0;
   }
 
@@ -363,9 +529,20 @@
    rather than in the grid block above — same specificity, source order
    decides. */
 @media (min-width: 1024px) {
+  /* Re-centred for the 200px image: the 160px inset plus half the 40px it grew */
   .itemContent {
     justify-content: flex-start;
-    padding-top: var(--spacing-lg);
+    padding-top: calc(var(--spacing-lg) + (200px - 160px) / 2);
+  }
+
+  /* The 200px desktop image, after the base 160px rules so it wins */
+  .itemImage {
+    width: 200px;
+    height: 200px;
+  }
+
+  .itemImageNoteWrap {
+    width: 200px;
   }
 }
 
@@ -447,7 +624,8 @@
 .viewDetailsToggle {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xxxs);
+  margin-top: var(--spacing-xxxs);
+  gap: var(--spacing-xxs);
   background: none;
   border: none;
   padding: 0;
@@ -458,16 +636,18 @@
   color: var(--colors-text);
 }
 
+/* Every brand's chevron points right: down while closed, up while open */
 .chevronClosed {
   display: inline-flex;
   align-items: center;
+  transform: rotate(90deg);
   transition: transform var(--transition-fast);
 }
 
 .chevronOpen {
   display: inline-flex;
   align-items: center;
-  transform: rotate(180deg);
+  transform: rotate(-90deg);
   transition: transform var(--transition-fast);
 }
 
@@ -499,32 +679,10 @@
   margin: 0;
 }
 
-/* ─── Gift + Subtotal ────────────────────────────────────────────────────────── */
+/* ─── Gift ─────────────────────────────────────────────────────────────────── */
 
 .giftButtonRow {
   padding: var(--spacing-sm) 0;
-}
-
-.subtotalRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-sm) 0;
-}
-
-.subtotalLabel {
-  font-family: var(--typography-rules-text1-font-family);
-  font-size: var(--typography-rules-text1-font-size);
-  line-height: var(--typography-rules-text1-line-height);
-  color: var(--colors-text);
-}
-
-.subtotalAmount {
-  font-family: var(--typography-rules-text2-font-family);
-  font-size: var(--typography-rules-text2-font-size);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-  line-height: var(--typography-rules-text2-line-height);
-  color: var(--colors-text);
 }
 
 /* ─── Upsell Carousel ────────────────────────────────────────────────────────── */
@@ -663,9 +821,11 @@
 /* The same card as the order summary beneath it: both are panels in the right
    column, so they read as two of a kind rather than one framed and one loose.
    The bottom rule goes with it — the frame is the separation now. */
+/* Desktop: a light-surface panel with no frame, as in production (light grey
+   on OAL, the light olive on MNN). Mobile drops the panel entirely, below. */
 .shippingSection {
-  background: var(--colors-background);
-  border: var(--border-width) solid var(--border-color);
+  background: var(--colors-surface-primary);
+  border: none;
   border-radius: var(--radius-lg);
   padding: var(--spacing-md);
   margin-bottom: var(--spacing-md);
@@ -680,127 +840,6 @@
     padding: var(--spacing-md) 0 0 0;
     margin-bottom: 0;
   }
-}
-
-.shippingSectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
-}
-
-.shipTo {
-  font-family: var(--typography-rules-text3-font-family);
-  font-size: var(--typography-rules-text3-font-size);
-  line-height: var(--typography-rules-text3-line-height);
-  color: var(--colors-text-secondary);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xxxs);
-}
-
-@media (min-width: 1024px) {
-  .shipTo {
-    display: none;
-  }
-}
-
-.shippingOptions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxs);
-  margin-bottom: var(--spacing-sm);
-}
-
-.shippingOption {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-}
-
-.shippingOptionSelected {
-  border-color: var(--colors-text);
-}
-
-.radioInput {
-  flex-shrink: 0;
-  margin-top: 2px;
-  accent-color: var(--colors-text);
-  cursor: pointer;
-}
-
-.shippingOptionContent {
-  display: flex;
-  flex: 1;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--spacing-xs);
-}
-
-.shippingOptionInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.shippingOptionName {
-  font-family: var(--typography-rules-text2-font-family);
-  font-size: var(--typography-rules-text2-font-size);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-  line-height: var(--typography-rules-text2-line-height);
-  color: var(--colors-text);
-}
-
-.shippingOptionDate {
-  font-family: var(--typography-rules-text3-font-family);
-  font-size: var(--typography-rules-text3-font-size);
-  line-height: var(--typography-rules-text3-line-height);
-  color: var(--colors-text-secondary);
-}
-
-.shippingOptionPrice {
-  font-family: var(--typography-rules-text2-font-family);
-  font-size: var(--typography-rules-text2-font-size);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-  line-height: var(--typography-rules-text2-line-height);
-  color: var(--colors-text);
-  white-space: nowrap;
-}
-
-.shippingInsurance {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xxxs);
-  margin-bottom: var(--spacing-xs);
-  font-family: var(--typography-rules-text3-font-family);
-  font-size: var(--typography-rules-text3-font-size);
-  line-height: var(--typography-rules-text3-line-height);
-  color: var(--colors-text-secondary);
-}
-
-.insuranceIcon {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  color: var(--colors-success);
-}
-
-.carriersRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.carrierLogo {
-  height: 24px;
-  width: auto;
-  object-fit: contain;
-  display: block;
 }
 
 /* ─── Promo Section ──────────────────────────────────────────────────────────── */
@@ -841,9 +880,10 @@
 
 /* The checkout's summary card, matched: same frame, same radius, same inset —
    the two pages show the same figures and should look like the same object. */
+/* The same light-surface panel as Shipping Options on desktop */
 .orderSummary {
-  background: var(--colors-background);
-  border: var(--border-width) solid var(--border-color);
+  background: var(--colors-surface-primary);
+  border: none;
   border-radius: var(--radius-lg);
   padding: var(--spacing-md);
   display: flex;
@@ -865,6 +905,37 @@
    already gaps its children and the two were stacking. */
 .orderSummary > .cartPromoRow {
   margin-bottom: 0;
+}
+
+/* "Have a promo code?" as the button that opens the field: the checkout's
+   question styling, without the button chrome */
+.cartPromoRow .promoToggle {
+  display: inline-flex;
+  width: auto;
+  justify-content: flex-start;
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.promoToggle:disabled {
+  cursor: default;
+}
+
+/* The brand chevron points right: down while closed, up while open */
+.promoChevron,
+.promoChevronOpen {
+  display: inline-flex;
+  align-items: center;
+  transform: rotate(90deg);
+  transition: transform var(--transition-fast);
+}
+
+.promoChevronOpen {
+  transform: rotate(-90deg);
 }
 
 .summaryRows {
@@ -943,6 +1014,182 @@
 
 .checkoutButton {
   width: 100%;
+}
+
+/* The floating cart's footer, minus its totals: the same inset on every side
+   and the same rule along the top. Fixed, so hiding it never moves the page;
+   it hides before the footer comes up, once the summary's button takes over. */
+.stickyCheckout {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  padding: var(--spacing-sm);
+  padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom, 0px));
+  background: var(--colors-background);
+  /* A light shadow along the top edge, cast up over the page */
+  box-shadow: 0 calc(-1 * var(--spacing-xxxs)) var(--spacing-xs)
+    color-mix(in srgb, var(--colors-text) 8%, transparent);
+}
+
+.stickyCheckoutHidden {
+  visibility: hidden;
+}
+
+.stickyCheckoutTitle {
+  display: none;
+}
+
+/* The reminder by the Order Total and checkout button: text1 in the text
+   color, text only, left-aligned. By the extra checkout buttons only (sticky
+   bar, mobile Inline Top, under My Bag in desktop V2/V3's top row): under the Order Total
+   and over the button (under the total on the left of the desktop sticky
+   bar). */
+.ctaReminder {
+  margin: 0;
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+.stickyCheckoutLead .ctaReminder,
+.inlineCheckout .ctaReminder {
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Mobile, when switched on: the Order Total line over the button, with the
+   floating cart footer's gap between them */
+.stickyCheckoutMobileTotal {
+  /* The summary's own gap between Order Total and the button, so the two
+     line up exactly where the block docks */
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Mobile, Inline Top: the checkout button under the My Bag title, in place
+   of the sticky bar (kept in the page, hidden, so the desktop bar and its
+   checks are unaffected). Desktop keeps its own CTA versions. */
+.inlineCheckout {
+  margin-bottom: var(--spacing-md);
+}
+
+.inlineCheckout .checkoutButton {
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .stickyCheckoutDesktopOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .inlineCheckout {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .stickyCheckoutMobileTotal {
+    display: none;
+  }
+}
+
+/* V2: quick checkout at the top of the page, desktop only */
+.quickCheckout {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  /* V2 keeps the sticky bar for mobile only */
+  .stickyCheckoutMobileOnly {
+    display: none;
+  }
+
+  /* The page's columns: the My Bag title over the bag, the button the full
+     width of the right column. A rule beneath sets the row apart from the
+     bag and the panels. */
+  .quickCheckout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 500px);
+    column-gap: var(--spacing-xxl);
+    align-items: center;
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+    border-bottom: var(--border-width) solid var(--border-color);
+  }
+
+  .quickCheckoutLead .bagTitle {
+    margin: 0;
+  }
+
+  /* V2/V3: the checkout reminder under the My Bag title */
+  .quickCheckoutLead .ctaReminder {
+    margin-top: var(--spacing-xxs);
+  }
+
+  /* V2 moves the title up into the quick checkout row */
+  .bagTitleMobileOnly {
+    display: none;
+  }
+
+  .quickCheckout .checkoutButton {
+    width: 100%;
+  }
+
+  .quickCheckoutCtaHidden {
+    visibility: hidden;
+  }
+
+  /* The row holding only the title (over a Full Width banner below My
+     Bag): no rule under it, and the bag column's 16px between the title
+     and what follows */
+  .quickCheckoutTitleOnly {
+    padding-bottom: 0;
+    margin-bottom: var(--spacing-sm);
+    border-bottom: none;
+  }
+}
+
+/* Desktop: still the full width of the screen, but its content sits in the
+   page's own container and columns: the Order Total under the bag, the button
+   the width of the right column. */
+@media (min-width: 1024px) {
+  .stickyCheckout {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .stickyCheckoutInner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 var(--layout-page-margin);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 500px);
+    column-gap: var(--spacing-xxl);
+    align-items: center;
+  }
+
+  .stickyCheckoutTitle {
+    display: block;
+    margin: 0;
+  }
+
+  .stickyCheckoutLead .ctaReminder {
+    margin: var(--spacing-xxxs) 0 0;
+  }
+
+  /* The summary card's inset (its padding), so this button is the
+     same width as the card's own and in line with it */
+  .stickyCheckoutInner .checkoutButton {
+    width: auto;
+    margin: 0 var(--spacing-md);
+  }
 }
 
 .savingsNote {

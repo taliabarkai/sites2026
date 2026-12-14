@@ -1,0 +1,516 @@
+/* ─── Shipping Options ─────────────────────────────────────────────────────── */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  color: var(--colors-text);
+}
+
+/* ── Header: title left, ship-to country right ── */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.title {
+  margin: 0;
+  font-family:    var(--typography-rules-headline4-font-family);
+  font-size:      var(--typography-rules-headline4-font-size);
+  line-height:    var(--typography-rules-headline4-line-height);
+  letter-spacing: var(--typography-rules-headline4-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline4-text-transform, none);
+  font-weight:    var(--typography-rules-headline4-font-weight, normal);
+}
+
+.shipTo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+@media (min-width: 1024px) {
+  .shipToMobileOnly {
+    display: none;
+  }
+}
+
+.flag {
+  display: block;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+/* ── Method cards ── */
+
+.methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.method {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  /* 8px between the text and the price; the radio adds 8px more on its side */
+  gap: var(--spacing-xxs);
+  padding: var(--spacing-sm);
+  background: var(--colors-background);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.methodSelected {
+  border-color: var(--colors-text);
+}
+
+/* Compact: the cards 4px apart instead of 12px */
+.methodsCompact {
+  gap: var(--spacing-xxxs);
+}
+
+.radioInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Empty ring; selected fills with the text color and carries a checkmark */
+.radio {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing-md) - var(--spacing-xxxs));
+  height: calc(var(--spacing-md) - var(--spacing-xxxs));
+  margin-top: calc(var(--spacing-xxxs) / 2);
+  margin-inline-end: var(--spacing-xxs);
+  border: calc(var(--border-width) * 1.5) solid var(--colors-text);
+  border-radius: var(--radius-full);
+  color: var(--colors-text-inverse);
+  transition: background var(--transition-fast);
+}
+
+.methodSelected .radio {
+  background: var(--colors-text);
+}
+
+.radioCheck {
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+}
+
+.radioInput:focus-visible + .radio {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
+.methodInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+  flex: 1;
+  min-width: 0;
+}
+
+.methodName {
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+/* The chosen method's name in the bold body scale */
+.methodSelected .methodName {
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+}
+
+.methodLine {
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+.methodGuarantee {
+  /* the gift icon, when there is one, sits before the text on its first row */
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-xxxs);
+  color: var(--colors-delivery-guarantee);
+  font-family:    var(--typography-rules-text4-font-family);
+  font-size:      var(--typography-rules-text4-font-size);
+  line-height:    var(--typography-rules-text4-line-height);
+  letter-spacing: var(--typography-rules-text4-letter-spacing, normal);
+  text-transform: var(--typography-rules-text4-text-transform, none);
+  font-weight:    var(--typography-rules-text4-font-weight, normal);
+}
+
+/* The guarantee line as a tag: the corner badge's look, on a row of its own
+   under the estimate, lined up with the text (past the radio) and free to run
+   under the price */
+.methodTagged {
+  flex-wrap: wrap;
+  row-gap: var(--spacing-xxxs);
+}
+
+.lineTagRow {
+  display: flex;
+  flex-basis: 100%;
+  min-width: 0;
+  /* the radio (20px), its 8px margin and the 8px gap */
+  padding-inline-start: calc(var(--spacing-md) - var(--spacing-xxxs) + var(--spacing-xxs) * 2);
+}
+
+.lineTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxxs);
+  max-width: 100%;
+  margin-top: calc(var(--spacing-xxxs) / 2);
+  /* --shipping-line-* (padding and type) size the line on its own, apart
+     from the corner badge; unset, it follows the badge's --shipping-badge-* */
+  padding: var(--shipping-line-padding, var(--shipping-badge-padding, calc(var(--spacing-xxxs) / 2) var(--spacing-xxs)));
+  border-radius: var(--radius-sm);
+  /* A larger scale may not fit one line on a phone: it wraps rather than run out of the card */
+  white-space: normal;
+  font-family:    var(--shipping-line-font-family, var(--shipping-badge-font-family, var(--typography-rules-caption2-font-family)));
+  font-size:      var(--shipping-line-font-size, var(--shipping-badge-font-size, var(--typography-rules-caption2-font-size)));
+  line-height:    var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height)));
+  letter-spacing: var(--shipping-line-letter-spacing, var(--shipping-badge-letter-spacing, var(--typography-rules-caption2-letter-spacing, normal)));
+  text-transform: var(--shipping-line-text-transform, var(--shipping-badge-text-transform, var(--typography-rules-caption2-text-transform, none)));
+  font-weight:    var(--shipping-line-font-weight, var(--shipping-badge-font-weight, var(--typography-rules-caption2-font-weight, normal)));
+}
+
+/* ── Corner badge ── */
+
+/* Usually the badge floats in the corner over the regular padding; the price
+   moves down a little so it clears the badge */
+.methodBadgeFloat .methodPrice {
+  margin-top: var(--shipping-badge-price-gap, var(--spacing-xs));
+}
+
+/* Where the badge would run into the name, the card starts lower instead */
+.methodWithBadge {
+  /* Clears the badge (up to 32px tall at text2) with room to spare;
+     --shipping-badge-offset follows the font size. A badge that wraps onto a
+     second row is taller than that: --shipping-badge-height (measured in
+     ShippingOptions.tsx) then pushes the card further down */
+  padding-top: max(
+    var(--shipping-badge-offset, calc(var(--spacing-lg) + var(--spacing-xs))),
+    calc(var(--shipping-badge-height, 0px) + var(--spacing-sm))
+  );
+}
+
+/* Flush with the card's top-right corner, inside its border */
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxxs);
+  max-width: calc(100% - var(--spacing-lg));
+  /* 4px × 12px around text2; --shipping-badge-padding lets a smaller scale
+     (the showcase's Text 4) sit tighter */
+  padding: var(--shipping-badge-padding, var(--spacing-xxxs) var(--spacing-xs));
+  border-radius: 0 calc(var(--radius-sm) - var(--border-width)) 0 var(--radius-sm);
+  /* A long badge at a large size wraps rather than cut off */
+  white-space: normal;
+  font-family:    var(--shipping-badge-font-family, var(--typography-rules-text2-font-family));
+  font-size:      var(--shipping-badge-font-size, var(--typography-rules-text2-font-size));
+  line-height:    var(--shipping-badge-line-height, var(--typography-rules-text2-line-height));
+  letter-spacing: var(--shipping-badge-letter-spacing, var(--typography-rules-text2-letter-spacing, normal));
+  text-transform: var(--shipping-badge-text-transform, var(--typography-rules-text2-text-transform, none));
+  font-weight:    var(--shipping-badge-font-weight, var(--typography-rules-text2-font-weight, normal));
+}
+
+/* --shipping-badge-background / --shipping-badge-text, and the
+   --shipping-badge-font-* set on .badge and .lineTag, are optional hooks used
+   by the showcase's Custom color and Font size; unset, the theme tokens apply */
+.badgeSubtle {
+  background: var(--shipping-badge-background, var(--colors-delivery-guarantee-surface));
+  color: var(--shipping-badge-text, var(--colors-delivery-guarantee));
+}
+
+/* The guarantee line as a tag is not the badge: the badge's color hooks
+   don't reach it. Its text is the delivery-guarantee color and its
+   background that same color at 10%, so the tint always follows the line */
+.lineTag {
+  --shipping-badge-background: initial;
+  --shipping-badge-text: initial;
+}
+
+.lineTag.badgeSubtle {
+  background: color-mix(in srgb, var(--colors-delivery-guarantee) 10%, transparent);
+}
+
+.badgeSolid {
+  background: var(--shipping-badge-background, var(--colors-delivery-guarantee));
+  color: var(--shipping-badge-text, var(--colors-text-inverse));
+}
+
+/* No background: the icon lines up with the text above it */
+.badgePlain {
+  padding-inline: 0;
+  background: none;
+  color: var(--shipping-badge-text, var(--colors-delivery-guarantee));
+}
+
+/* Too long for the card: cut with an ellipsis rather than spill out */
+.badgeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The badge and the line tag wrap onto more rows instead of cutting off */
+.badge .badgeText,
+.lineTag .badgeText {
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* With a wrapped badge or tag, the icon stays with the first row */
+.badge,
+.lineTag {
+  align-items: flex-start;
+}
+
+/* The icon and the first row of text centred on each other: whichever is
+   shorter moves down by half the difference. --shipping-icon-size (the
+   showcase's Icon size) sets the icon; unset, it is 16px */
+.badge .badgeIcon {
+  margin-top: max(0px, calc((var(--shipping-badge-line-height, var(--typography-rules-text2-line-height)) - var(--shipping-icon-size, var(--spacing-sm))) / 2));
+}
+.badge .badgeText {
+  margin-top: max(0px, calc((var(--shipping-icon-size, var(--spacing-sm)) - var(--shipping-badge-line-height, var(--typography-rules-text2-line-height))) / 2));
+}
+
+.methodGuarantee .badgeIcon {
+  margin-top: max(0px, calc((var(--typography-rules-text4-line-height) - var(--shipping-icon-size, var(--spacing-sm))) / 2));
+}
+.methodGuarantee .badgeIcon + span {
+  margin-top: max(0px, calc((var(--shipping-icon-size, var(--spacing-sm)) - var(--typography-rules-text4-line-height)) / 2));
+}
+
+.lineTag .badgeIcon {
+  margin-top: max(0px, calc((var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height))) - var(--shipping-icon-size, var(--spacing-sm))) / 2));
+}
+.lineTag .badgeText {
+  margin-top: max(0px, calc((var(--shipping-icon-size, var(--spacing-sm)) - var(--shipping-line-line-height, var(--shipping-badge-line-height, var(--typography-rules-caption2-line-height)))) / 2));
+}
+
+.badgeIcon {
+  flex-shrink: 0;
+  width: var(--shipping-icon-size, var(--spacing-sm));
+  height: var(--shipping-icon-size, var(--spacing-sm));
+}
+
+.methodPrice {
+  flex-shrink: 0;
+  align-self: center;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+  text-transform: var(--typography-rules-text1-text-transform, none);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+}
+
+/* ── Shipment protection ── */
+
+.protection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  /* 12px top and bottom, 16px at the sides */
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--colors-surface-primary);
+  border-radius: var(--radius-sm);
+}
+
+.protectionIcon {
+  flex-shrink: 0;
+  width: var(--spacing-lg);
+  height: var(--spacing-lg);
+}
+
+.protectionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+  flex: 1;
+  min-width: 0;
+}
+
+.protectionTitleRow {
+  display: block;
+}
+
+.keepTogether {
+  white-space: nowrap;
+}
+
+.protectionTitle {
+  cursor: pointer;
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+}
+
+.protectionDesc {
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+/* Tooltip: the ? opens a short explanation */
+.tipWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-left: var(--spacing-xxs);
+  vertical-align: middle;
+}
+
+.tipButton {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--colors-text);
+  cursor: pointer;
+}
+
+.tipButton:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: var(--border-width);
+  border-radius: var(--radius-full);
+}
+
+.tipIcon {
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + var(--spacing-xxs));
+  /* Opens leftward from the icon: the icon sits near the card's right edge,
+     so a centred tip would stick out past it and make the page scroll sideways */
+  right: calc(var(--spacing-xxs) * -1);
+  z-index: var(--z-tooltip);
+  width: calc(var(--spacing-xxl) * 3.5);
+  padding: var(--spacing-xs);
+  background: var(--colors-text);
+  color: var(--colors-text-inverse);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  white-space: normal;
+  transition: opacity var(--transition-fast), visibility var(--transition-fast);
+  font-family:    var(--typography-rules-caption1-font-family);
+  font-size:      var(--typography-rules-caption1-font-size);
+  line-height:    var(--typography-rules-caption1-line-height);
+  letter-spacing: var(--typography-rules-caption1-letter-spacing, normal);
+  text-transform: var(--typography-rules-caption1-text-transform, none);
+  font-weight:    var(--typography-rules-caption1-font-weight, normal);
+}
+
+.tipOpen {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Switch: knob left when off, right (inverse on the text color) when on */
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--spacing-xl) + var(--spacing-xxxs));
+  height: var(--spacing-md);
+  margin: 0;
+  background: var(--colors-background);
+  border: calc(var(--border-width) * 1.5) solid var(--colors-text);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--spacing-xxxs) / 2);
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+  background: var(--colors-text);
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.switch:checked {
+  background: var(--colors-text);
+}
+
+.switch:checked::before {
+  background: var(--colors-text-inverse);
+  transform: translate(calc(var(--spacing-xl) - var(--spacing-sm) - var(--border-width) * 3), -50%);
+}
+
+.switch:focus-visible {
+  outline: calc(var(--border-width) * 2) solid var(--colors-text);
+  outline-offset: calc(var(--border-width) * 2);
+}
+
+/* ── Carriers ── */
+
+.carriers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.carrierLogo {
+  display: block;
+  height: calc(var(--spacing-md) - var(--spacing-xxxs));
+  width: auto;
+  object-fit: contain;
+}
