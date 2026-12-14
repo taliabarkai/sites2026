@@ -75,16 +75,44 @@
 .tipSteps {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xxs);
+  gap: var(--spacing-xs);
   margin: 0;
-  padding-left: var(--spacing-md);
-  list-style: decimal;
+  padding: 0;
+  list-style: none;
+  counter-reset: tip-step;
   font-family:    var(--typography-rules-text1-font-family);
   font-size:      var(--typography-rules-text1-font-size);
   line-height:    var(--typography-rules-text1-line-height);
   font-weight:    var(--typography-rules-text1-font-weight, normal);
   letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
   text-transform: var(--typography-rules-text1-text-transform, none);
+}
+
+/* Step 1 · 2 · 3: each number in a brand-colored circle (lime on LAL), number in the text color */
+.tipSteps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  counter-increment: tip-step;
+}
+
+.tipSteps > li::before {
+  content: counter(tip-step);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  border-radius: var(--radius-full);
+  background: var(--colors-brand-default-primary);
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text4-font-family);
+  font-size:      var(--typography-rules-text4-font-size);
+  line-height:    var(--typography-rules-text4-line-height);
+  font-weight:    var(--typography-rules-text4-font-weight, normal);
+  letter-spacing: var(--typography-rules-text4-letter-spacing, normal);
+  text-transform: var(--typography-rules-text4-text-transform, none);
 }
 
 .tipActions {

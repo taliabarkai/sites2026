@@ -7,13 +7,14 @@ import styles from './Header.module.css'
 
 /**
  * Demo control for Music Memories: which View in Room the page's button
- * opens, V1 (camera + floor line) or V2 (the phone's own AR) (`?ar=v2`).
+ * opens, V1 (camera + floor line) or Final (the phone's own AR) (`?ar=v2`).
  */
 export function ArVersionToggle({ className }: { className?: string }) {
   const router       = useRouter()
   const pathname     = usePathname()
   const searchParams = useSearchParams()
   const current      = readArVersion(searchParams)
+  const currentName  = AR_VERSIONS.find(v => v.value === current)?.name ?? current
 
   /** Rewrites only this key; anything else on the URL survives. */
   const select = (value: string) => {
@@ -23,7 +24,7 @@ export function ArVersionToggle({ className }: { className?: string }) {
   }
 
   return (
-    <Dropdown label={`View in Room: ${current.toUpperCase()}`} title="View in Room version" className={className}>
+    <Dropdown label={`View in Room: ${currentName}`} title="View in Room version" className={className}>
       {close => (
         <div className={`${styles.scenarioRow} ${styles.scenarioList}`}>
           {AR_VERSIONS.map(v => (

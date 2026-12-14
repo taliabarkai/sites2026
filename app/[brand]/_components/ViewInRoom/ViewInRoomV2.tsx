@@ -398,7 +398,7 @@ export function ViewInRoomV2({
             {ArrowIcon && <ArrowIcon size={20} className={styles.backIcon} />}
             Back
           </button>
-          <span className={styles.badge}>V2 · model-viewer</span>
+          <span className={styles.badge}>Final · model-viewer</span>
         </div>
 
         {fromQr && <p className={styles.note}>Opened from your computer. Your song, size and frame came with you.</p>}

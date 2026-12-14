@@ -7,9 +7,10 @@ export const MUSIC_MEMORIES_PRODUCT_IDS = new Set([1, 16, 17, 19])
 
 export type ArVersion = 'v1' | 'v2'
 export const AR_VERSION_PARAM = 'ar'
-export const AR_VERSIONS: { value: ArVersion; label: string }[] = [
-  { value: 'v1', label: 'V1 – Camera + floor line' },
-  { value: 'v2', label: "V2 – Phone's own AR" },
+/** `name` is what the demo chips show; V2 is the Final version (the URL keeps `?ar=v2`). */
+export const AR_VERSIONS: { value: ArVersion; name: string; label: string }[] = [
+  { value: 'v1', name: 'V1',    label: 'V1 – Camera + floor line' },
+  { value: 'v2', name: 'Final', label: "Final – Phone's own AR" },
 ]
 
 export const readArVersion = (params: { get: (key: string) => string | null }): ArVersion =>
