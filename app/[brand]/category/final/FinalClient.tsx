@@ -55,7 +55,7 @@ export default function FinalClient({ initialWidth }: { initialWidth: FrameWidth
       initialWidth={initialWidth}
       scenarios={FINAL}
       title="Category bar: final screens"
-      lede="Every frame is the real page at the screen width you pick. Tap the controls inside a frame to try them."
+      lede=""
       route="final"
       noSlider
     />

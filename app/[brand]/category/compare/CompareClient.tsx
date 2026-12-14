@@ -215,33 +215,38 @@ export default function CompareClient({
   return (
     <main className={styles.page}>
       <header className={styles.intro}>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.lede}>{lede}</p>
-        <div role="group" aria-label="Screen width" className={styles.brands}>
-          {FRAME_WIDTHS.map((w) => (
-            <button
-              key={w}
-              type="button"
-              aria-pressed={width === w}
-              onClick={() => chooseWidth(w)}
-              className={`${styles.brandLink} ${width === w ? styles.brandLinkOn : ''}`}
-            >
-              {w}px
-            </button>
-          ))}
+        {/* Title with the width and brand toggles beside it, so the frames start high on the page. */}
+        <div className={styles.introRow}>
+          <h1 className={styles.title}>{title}</h1>
+          <div className={styles.toggles}>
+            <div role="group" aria-label="Screen width" className={styles.brands}>
+              {FRAME_WIDTHS.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  aria-pressed={width === w}
+                  onClick={() => chooseWidth(w)}
+                  className={`${styles.brandLink} ${width === w ? styles.brandLinkOn : ''}`}
+                >
+                  {w}px
+                </button>
+              ))}
+            </div>
+            <nav aria-label="Brand" className={styles.brands}>
+              {BRANDS.map(([key, label]) => (
+                <Link
+                  key={key}
+                  href={`/${key}/category/${route}${widthQuery}`}
+                  aria-current={key === brand ? 'page' : undefined}
+                  className={`${styles.brandLink} ${key === brand ? styles.brandLinkOn : ''}`}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
-        <nav aria-label="Brand" className={styles.brands}>
-          {BRANDS.map(([key, label]) => (
-            <Link
-              key={key}
-              href={`/${key}/category/${route}${widthQuery}`}
-              aria-current={key === brand ? 'page' : undefined}
-              className={`${styles.brandLink} ${key === brand ? styles.brandLinkOn : ''}`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        {lede && <p className={styles.lede}>{lede}</p>}
       </header>
 
       {scenarios.map((s, i) => (
