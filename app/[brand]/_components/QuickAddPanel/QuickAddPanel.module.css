@@ -762,20 +762,20 @@
   color: var(--colors-text);
 }
 
-.subtotalLabel {
-  font-family:    var(--typography-rules-text1-font-family);
-  font-size:      var(--typography-rules-text1-font-size);
-  line-height:    var(--typography-rules-text1-line-height);
-  font-weight:    var(--typography-rules-text1-font-weight);
-  letter-spacing: var(--typography-rules-text1-letter-spacing);
+/* Label and amount as the product page's Subtotal row: paragraph3, both bold */
+.subtotalLabel,
+.subtotalAmount {
+  font-family:    var(--typography-rules-paragraph3-font-family);
+  font-size:      var(--typography-rules-paragraph3-font-size);
+  line-height:    var(--typography-rules-paragraph3-line-height);
+  font-weight:    var(--typography-rules-paragraph3-font-weight, 600);
+  letter-spacing: var(--typography-rules-paragraph3-letter-spacing, normal);
 }
 
-.subtotalAmount {
-  font-family:    var(--typography-rules-text2-font-family);
-  font-size:      var(--typography-rules-text2-font-size);
-  line-height:    var(--typography-rules-text2-line-height);
-  font-weight:    var(--typography-rules-text2-font-weight);
-  letter-spacing: var(--typography-rules-text2-letter-spacing);
+/* 16px to the button under it, as the product page and the edit footer
+   (the quick-add footer's own gap is 12px) */
+.footer > .subtotalRow {
+  margin-bottom: var(--spacing-xxxs);
 }
 
 .editFooterWithSubtotal {
