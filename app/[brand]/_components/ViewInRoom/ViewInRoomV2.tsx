@@ -198,6 +198,8 @@ type ArStatus = 'not-presenting' | 'session-started' | 'object-placed' | 'failed
  */
 /** AR Quick Look: Safari says so; the other iPhone browsers (WKWebView) don't, but open it all the same (model-viewer's own test) */
 function isQuickLookDevice(): boolean {
+  // Testing on a computer: `?qlforce=1` builds the iPhone file as if on an iPhone
+  if (new URLSearchParams(window.location.search).get('qlforce') === '1') return true
   const ua = navigator.userAgent
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   if (!ios) return false
@@ -291,13 +293,15 @@ export function ViewInRoomV2({
     // Quick Look hangs wall content with its +Y out of the wall (tested on iPhone); ?qlface=z for the old way
     const facing = params.get('qlface') === 'z' ? 'z' : 'y'
     const t = setTimeout(() => {
+      const t0 = performance.now()
       buildWallArtUsdz(art, facing, params.get('qleditor') === '0' ? null : qlEditor)
         .then((usdz) => {
+          console.info(`[View in Room] iPhone file: ${(usdz.byteLength / 1e6).toFixed(1)} MB in ${Math.round(performance.now() - t0)} ms`)
           if (cancelled) return
           const url = URL.createObjectURL(new Blob([usdz as BlobPart], { type: 'model/vnd.usdz+zip' }))
           setUsdzUrl((prev) => { if (prev) setTimeout(() => URL.revokeObjectURL(prev), 4000); return url })
         })
-        .catch(() => { /* keep the last model */ })
+        .catch((e) => { console.warn('[View in Room] iPhone file failed', e) /* keep the last model */ })
     }, 150)
     return () => { cancelled = true; clearTimeout(t) }
   }, [open, quickLook, art.src, art.widthIn, art.heightIn, art.material, art.edgeHex, qlEditorKey]) // eslint-disable-line react-hooks/exhaustive-deps

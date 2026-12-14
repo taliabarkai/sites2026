@@ -1,5 +1,5 @@
 import type { WallArt } from './ViewInRoom'
-import { DEPTH_IN, IN, bodyFaces, frontTexture } from './buildWallArtGlb'
+import { DEPTH_IN, IN, bodyFaces } from './buildWallArtGlb'
 
 /**
  * View in Room V2, iPhone: the same flat canvas as buildWallArtGlb, written as
@@ -164,13 +164,37 @@ function quadMesh(name: string, x0: number, x1: number, y0: number, y1: number, 
         }`
 }
 
+// Metal and Acrylic: a hairline edge on the front (2px of the page's 768px-wide texture)
+const PRINT_EDGE = 2 / 768
+// The print's pixels: the page's texture size (3:4, every size we sell)
+const PRINT_W = 768, PRINT_H = 1024
+
+/** The artwork alone, filling the print */
+async function printTexture(src: string | null): Promise<Uint8Array> {
+  const { c, ctx } = canvas2d(PRINT_W, PRINT_H)
+  if (src) {
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    ctx.drawImage(img, 0, 0, PRINT_W, PRINT_H)
+  }
+  return toPng(c)
+}
+
 function artMeshes(widthIn: number, heightIn: number, material: WallArt['material'], print: string, edge: string): string {
   const W = widthIn * IN, H = heightIn * IN, D = DEPTH_IN[material] * IN
   const x0 = -W / 2, x1 = W / 2, y0 = 0, y1 = H, z0 = 0, z1 = D
   const faces = bodyFaces(x0, x1, y0, y1, z0, z1)
   const bodyPts = faces.flatMap(([corners]) => corners)
   const bodyNor = faces.flatMap(([corners, nrm]) => corners.map(() => nrm))
-  return `${quadMesh('Front', x0, x1, y0, y1, z1, print)}
+  // The front's border in the frame or edge color, the print inside it — the same proportions
+  // as the page's texture (a canvas's frame is 6% of its width), so one print serves every look
+  const b = material === 'canvas' ? W * 0.06 : W * PRINT_EDGE
+  return `${quadMesh('Front', x0 + b, x1 - b, y0 + b, y1 - b, z1, print)}
+${quadMesh('FrontEdgeBottom', x0, x1, y0, y0 + b, z1, edge)}
+${quadMesh('FrontEdgeTop', x0, x1, y1 - b, y1, z1, edge)}
+${quadMesh('FrontEdgeLeft', x0, x0 + b, y0 + b, y1 - b, z1, edge)}
+${quadMesh('FrontEdgeRight', x1 - b, x1, y0 + b, y1 - b, z1, edge)}
 
         def Mesh "Body" (
             prepend apiSchemas = ["MaterialBindingAPI"]
@@ -308,12 +332,16 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
   const textures: { name: string; data: Uint8Array }[] = []
   const materials: string[] = []
 
-  // The print's texture carries the frame or edge color, so one per look (all sizes share the 3:4 aspect)
-  for (let l = 0; l < looks.length; l++) {
-    const file = `textures/print_${l}.png`
-    textures.push({ name: file, data: await frontTexture({ ...art, ...(showCenters && centers ? { src: centers[looks[l].center].src } : {}), material: looks[l].material, edgeHex: looks[l].hex }) })
-    materials.push(texturedMaterial(`Print_${l}`, file, 0.9), edgeMaterial(`Edge_${l}`, looks[l].hex, looks[l].material))
+  // The print: the artwork alone, one per center color (one without them) — the frame or edge
+  // color is geometry, so the looks share it. (Painting it in made a print per look: too big for
+  // Quick Look once Final V2 multiplied the looks by the center colors.)
+  const prints = showCenters && centers ? centers.map((c) => c.src) : [art.src]
+  for (let c = 0; c < prints.length; c++) {
+    const file = `textures/print_c${c}.png`
+    textures.push({ name: file, data: await printTexture(prints[c]) })
+    materials.push(texturedMaterial(`Print_c${c}`, file, 0.9))
   }
+  for (let l = 0; l < looks.length; l++) materials.push(edgeMaterial(`Edge_${l}`, looks[l].hex, looks[l].material))
   const chipSets = [['Mat', mats ?? [], showMats], ['Size', sizes, showSizes], ['Frame', frames, showFrames], ['Center', centers ?? [], showCenters]] as const
   for (const [kind, items, show] of chipSets) {
     if (!show) continue
@@ -416,7 +444,7 @@ ${visibility('Show', 'show', [statePath(toS, toL)])}
       }
       states.push(`
         def Xform "S${s}_L${l}"
-        {${artMeshes(sizes[s].widthIn, sizes[s].heightIn, look.material, `Print_${l}`, `Edge_${l}`)}
+        {${artMeshes(sizes[s].widthIn, sizes[s].heightIn, look.material, `Print_c${look.center}`, `Edge_${l}`)}
 ${chips.join('\n')}
         }`)
     }
