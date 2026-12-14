@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import { usePathname } from 'next/navigation'
 import { Header } from '../_components/Header'
 import { Footer } from '../_components/Footer'
@@ -45,6 +46,10 @@ const INSCRIPTION_OPTION = 'Inscription'
 const CHAIN_LENGTH_OPTION = 'Chain Length'
 const COUNT_OPTION = 'Number of inscriptions'
 
+// The "Nested products in quick add" Show / Hide toggle — off for now; set to
+// true to bring it back. While it is off, quick add shows no nested products.
+const NESTED_TOGGLE = false
+
 // The option price adjustment: every inscription after the first costs this, in cents
 const PER_INSCRIPTION = 2500
 const INSCRIPTION_COUNTS = [1, 2, 3, 4]
@@ -75,6 +80,42 @@ const FRAMES: { variant: Variant; title: string; tag?: string; current: string; 
 const noop = () => {}
 
 // The cart panel's own form (Quick Add / Edit), rendered inline instead of in the panel.
+/**
+ * New state: an arrow in the margin beside a panel frame, pointing at its
+ * Subtotal row — the line this change adds. It follows the row as the form
+ * grows (more inscriptions).
+ */
+function SubtotalPointer({ Icon }: { Icon: ComponentType<{ size?: number }> }) {
+    const ref = useRef<HTMLSpanElement>(null)
+    const [top, setTop] = useState<number | null>(null)
+
+    useEffect(() => {
+        const wrap = ref.current?.parentElement
+        if (!wrap) return
+        const place = () => {
+            const row = wrap.querySelector('[data-subtotal-row]')
+            if (!row) return setTop(null)
+            const r = row.getBoundingClientRect()
+            setTop(r.top + r.height / 2 - wrap.getBoundingClientRect().top)
+        }
+        place()
+        const observer = new ResizeObserver(place)
+        observer.observe(wrap)
+        return () => observer.disconnect()
+    }, [])
+
+    return (
+        <span
+            ref={ref}
+            className={styles.pointer}
+            style={top === null ? { visibility: 'hidden' } : { top }}
+            aria-hidden="true"
+        >
+            <Icon size={32} />
+        </span>
+    )
+}
+
 function PanelMockup({ mode, variant, brand, product, swatches, defaultMetal, nestedItems, showNested }: {
     mode: Mode
     variant: 'quickAdd' | 'edit'
@@ -151,7 +192,7 @@ function PanelMockup({ mode, variant, brand, product, swatches, defaultMetal, ne
     return (
         <QuickAddPanelContent
             product={panelProduct}
-            ctaLabel={variant === 'edit' ? 'Update' : addLabel}
+            ctaLabel={variant === 'edit' ? 'Update Item' : addLabel}
             afterOptions={showNested ? nested.ui : undefined}
             subtotalExtra={showNested ? nested.nestedTotal : 0}
             showViewDetails={variant === 'quickAdd'}
@@ -179,7 +220,7 @@ export default function PriceSubtotalPage() {
     }, [])
 
     // Quick add only: the product page's nested products, above its CTA
-    const [showNested, setShowNested] = useState(true)
+    const [showNested, setShowNested] = useState(NESTED_TOGGLE)
 
     const setMode = (value: Mode) => {
         sessionStorage.setItem('price-subtotal-mode', value)
@@ -245,6 +286,7 @@ export default function PriceSubtotalPage() {
                             </button>
                         ))}
                     </div>
+                    {NESTED_TOGGLE && (
                     <div className={styles.toggle} role="radiogroup" aria-label="Nested products in quick add">
                         <span className={styles.toggleLabel} aria-hidden="true">Nested products in quick add</span>
                         {([true, false] as const).map((value) => (
@@ -260,11 +302,13 @@ export default function PriceSubtotalPage() {
                             </button>
                         ))}
                     </div>
+                    )}
                 </div>
 
                 <div className={styles.frames}>
                     {FRAMES.map((frame) => (
                         <section key={frame.variant} className={styles.frameWrap} aria-label={frame.title}>
+                            {mode === 'new' && frame.variant !== 'pdp' && <SubtotalPointer Icon={BRAND_ICONS[brand].ArrowIcon} />}
                             <div className={styles.frameCaption}>
                                 <h2 className={styles.frameTitle}>{frame.title}</h2>
                                 {frame.tag && <span className={styles.frameTag}>{frame.tag}</span>}

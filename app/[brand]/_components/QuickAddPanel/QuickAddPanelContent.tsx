@@ -168,7 +168,7 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
   const pdpHref = `/${brand}${product.pdpUrl}`
 
   const subtotalRow = catalogPricing && (
-    <div className={styles.subtotalRow}>
+    <div className={styles.subtotalRow} data-subtotal-row>
       <span className={styles.subtotalLabel}>Subtotal</span>
       <span className={styles.subtotalAmount}>{fmt(totalPrice + subtotalExtra, product.currency)}</span>
     </div>

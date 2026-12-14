@@ -110,6 +110,7 @@
 }
 
 .frameWrap {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
@@ -205,4 +206,26 @@
 .pdp > section > div:has(+ ul),
 .pdp > section > ul {
     margin-top: calc(var(--spacing-sm) - var(--spacing-md));
+}
+
+/* New state: the arrow at a panel frame's Subtotal row. Mobile: over the frame's
+   own 16px side padding; desktop: in the gap between the frames. */
+.pointer {
+    position: absolute;
+    left: calc(-1 * var(--spacing-xs));
+    z-index: var(--z-raised);
+    display: flex;
+    color: var(--colors-error);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.pointer svg path {
+    stroke-width: 2;
+}
+
+@media (min-width: 1024px) {
+    .pointer {
+        left: calc(-1 * var(--spacing-lg));
+    }
 }
