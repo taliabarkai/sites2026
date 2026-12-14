@@ -3093,8 +3093,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
             } : undefined}
           />
           {/* Music Memories: View in Room on the gallery from the start, before any personalization
-              (V2 on the regular page: not here — only on the preview panel, after Preview it now) */}
-          {isMusicMemories && !(arVersion === 'v2' && !finalFlow) && (
+              (V1 and Final alike; Final also has it on the preview panel) */}
+          {isMusicMemories && (
             <ViewInRoomButton Icon={'ViewInRoomIcon' in icons ? icons.ViewInRoomIcon : undefined} collapse={false} className={styles.galleryViewInRoom} onClick={() => setViewInRoomRequest((n) => n + 1)} />
           )}
         </div>

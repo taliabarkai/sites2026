@@ -389,9 +389,9 @@ export function ViewInRoomV2({
           <div className={styles.tip}>
             <h2 id="vir-tip-title" className={styles.tipTitle}>Before you start</h2>
             <ol className={styles.tipSteps}>
-              <li>Stand 3–6 feet from the wall, facing it</li>
+              <li>Stand up and face the wall a few steps away</li>
               <li>Hold your phone upright and point it at the wall</li>
-              <li>Move your phone slowly until your canvas appears</li>
+              <li>Move it slowly until your canvas appears</li>
             </ol>
             <div className={styles.tipActions}>
               <Button variant="primary" className={styles.tipOk} onClick={() => { setTipOpen(false); startAr() }}>OK</Button>
