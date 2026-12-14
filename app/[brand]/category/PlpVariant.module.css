@@ -154,6 +154,52 @@
   padding: var(--spacing-xs) var(--layout-page-margin);
 }
 
+/* Mobile: when the controls don't fit, the bar slides sideways instead of
+   squeezing them. Nothing shrinks, so icons and labels always show. The top
+   padding leaves room for the filter count badge inside the scroll box. */
+@media (max-width: 767px) {
+  .toolbarInner {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .toolbarInner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbarInner > * {
+    flex-shrink: 0;
+  }
+}
+
+/* Image view as a Product | Model segment (option A). Pushed to the right;
+   when the row overflows, the auto margin collapses and the bar slides. */
+.pushRight {
+  margin-left: auto;
+}
+
+.segment .viewSegBtn {
+  width: 40px;
+  padding: 0;
+}
+
+.viewSegLabel {
+  display: none;
+}
+
+/* From 390px there is room for words beside the icons. */
+@media (min-width: 390px) {
+  .segment .viewSegBtn {
+    width: auto;
+    padding: 0 var(--spacing-xs);
+  }
+
+  .viewSegLabel {
+    display: inline;
+  }
+}
+
 /* Mobile: icon-only filter button */
 .filterBtn {
   flex: 0 0 auto;
@@ -163,11 +209,6 @@
 
 .viewToggle {
   min-width: 96px;
-}
-
-/* V5: no view toggle, so the grid toggle takes the right edge itself */
-.pushRight {
-  margin-left: auto;
 }
 
 .segment {
@@ -490,4 +531,38 @@
     margin-left: auto;
     margin-right: var(--spacing-xxs);
   }
+}
+
+/* ── V5 "current" layout: the live site's bar, for comparison ─────────────── */
+
+.currentBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--layout-page-margin) var(--spacing-xxs);
+}
+
+.currentFilterBtn {
+  width: 100%;
+  min-height: var(--field-min-height);
+  border-color: var(--colors-text);
+}
+
+.currentRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.currentCount {
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+}
+
+.currentIconBtn {
+  width: 36px;
 }

@@ -5,7 +5,11 @@
 //   /category/v2 — full-width three-part bar (filter/sort | grid | image view)
 //   /category/v3 — sticky filter + count + grid, floating Product / Model toggle
 //   /category/v4 — floating control bar pinned to the bottom of the viewport
-//   /category/v5 — V1 trimmed: Filters + 1/2-column grid toggle only
+//   /category/v5 — V1 trimmed: Filters + 1/2-column grid toggle only. URL
+//                  options add parts back for /category/compare: ?feed3=1
+//                  (images-only grid), ?view=1 (Product / Model button),
+//                  ?view=seg (Product | Model icon segment), ?label=1
+//                  ("Filters" text on mobile), ?layout=current (the live bar).
 // Both reuse the existing FilterPanel (CategoryFilterPanel.tsx).
 
 import { useMemo } from 'react'
@@ -19,7 +23,7 @@ import { prefixFooterColumns, prefixNavLinks, withBrandPrefix } from '../_config
 import { DEFAULT_FOOTER_COLUMNS, DEFAULT_NAV_LINKS, DEFAULT_TOPLINE } from '../_config/siteContent'
 import { getBrandProducts } from '../../../data/products/getBrandProducts'
 import { FilterPanel } from './CategoryFilterPanel'
-import { PlpEmpty, PlpGridCard, PlpToolbar, usePlpControls } from './PlpControls'
+import { PlpCurrentToolbar, PlpEmpty, PlpGridCard, PlpToolbar, usePlpControls, type PlpToolbarOptions } from './PlpControls'
 import * as oalIcons from '@/src/components/icons/oal'
 import * as mnnIcons from '@/src/components/icons/mnn'
 import * as tgrIcons from '@/src/components/icons/tgr'
@@ -47,7 +51,9 @@ export type PlpVariant = 'v1' | 'v2' | 'v3' | 'v4' | 'v5'
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export function PlpVariantPage({ variant }: { variant: PlpVariant }) {
+export type PlpV5Options = PlpToolbarOptions & { currentLayout?: boolean }
+
+export function PlpVariantPage({ variant, v5 = {} }: { variant: PlpVariant; v5?: PlpV5Options }) {
   const pathname = usePathname()
   const brand = getBrandFromPathname(pathname)
   const navLinks = prefixNavLinks(brand, DEFAULT_NAV_LINKS)
@@ -178,7 +184,7 @@ export function PlpVariantPage({ variant }: { variant: PlpVariant }) {
         <section className={styles.intro} aria-label="Category">
           <div className={styles.titleRow}>
             <h1 className={styles.title}>Best Sellers</h1>
-            {(variant === 'v1' || variant === 'v2' || variant === 'v5') && <span className={styles.count}>{countLabel}</span>}
+            {(variant === 'v1' || variant === 'v2' || (variant === 'v5' && !v5.currentLayout)) && <span className={styles.count}>{countLabel}</span>}
           </div>
           <p className={styles.description}>{PAGE_DESCRIPTION[brand]}</p>
         </section>
@@ -187,7 +193,16 @@ export function PlpVariantPage({ variant }: { variant: PlpVariant }) {
         {variant === 'v1' && <PlpToolbar brand={brand} controls={controls} />}
 
         {/* ── V5: V1 toolbar without the image-view button or images-only feed ── */}
-        {variant === 'v5' && <PlpToolbar brand={brand} controls={controls} simple />}
+        {variant === 'v5' && (v5.currentLayout
+          ? <PlpCurrentToolbar brand={brand} controls={controls} countLabel={countLabel} />
+          : <PlpToolbar
+              brand={brand}
+              controls={controls}
+              thirdFeed={!!v5.thirdFeed}
+              viewToggle={!!v5.viewToggle}
+              viewStyle={v5.viewStyle}
+              filterLabel={!!v5.filterLabel}
+            />)}
 
         {/* ── V2: full-width three-part bar ── */}
         {variant === 'v2' && (

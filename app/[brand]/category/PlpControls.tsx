@@ -6,7 +6,8 @@
 //
 //   usePlpControls  — filter, sort, image view and grid state + the filtered list
 //   PlpToolbar      — the sticky bar: Filters · Product/Model view · grid size
-//                     (`simple`: Filters · 1/2-column grid only — /category/v5)
+//                     (options turn parts off — /category/v5 and its compare page)
+//   PlpCurrentToolbar — the live site's bar, for side-by-side comparison
 //   PlpGridCard     — a ProductCard wired to the current view and grid
 //
 // Pages render their own header and extras (banners, carousels, promo tiles)
@@ -121,29 +122,43 @@ export type PlpControls = ReturnType<typeof usePlpControls>
  * right on desktop. `extra` sits beside the Filters button (desktop only) —
  * for a page's own design-preview control.
  *
- * `simple` (/category/v5): no Product/Model view button and no images-only
- * feed — mobile gets a 1 / 2 column toggle, desktop keeps the 4-column grid.
+ * Options (all on for V1; /category/v5 turns them off by default):
+ *   thirdFeed   — the images-only grid (3 columns mobile, 5 desktop). Without
+ *                 it, mobile gets a 1 / 2 toggle and desktop no toggle at all.
+ *   viewToggle  — the Product / Model View button
+ *   viewStyle   — 'button': one action button naming the view a tap switches TO.
+ *                 'segment': a Product | Model toggle like the grid one, pushed
+ *                 right. Icons only below 390px; icon and text from 390px up,
+ *                 where the bar slides sideways if the row runs out of room.
+ *   filterLabel — "Filters" beside the icon on mobile too (desktop always has it)
  */
-export function PlpToolbar({ brand, controls, extra, simple = false }: { brand: BrandKey; controls: PlpControls; extra?: ReactNode; simple?: boolean }) {
+export type PlpToolbarOptions = {
+  thirdFeed?: boolean; viewToggle?: boolean; viewStyle?: 'button' | 'segment'; filterLabel?: boolean
+}
+
+export function PlpToolbar({ brand, controls, extra, thirdFeed = true, viewToggle = true, viewStyle = 'button', filterLabel = false }: {
+  brand: BrandKey; controls: PlpControls; extra?: ReactNode
+} & PlpToolbarOptions) {
   const { FilterIcon, GridSingleIcon, GridDoubleIcon, GridTripleIcon, ProductViewIcon, ModelViewIcon } = BRAND_ICONS[brand]
   const { view, setView, mobileCols, setMobileCols, desktopDense, setDesktopDense, activeMaterials, setFilterPanelOpen } = controls
   const filterCount = activeMaterials.size
 
   // LAL is wall art — the second view is the piece in a room, not on a model.
   const modelViewLabel = brand === 'lal' ? 'Room View' : 'Model View'
+  const modelShortLabel = brand === 'lal' ? 'Room' : 'Model'
   const btnClass = (on: boolean) => `${styles.segmentBtn} ${styles.iconBtn} ${on ? styles.segmentBtnOn : ''}`
 
   return (
     <div className={styles.toolbar}>
-      <div className={styles.toolbarInner}>
+      <div className={styles.toolbarInner} data-plp-toolbar>
         <button
           type="button"
-          className={`${styles.ctl} ${styles.filterBtn}`}
+          className={`${styles.ctl} ${filterLabel ? styles.filterBtnLabeled : styles.filterBtn}`}
           aria-label={filterCount > 0 ? `Filter and sort, ${filterCount} active` : 'Filter and sort'}
           onClick={() => setFilterPanelOpen(true)}
         >
           <FilterIcon size={22} />
-          <span className="hidden md:inline">Filters</span>
+          <span className={filterLabel ? undefined : 'hidden md:inline'}>Filters</span>
           {filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
         </button>
 
@@ -151,7 +166,28 @@ export function PlpToolbar({ brand, controls, extra, simple = false }: { brand: 
 
         {/* An action button: label and icon name the view a click switches TO,
             not the one on screen. No aria-pressed — the label itself changes. */}
-        {!simple && (
+        {viewToggle && viewStyle === 'segment' && (
+          <div role="group" aria-label="Image view" className={`${styles.segment} ${styles.pushRight} flex`}>
+            {([
+              ['product', 'Product', 'Product view', ProductViewIcon],
+              ['model', modelShortLabel, modelViewLabel.replace('View', 'view'), ModelViewIcon],
+            ] as const).map(([key, label, a11yLabel, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                aria-label={a11yLabel}
+                aria-pressed={view === key}
+                className={`${styles.segmentBtn} ${styles.viewSegBtn} ${view === key ? styles.segmentBtnOn : ''}`}
+                onClick={() => setView(key)}
+              >
+                <Icon size={18} />
+                <span className={styles.viewSegLabel}>{label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {viewToggle && viewStyle === 'button' && (
         <button
           type="button"
           aria-label={view === 'model'
@@ -166,12 +202,18 @@ export function PlpToolbar({ brand, controls, extra, simple = false }: { brand: 
         </button>
         )}
 
-        <div role="group" aria-label="Grid view" className={`${styles.segment} ${simple ? styles.pushRight : ''} flex md:hidden`}>
+        {/* No Product / Model button: the grid toggle sits on the right (1 / 2 or
+            1 / 2 / 3). With the view button it packs left, next to Filters. */}
+        <div
+          role="group"
+          aria-label="Grid view"
+          className={`${styles.segment} ${!viewToggle ? styles.pushRight : ''} flex md:hidden`}
+        >
           {([
             [1, '1 column', GridSingleIcon],
             [2, '2 columns', GridDoubleIcon],
             [3, '3 columns, images only', GridTripleIcon],
-          ] as const).filter(([cols]) => !simple || cols !== 3).map(([cols, label, Icon]) => (
+          ] as const).filter(([cols]) => thirdFeed || cols !== 3).map(([cols, label, Icon]) => (
             <button
               key={cols}
               type="button"
@@ -185,7 +227,7 @@ export function PlpToolbar({ brand, controls, extra, simple = false }: { brand: 
           ))}
         </div>
 
-        {!simple && (
+        {thirdFeed && (
         <div role="group" aria-label="Grid view" className={`${styles.segment} hidden md:flex`}>
           <button type="button" aria-label="4 columns" aria-pressed={!desktopDense} className={btnClass(!desktopDense)} onClick={() => setDesktopDense(false)}>
             <GridDoubleIcon size={18} />
@@ -196,6 +238,53 @@ export function PlpToolbar({ brand, controls, extra, simple = false }: { brand: 
         </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/**
+ * The live site's mobile bar, rebuilt for comparison: a full-width Filters
+ * button, then the item count with a plain 1 / 2 column toggle beneath it,
+ * all sticky under the header while the grid scrolls.
+ */
+export function PlpCurrentToolbar({ brand, controls, countLabel }: { brand: BrandKey; controls: PlpControls; countLabel: string }) {
+  const { FilterIcon, GridSingleIcon, GridDoubleIcon } = BRAND_ICONS[brand]
+  const { mobileCols, setMobileCols, activeMaterials, setFilterPanelOpen } = controls
+  const filterCount = activeMaterials.size
+  const btnClass = (on: boolean) => `${styles.plainIconBtn} ${on ? styles.plainIconBtnOn : ''}`
+
+  return (
+    // Sticky as one block, like the new bar: Filters, the count and the grid toggle.
+    <div className={styles.toolbar}>
+    <div className={styles.currentBar} data-plp-toolbar>
+      <button
+        type="button"
+        className={`${styles.ctl} ${styles.currentFilterBtn}`}
+        aria-label={filterCount > 0 ? `Filters, ${filterCount} active` : 'Filters'}
+        onClick={() => setFilterPanelOpen(true)}
+      >
+        <FilterIcon size={22} />
+        <span>Filters</span>
+        {filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
+      </button>
+      <div className={styles.currentRow}>
+        <span className={styles.currentCount}>{countLabel}</span>
+        <div role="group" aria-label="Grid view" className="flex md:hidden">
+          {([[1, '1 column', GridSingleIcon], [2, '2 columns', GridDoubleIcon]] as const).map(([cols, label, Icon]) => (
+            <button
+              key={cols}
+              type="button"
+              aria-label={label}
+              aria-pressed={mobileCols === cols}
+              className={`${btnClass(mobileCols === cols)} ${styles.currentIconBtn}`}
+              onClick={() => setMobileCols(cols)}
+            >
+              <Icon size={22} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
     </div>
   )
 }
