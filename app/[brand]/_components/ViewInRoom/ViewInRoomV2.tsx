@@ -299,10 +299,19 @@ export function ViewInRoomV2({
   // Direct: a tip first (stand facing the wall), and OK opens AR — still from the shopper's tap
   const [tipOpen, setTipOpen] = useState(false)
   useEffect(() => { if (!open) setTipOpen(false) }, [open])
-  // Design preview (/[brand]/view-in-room-preview): `?virtip=1` shows the tip as soon as the viewer is ready
+  // Design preview (/[brand]/view-in-room-preview): `?virtip=1` shows the tip straight away
   useEffect(() => {
     if (direct && open && new URLSearchParams(window.location.search).get('virtip') === '1') setTipOpen(true)
   }, [direct, open])
+  // Opened from the desktop QR code: the tip comes up by itself, once AR can start, so its
+  // OK (still the shopper's own tap) opens AR at once. Once only — Cancel leaves it closed.
+  const qrTipShown = useRef(false)
+  const arReady = quickLook ? !!usdzUrl : canAr !== null
+  useEffect(() => {
+    if (!direct || !open || !fromQr || !arReady || qrTipShown.current) return
+    qrTipShown.current = true
+    setTipOpen(true)
+  }, [direct, open, fromQr, arReady])
   useEffect(() => { if (startRef) startRef.current = open ? (direct ? () => setTipOpen(true) : startAr) : null })
 
   if (!open) return null

@@ -12,13 +12,13 @@ interface ViewInRoomQrProps {
   /** The phone link: this product page, the shopper's choices, and View in Room. */
   url: string
   closeIcon: ReactNode
-  /** V2 finds the wall by itself: no floor line to mark, and the phone opens on View in Room */
+  /** Final (v2) finds the wall by itself: no floor line to mark, and the phone opens on the View in Room tip */
   version?: 'v1' | 'v2'
 }
 
 const STEPS = {
   v1: ['Scan the code with your phone camera', 'Point your phone at the wall', 'Mark where the wall meets the floor'],
-  v2: ['Scan the code with your phone camera', 'Tap View in Room', 'Stand 3–6 feet from the wall and point your phone at it'],
+  v2: ['Scan the code with your phone camera', 'Tap OK on your phone', 'Stand 3–6 feet from the wall and point your phone at it'],
 }
 
 /**

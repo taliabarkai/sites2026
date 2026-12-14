@@ -529,11 +529,10 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     const color = pick(p.get('color'), FRAME_COLORS.map((c) => c.value)); if (color) setFrameColor(color)
     setPhase('flow')
     setTab('customize')
-    // V2: the panel, on Frame Options — View in Room on its preview opens AR (only a tap can)
-    if (arVersion !== 'v2') {
-      setArFromQr(true)
-      setArOpen(true)
-    }
+    setArFromQr(true)
+    // V1: the camera opens. Final (v2): the panel, on Frame Options, with the "Before you start"
+    // tip up by itself — its OK opens AR (only a tap can)
+    if (arVersion !== 'v2') setArOpen(true)
     // The link has done its job: a reload shouldn't open the camera again
     VIR_PARAMS.forEach((k) => p.delete(k))
     const q = p.toString()
