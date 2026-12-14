@@ -18,7 +18,7 @@ interface ViewInRoomQrProps {
 
 const STEPS = {
   v1: ['Scan the code with your phone camera', 'Point your phone at the wall', 'Mark where the wall meets the floor'],
-  v2: ['Scan the code with your phone camera', 'Tap View in Room', 'Point your phone at the wall'],
+  v2: ['Scan the code with your phone camera', 'Tap View in Room', 'Stand 3–6 feet from the wall and point your phone at it'],
 }
 
 /**
