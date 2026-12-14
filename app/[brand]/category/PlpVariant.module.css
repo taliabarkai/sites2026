@@ -30,6 +30,11 @@
   padding-top: var(--spacing-sm);
 }
 
+/* /category/v5 — no extra space above the title */
+.titleRowFlush {
+  padding-top: 0;
+}
+
 .title {
   margin: 0;
   color: var(--colors-text);
@@ -565,4 +570,35 @@
 
 .currentIconBtn {
   width: 36px;
+}
+
+/* ── Stacked bar (/category/final, second row) ────────────────────────────
+   Below 390px: Filters takes a full-width row, then the view button sits on
+   the left and the grid toggle on the right. From 390px: one row, Filters as
+   an icon (its word comes back on desktop with the rest of the bar). */
+
+.stackFilterLabel {
+  display: inline;
+}
+
+@media (max-width: 389px) {
+  .toolbarStacked {
+    flex-wrap: wrap;
+    row-gap: var(--spacing-xxs);
+  }
+
+  .toolbarStacked .stackFilterBtn {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  .stackGridRight {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 767px) {
+  .stackFilterLabel {
+    display: none;
+  }
 }

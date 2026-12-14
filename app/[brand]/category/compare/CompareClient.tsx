@@ -54,6 +54,23 @@ const SCENARIOS: Scenario[] = [
       { label: 'Option A · icon segments', query: 'feed3=1&view=seg&label=1', optionA: true },
     ],
   },
+  {
+    title: 'Every control, Filters on its own row',
+    note: 'Below 390px, Filters takes the full width and the view button and grid share the row underneath. From 390px it goes back to one row with the Filters icon. Switch to 390px to compare.',
+    frames: [
+      {
+        label: 'Current (live)',
+        note: 'For reference.',
+        query: 'layout=current',
+        current: true,
+      },
+      {
+        label: 'New · third grid + Product / Model view, two rows',
+        note: 'Filters full width; view button on the left, the 1 / 2 / 3 grid on the right.',
+        query: 'feed3=1&view=1&stack=1',
+      },
+    ],
+  },
 ]
 
 export const FRAME_WIDTHS = [375, 390] as const
@@ -73,11 +90,23 @@ function measureSpare(doc: Document): number | null {
   const saved = parts.map((el) => [el.style.flexShrink, el.style.marginLeft])
   parts.forEach((el) => { el.style.flexShrink = '0'; el.style.marginLeft = '0' })
 
+  // A bar can wrap onto rows (Filters on its own row): check each row, and
+  // skip a control that spans the whole row since it fits by definition.
   const box = bar.getBoundingClientRect()
-  const padRight = parseFloat(doc.defaultView?.getComputedStyle(bar).paddingRight ?? '0')
+  const cs = doc.defaultView?.getComputedStyle(bar)
+  const padLeft = parseFloat(cs?.paddingLeft ?? '0')
+  const padRight = parseFloat(cs?.paddingRight ?? '0')
+  const limit = Math.min(box.right, doc.documentElement.clientWidth) - padRight
+  const rowWidth = limit - (box.left + padLeft)
   const visible = [...bar.children].filter((c) => (c as HTMLElement).offsetParent !== null)
-  const rightmost = Math.max(...visible.map((c) => c.getBoundingClientRect().right))
-  const spare = Math.min(box.right, doc.documentElement.clientWidth) - padRight - rightmost
+  const rows = new Map<number, number>()
+  for (const c of visible) {
+    const r = c.getBoundingClientRect()
+    if (r.width >= rowWidth - 1) continue
+    const top = Math.round(r.top)
+    rows.set(top, Math.max(rows.get(top) ?? -Infinity, r.right))
+  }
+  const spare = rows.size ? Math.min(...[...rows.values()].map((right) => limit - right)) : 0
 
   parts.forEach((el, i) => { [el.style.flexShrink, el.style.marginLeft] = saved[i] })
   return Math.round(spare)

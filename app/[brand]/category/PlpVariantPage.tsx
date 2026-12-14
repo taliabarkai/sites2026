@@ -8,7 +8,8 @@
 //   /category/v5 — V1 trimmed: Filters + 1/2-column grid toggle only. URL
 //                  options add parts back for /category/compare: ?feed3=1
 //                  (images-only grid), ?view=1 (Product / Model button),
-//                  ?view=seg (Product | Model icon segment), ?label=1
+//                  ?view=seg (Product | Model icon segment), ?stack=1
+//                  (Filters on its own row below 390px), ?label=1
 //                  ("Filters" text on mobile), ?layout=current (the live bar).
 // Both reuse the existing FilterPanel (CategoryFilterPanel.tsx).
 
@@ -182,7 +183,8 @@ export function PlpVariantPage({ variant, v5 = {} }: { variant: PlpVariant; v5?:
       <main id="main-content" className={variant === 'v3' || variant === 'v4' ? styles.mainFloating : undefined}>
         {/* ── Title ── */}
         <section className={styles.intro} aria-label="Category">
-          <div className={styles.titleRow}>
+          {/* v5 (the compare / final mockups) drops the extra space above the title. */}
+          <div className={`${styles.titleRow} ${variant === 'v5' ? styles.titleRowFlush : ''}`}>
             <h1 className={styles.title}>Best Sellers</h1>
             {(variant === 'v1' || variant === 'v2' || (variant === 'v5' && !v5.currentLayout)) && <span className={styles.count}>{countLabel}</span>}
           </div>
@@ -202,6 +204,7 @@ export function PlpVariantPage({ variant, v5 = {} }: { variant: PlpVariant; v5?:
               viewToggle={!!v5.viewToggle}
               viewStyle={v5.viewStyle}
               filterLabel={!!v5.filterLabel}
+              stacked={!!v5.stacked}
             />)}
 
         {/* ── V2: full-width three-part bar ── */}

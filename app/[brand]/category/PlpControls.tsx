@@ -131,12 +131,16 @@ export type PlpControls = ReturnType<typeof usePlpControls>
  *                 right. Icons only below 390px; icon and text from 390px up,
  *                 where the bar slides sideways if the row runs out of room.
  *   filterLabel — "Filters" beside the icon on mobile too (desktop always has it)
+ *   stacked     — below 390px: a full-width "Filters" row, then the view button
+ *                 on the left and the grid toggle on the right. From 390px it
+ *                 is one row again with the Filters icon only (word back on
+ *                 desktop). Overrides filterLabel.
  */
 export type PlpToolbarOptions = {
-  thirdFeed?: boolean; viewToggle?: boolean; viewStyle?: 'button' | 'segment'; filterLabel?: boolean
+  thirdFeed?: boolean; viewToggle?: boolean; viewStyle?: 'button' | 'segment'; filterLabel?: boolean; stacked?: boolean
 }
 
-export function PlpToolbar({ brand, controls, extra, thirdFeed = true, viewToggle = true, viewStyle = 'button', filterLabel = false }: {
+export function PlpToolbar({ brand, controls, extra, thirdFeed = true, viewToggle = true, viewStyle = 'button', filterLabel = false, stacked = false }: {
   brand: BrandKey; controls: PlpControls; extra?: ReactNode
 } & PlpToolbarOptions) {
   const { FilterIcon, GridSingleIcon, GridDoubleIcon, GridTripleIcon, ProductViewIcon, ModelViewIcon } = BRAND_ICONS[brand]
@@ -150,15 +154,15 @@ export function PlpToolbar({ brand, controls, extra, thirdFeed = true, viewToggl
 
   return (
     <div className={styles.toolbar}>
-      <div className={styles.toolbarInner} data-plp-toolbar>
+      <div className={`${styles.toolbarInner} ${stacked ? styles.toolbarStacked : ''}`} data-plp-toolbar>
         <button
           type="button"
-          className={`${styles.ctl} ${filterLabel ? styles.filterBtnLabeled : styles.filterBtn}`}
+          className={`${styles.ctl} ${stacked ? `${styles.filterBtn} ${styles.stackFilterBtn}` : filterLabel ? styles.filterBtnLabeled : styles.filterBtn}`}
           aria-label={filterCount > 0 ? `Filter and sort, ${filterCount} active` : 'Filter and sort'}
           onClick={() => setFilterPanelOpen(true)}
         >
           <FilterIcon size={22} />
-          <span className={filterLabel ? undefined : 'hidden md:inline'}>Filters</span>
+          <span className={stacked ? styles.stackFilterLabel : filterLabel ? undefined : 'hidden md:inline'}>Filters</span>
           {filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
         </button>
 
@@ -207,7 +211,7 @@ export function PlpToolbar({ brand, controls, extra, thirdFeed = true, viewToggl
         <div
           role="group"
           aria-label="Grid view"
-          className={`${styles.segment} ${!viewToggle ? styles.pushRight : ''} flex md:hidden`}
+          className={`${styles.segment} ${!viewToggle ? styles.pushRight : stacked ? styles.stackGridRight : ''} flex md:hidden`}
         >
           {([
             [1, '1 column', GridSingleIcon],
