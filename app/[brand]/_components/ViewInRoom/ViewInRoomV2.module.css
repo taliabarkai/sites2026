@@ -52,10 +52,10 @@
 }
 
 /* Direct: the tip before AR — over the customizer panel, which is itself on the modal layer */
-.tipOverlay.tipOverlay { z-index: calc(var(--z-modal) + 1); } /* doubled: wins over the Modal's own z-index whatever the CSS order */
+.tipOverlay.tipOverlay { z-index: calc(var(--z-modal) + 1); padding: var(--spacing-sm); } /* 16px from the screen edges; doubled: wins over the Modal's own z-index whatever the CSS order */
 
-/* 16px all round, in place of the Modal's own padding — doubled to win whatever the CSS order */
-.tipPanel.tipPanel { padding: var(--spacing-sm); }
+/* 24px all round, in place of the Modal's own padding — doubled to win whatever the CSS order */
+.tipPanel.tipPanel { padding: var(--spacing-md); }
 
 .tip {
   display: flex;
