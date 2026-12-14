@@ -299,6 +299,10 @@ export function ViewInRoomV2({
   // Direct: a tip first (stand facing the wall), and OK opens AR — still from the shopper's tap
   const [tipOpen, setTipOpen] = useState(false)
   useEffect(() => { if (!open) setTipOpen(false) }, [open])
+  // Design preview (/[brand]/view-in-room-preview): `?virtip=1` shows the tip as soon as the viewer is ready
+  useEffect(() => {
+    if (direct && open && new URLSearchParams(window.location.search).get('virtip') === '1') setTipOpen(true)
+  }, [direct, open])
   useEffect(() => { if (startRef) startRef.current = open ? (direct ? () => setTipOpen(true) : startAr) : null })
 
   if (!open) return null
