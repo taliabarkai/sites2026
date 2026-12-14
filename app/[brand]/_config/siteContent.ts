@@ -72,6 +72,7 @@ export const DEFAULT_NAV_LINKS: NavLink[] = [
           { label: 'Best Sellers - V2', href: '/category/v2' },
           { label: 'Best Sellers - V3', href: '/category/v3' },
           { label: 'Best Sellers - V4', href: '/category/v4' },
+          { label: 'Best Sellers - V5', href: '/category/v5' },
         ],
       },
       {

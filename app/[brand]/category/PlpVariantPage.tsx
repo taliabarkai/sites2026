@@ -5,6 +5,7 @@
 //   /category/v2 — full-width three-part bar (filter/sort | grid | image view)
 //   /category/v3 — sticky filter + count + grid, floating Product / Model toggle
 //   /category/v4 — floating control bar pinned to the bottom of the viewport
+//   /category/v5 — V1 trimmed: Filters + 1/2-column grid toggle only
 // Both reuse the existing FilterPanel (CategoryFilterPanel.tsx).
 
 import { useMemo } from 'react'
@@ -42,7 +43,7 @@ const PAGE_DESCRIPTION: Record<string, string> = {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type PlpVariant = 'v1' | 'v2' | 'v3' | 'v4'
+export type PlpVariant = 'v1' | 'v2' | 'v3' | 'v4' | 'v5'
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -177,13 +178,16 @@ export function PlpVariantPage({ variant }: { variant: PlpVariant }) {
         <section className={styles.intro} aria-label="Category">
           <div className={styles.titleRow}>
             <h1 className={styles.title}>Best Sellers</h1>
-            {(variant === 'v1' || variant === 'v2') && <span className={styles.count}>{countLabel}</span>}
+            {(variant === 'v1' || variant === 'v2' || variant === 'v5') && <span className={styles.count}>{countLabel}</span>}
           </div>
           <p className={styles.description}>{PAGE_DESCRIPTION[brand]}</p>
         </section>
 
         {/* ── V1: sticky toolbar ── */}
         {variant === 'v1' && <PlpToolbar brand={brand} controls={controls} />}
+
+        {/* ── V5: V1 toolbar without the image-view button or images-only feed ── */}
+        {variant === 'v5' && <PlpToolbar brand={brand} controls={controls} simple />}
 
         {/* ── V2: full-width three-part bar ── */}
         {variant === 'v2' && (

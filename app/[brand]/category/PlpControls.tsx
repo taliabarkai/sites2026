@@ -6,6 +6,7 @@
 //
 //   usePlpControls  — filter, sort, image view and grid state + the filtered list
 //   PlpToolbar      — the sticky bar: Filters · Product/Model view · grid size
+//                     (`simple`: Filters · 1/2-column grid only — /category/v5)
 //   PlpGridCard     — a ProductCard wired to the current view and grid
 //
 // Pages render their own header and extras (banners, carousels, promo tiles)
@@ -119,8 +120,11 @@ export type PlpControls = ReturnType<typeof usePlpControls>
  * The V1 sticky bar. Filters on the left; the image view and grid size on the
  * right on desktop. `extra` sits beside the Filters button (desktop only) —
  * for a page's own design-preview control.
+ *
+ * `simple` (/category/v5): no Product/Model view button and no images-only
+ * feed — mobile gets a 1 / 2 column toggle, desktop keeps the 4-column grid.
  */
-export function PlpToolbar({ brand, controls, extra }: { brand: BrandKey; controls: PlpControls; extra?: ReactNode }) {
+export function PlpToolbar({ brand, controls, extra, simple = false }: { brand: BrandKey; controls: PlpControls; extra?: ReactNode; simple?: boolean }) {
   const { FilterIcon, GridSingleIcon, GridDoubleIcon, GridTripleIcon, ProductViewIcon, ModelViewIcon } = BRAND_ICONS[brand]
   const { view, setView, mobileCols, setMobileCols, desktopDense, setDesktopDense, activeMaterials, setFilterPanelOpen } = controls
   const filterCount = activeMaterials.size
@@ -147,6 +151,7 @@ export function PlpToolbar({ brand, controls, extra }: { brand: BrandKey; contro
 
         {/* An action button: label and icon name the view a click switches TO,
             not the one on screen. No aria-pressed — the label itself changes. */}
+        {!simple && (
         <button
           type="button"
           aria-label={view === 'model'
@@ -159,13 +164,14 @@ export function PlpToolbar({ brand, controls, extra }: { brand: BrandKey; contro
           {view === 'model' ? <ProductViewIcon size={18} /> : <ModelViewIcon size={18} />}
           {view === 'model' ? 'Product View' : modelViewLabel}
         </button>
+        )}
 
-        <div role="group" aria-label="Grid view" className={`${styles.segment} flex md:hidden`}>
+        <div role="group" aria-label="Grid view" className={`${styles.segment} ${simple ? styles.pushRight : ''} flex md:hidden`}>
           {([
             [1, '1 column', GridSingleIcon],
             [2, '2 columns', GridDoubleIcon],
             [3, '3 columns, images only', GridTripleIcon],
-          ] as const).map(([cols, label, Icon]) => (
+          ] as const).filter(([cols]) => !simple || cols !== 3).map(([cols, label, Icon]) => (
             <button
               key={cols}
               type="button"
@@ -179,6 +185,7 @@ export function PlpToolbar({ brand, controls, extra }: { brand: BrandKey; contro
           ))}
         </div>
 
+        {!simple && (
         <div role="group" aria-label="Grid view" className={`${styles.segment} hidden md:flex`}>
           <button type="button" aria-label="4 columns" aria-pressed={!desktopDense} className={btnClass(!desktopDense)} onClick={() => setDesktopDense(false)}>
             <GridDoubleIcon size={18} />
@@ -187,6 +194,7 @@ export function PlpToolbar({ brand, controls, extra }: { brand: BrandKey; contro
             <GridTripleIcon size={18} />
           </button>
         </div>
+        )}
       </div>
     </div>
   )
