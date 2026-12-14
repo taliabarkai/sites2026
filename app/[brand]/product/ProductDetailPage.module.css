@@ -1076,6 +1076,23 @@
   color: var(--colors-text);
 }
 
+/* A crossed-out price beside the subtotal (the price-subtotal demo's current state) */
+.subtotalPrices {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xxs);
+}
+
+.subtotalCrossed {
+  font-family:    var(--typography-rules-paragraph4-font-family);
+  font-size:      var(--typography-rules-paragraph4-font-size);
+  line-height:    var(--typography-rules-paragraph4-line-height);
+  font-weight:    var(--typography-rules-paragraph4-font-weight, normal);
+  letter-spacing: var(--typography-rules-paragraph4-letter-spacing, normal);
+  color: var(--colors-text-secondary);
+  text-decoration: line-through;
+}
+
 /* ── Add to Bag CTA ───────────────────────────────────────────────────────── */
 .addToBagBtn {
   width: 100%;

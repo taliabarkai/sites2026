@@ -200,7 +200,7 @@
 @media (min-width: 768px) {
   /* Larger padding on desktop (aligned with the footer) */
   .scrollArea {
-    padding: 0 var(--spacing-lg) var(--spacing-lg);
+    padding: 0 var(--quick-add-padding, var(--spacing-lg)) var(--quick-add-padding, var(--spacing-lg));
   }
 }
 
@@ -216,7 +216,7 @@
 
 @media (min-width: 768px) {
   .header {
-    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-sm);
+    padding: var(--quick-add-padding, var(--spacing-lg)) var(--quick-add-padding, var(--spacing-lg)) var(--spacing-sm);
   }
 }
 
@@ -344,13 +344,19 @@
 
 @media (min-width: 768px) {
   .panelCarousel {
-    margin-left: calc(-1 * var(--spacing-lg));
-    margin-right: calc(-1 * var(--spacing-lg));
+    margin-left: calc(-1 * var(--quick-add-padding, var(--spacing-lg)));
+    margin-right: calc(-1 * var(--quick-add-padding, var(--spacing-lg)));
   }
+}
+
+/* On sale: the selling price in the sale color, as on the PDP */
+.priceOnSale {
+  color: var(--colors-price-sale);
 }
 
 /* ── Single inline image — single-image products (both breakpoints) ───────── */
 .singleImage {
+  position: relative;
   width: 100%;
   overflow: hidden;
   background: var(--colors-card-image-bg);
@@ -721,6 +727,62 @@
   background: var(--colors-background);
 }
 
+/* The product card's badges over a single image — the carousel draws its own */
+.imageRibbons {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xxs);
+}
+
+.imageRibbon {
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  background: var(--ribbon-background);
+  color: var(--ribbon-text);
+  border-radius: var(--ribbon-border-radius, var(--radius-sm));
+  text-transform: var(--typography-rules-ribbons1-text-transform, uppercase);
+  font-family:    var(--typography-rules-ribbons1-font-family, var(--font-family-main-bold));
+  font-size:      var(--typography-rules-ribbons1-font-size);
+  line-height:    var(--typography-rules-ribbons1-line-height);
+  font-weight:    var(--typography-rules-ribbons1-font-weight, 700);
+  letter-spacing: var(--typography-rules-ribbons1-letter-spacing, normal);
+}
+
+/* Subtotal — the floating cart footer's row. Above the CTA; in the edit footer
+   it takes the whole first line, over Cancel and Update. */
+.subtotalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--colors-text);
+}
+
+.subtotalLabel {
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  font-weight:    var(--typography-rules-text1-font-weight);
+  letter-spacing: var(--typography-rules-text1-letter-spacing);
+}
+
+.subtotalAmount {
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  font-weight:    var(--typography-rules-text2-font-weight);
+  letter-spacing: var(--typography-rules-text2-letter-spacing);
+}
+
+.editFooterWithSubtotal {
+  flex-wrap: wrap;
+  row-gap: var(--spacing-sm);
+}
+
 .updateBtn.updateBtn {
   flex: 0 1 auto;
   min-width: 50%;
@@ -768,6 +830,6 @@
 
 @media (min-width: 768px) {
   .editFooter {
-    padding: var(--spacing-sm) var(--spacing-lg);
+    padding: var(--spacing-sm) var(--quick-add-padding, var(--spacing-lg));
   }
 }

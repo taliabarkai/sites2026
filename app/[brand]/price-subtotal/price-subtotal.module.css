@@ -1,0 +1,208 @@
+.page {
+    min-height: 100vh;
+    background: var(--colors-surface-primary);
+}
+
+.content {
+    width: 100%;
+    max-width: var(--layout-container-wide);
+    margin: 0 auto;
+    padding: var(--spacing-xl) var(--layout-page-margin) var(--spacing-xxl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+}
+
+.pageTitle {
+    margin: 0;
+    font-family:    var(--typography-rules-headline2-font-family);
+    font-size:      var(--typography-rules-headline2-font-size);
+    line-height:    var(--typography-rules-headline2-line-height);
+    font-weight:    var(--typography-rules-headline2-font-weight, normal);
+    letter-spacing: var(--typography-rules-headline2-letter-spacing, normal);
+    text-transform: var(--typography-rules-headline2-text-transform, none);
+    color: var(--colors-text);
+}
+
+.introText {
+    margin: 0;
+    max-width: 70ch;
+    font-family: var(--typography-rules-paragraph2-font-family);
+    font-size:   var(--typography-rules-paragraph2-font-size);
+    line-height: var(--typography-rules-paragraph2-line-height);
+    color: var(--colors-text-secondary);
+}
+
+/* ── Current / New toggle ─────────────────────────────────────────────────── */
+.toggleBar {
+    position: sticky;
+    top: calc(var(--layout-header-height) + var(--spacing-sm));
+    z-index: var(--z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.toggle {
+    display: inline-flex;
+    padding: var(--spacing-xxxs);
+    gap: var(--spacing-xxxs);
+    background: var(--colors-background);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-md);
+}
+
+.toggle {
+    align-items: center;
+}
+
+.toggleLabel {
+    padding-inline: var(--spacing-xs) var(--spacing-xxs);
+    color: var(--colors-text-secondary);
+    font-family:    var(--typography-rules-text1-font-family);
+    font-size:      var(--typography-rules-text1-font-size);
+    line-height:    var(--typography-rules-text1-line-height);
+    font-weight:    var(--typography-rules-text1-font-weight, normal);
+    letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+}
+
+.toggleBtn {
+    padding: var(--spacing-xxs) var(--spacing-md);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--colors-text);
+    cursor: pointer;
+    font-family:    var(--typography-rules-text2-font-family);
+    font-size:      var(--typography-rules-text2-font-size);
+    line-height:    var(--typography-rules-text2-line-height);
+    font-weight:    var(--typography-rules-text2-font-weight);
+    letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.toggleBtnActive {
+    background: var(--colors-text);
+    color: var(--colors-text-inverse);
+}
+
+/* ── Frames ───────────────────────────────────────────────────────────────── */
+.frames {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .frames {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-lg);
+    }
+}
+
+.frameWrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 100%;
+    max-width: 44rem;
+}
+
+.frameCaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xxs);
+}
+
+.frameTitle {
+    margin: 0;
+    font-family:    var(--typography-rules-headline6-font-family);
+    font-size:      var(--typography-rules-headline6-font-size);
+    line-height:    var(--typography-rules-headline6-line-height);
+    font-weight:    var(--typography-rules-headline6-font-weight, normal);
+    letter-spacing: var(--typography-rules-headline6-letter-spacing, normal);
+    text-transform: var(--typography-rules-headline6-text-transform, none);
+    color: var(--colors-text);
+}
+
+.frameTag {
+    padding: var(--spacing-xxxs) var(--spacing-xxs);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--colors-background);
+    color: var(--colors-text-secondary);
+    font-family: var(--typography-rules-text3-font-family);
+    font-size:   var(--typography-rules-text3-font-size);
+    line-height: var(--typography-rules-text3-line-height);
+}
+
+.frame {
+    /* 16px inside every frame — the panel form reads this in place of its desktop 32px */
+    --quick-add-padding: var(--spacing-sm);
+    background: var(--colors-background);
+    border: var(--border-width) solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.frameNote {
+    margin: 0;
+    font-family: var(--typography-rules-text1-font-family);
+    font-size:   var(--typography-rules-text1-font-size);
+    line-height: var(--typography-rules-text1-line-height);
+    color: var(--colors-text-secondary);
+}
+
+/* ── Product page form ────────────────────────────────────────────────────── */
+/* The form brings its own side padding (the page margin) */
+.pdp {
+    padding-block: var(--spacing-md);
+}
+
+/* The panel form pads itself 16px; this tops it up to 24px top and bottom */
+.panel {
+    padding-block: var(--spacing-xxs);
+}
+
+/* The frame sets the 24px top and bottom; the form's own page padding, its
+   header's top padding and the trust list's bottom padding step aside. */
+.pdp > section {
+    padding-block: 0;
+    padding-inline: var(--spacing-sm);
+}
+
+.pdp > section > :first-child {
+    padding-top: 0;
+}
+
+.pdp > section > ul {
+    padding-bottom: 0;
+}
+
+/* Side by side, the three frames start on one line whatever the length of
+   their titles and descriptions. */
+@media (min-width: 1024px) {
+    .frameWrap {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 3;
+        align-items: start;
+    }
+}
+
+/* Subtotal, Add to Bag and the USP list sit 16px apart (the form's own gap is 24px) */
+.pdp > section > div:has(+ ul),
+.pdp > section > ul {
+    margin-top: calc(var(--spacing-sm) - var(--spacing-md));
+}

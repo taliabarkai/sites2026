@@ -1593,6 +1593,28 @@ interface ProductFormProps {
   flow?: PersonalizeFlow
   /** The desktop gallery beside the form — the desktop sticky bar comes up once it's passed. */
   galleryRef?: GalleryRootRef
+  /** Price and subtotal demo (the price-subtotal page): the product shown on sale, in either state. */
+  pricing?: ProductFormPricing
+}
+
+/**
+ * `current` — the price follows the options and its crossed-out price is rebuilt
+ * from the discount; the subtotal shows a crossed-out price too.
+ * `new` — the price stays at the catalog's own; only the subtotal follows the options.
+ */
+export interface ProductFormPricing {
+  mode: 'current' | 'new'
+  /** The catalog's crossed-out price for a selling price (a metal is a product of its own), in cents. */
+  catalogCrossed: (selling: number) => number
+  /** Discount percentage. */
+  discount: number
+  /** The option price adjustment: what each inscription after the first adds, in cents. */
+  perInscription: number
+}
+
+/** ceil(100 × selling / (100 − %)) — the crossed-out price production rebuilds today. */
+export function rebuiltCrossedPrice(selling: number, discount: number): number {
+  return Math.ceil(selling / (100 - discount)) * 100
 }
 
 const NO_OPTION_GROUPS: OptionGroup[] = []
@@ -1749,7 +1771,7 @@ function toSecondNecklace(
   }
 }
 
-function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 'inline', nestedDescription, onAddToBag, optionGroups, onAddConfigured, flow, galleryRef }: ProductFormProps) {
+export function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 'inline', nestedDescription, onAddToBag, optionGroups, onAddConfigured, flow, galleryRef, pricing }: ProductFormProps) {
   // Personalize-now is the two-step flow with the whole configuration in its panel
   const personalizeNow = flow?.kind === 'personalize-now'
   const twoStep = flow?.kind === 'two-step' || personalizeNow
@@ -1762,6 +1784,9 @@ function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 
     product.defaultSwatchKey ?? 'vermeil'
   )
   const [engravedText, setEngravedText] = useState('')
+  // Price and subtotal demo: a number of inscriptions, each one after the first paid for
+  const [inscriptionCount, setInscriptionCount] = useState(1)
+  const inscriptionExtra = pricing ? (inscriptionCount - 1) * pricing.perInscription : 0
   // Shortcut flow: the inscription is required on the page too, as in its panel —
   // a blocked Add to Bag marks the field
   const [inscriptionError, setInscriptionError] = useState(false)
@@ -1873,7 +1898,7 @@ function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 
   const currentPrice = usesOptions
     ? options.itemPrice
     : (product.priceInCents ?? 0) + selectedSwatch.priceOffset + diamondOffset
-  const subtotalValue = (usesOptions ? options.subtotal : currentPrice) + nestedTotal
+  const subtotalValue = (usesOptions ? options.subtotal : currentPrice) + inscriptionExtra + nestedTotal
   // N = 1 (main product) + staged nested items.
   const ctaLabel = stagedCount === 0 ? 'Add to Bag' : `Add ${1 + stagedCount} Items to bag`
   // The personalize flows' panel CTAs carry the bag total — what the picks
@@ -2006,7 +2031,17 @@ function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 
           {/* Follows the metal picked, unless the config-driven options own the form */}
           <h1 className={styles.productTitle}>{usesOptions ? product.name : titleForMetal(product.name, selectedSwatchKey)}</h1>
           <div className={styles.priceRow}>
-            <span className={styles.priceCurrent}>{currentPrice > 0 ? formatPrice(currentPrice) : product.price ?? ''}</span>
+            {pricing && (
+              <span className={styles.priceOriginal}>
+                {formatPrice(pricing.mode === 'new' ? pricing.catalogCrossed(currentPrice) : rebuiltCrossedPrice(currentPrice + inscriptionExtra, pricing.discount))}
+              </span>
+            )}
+            <span className={`${styles.priceCurrent} ${pricing ? styles.priceOnSale : ''}`}>
+              {currentPrice > 0
+                ? formatPrice(currentPrice + (pricing?.mode === 'current' ? inscriptionExtra : 0))
+                : product.price ?? ''}
+            </span>
+            {pricing && <span className={styles.priceSave}>Save {pricing.discount}%</span>}
           </div>
         </div>
 
@@ -2062,6 +2097,32 @@ function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 
           onSelect={setSelectedSwatchKey}
         />
 
+        {/* Price and subtotal demo: the paid option — a number of inscriptions */}
+        {pricing && (
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel} htmlFor="inscription-count">
+              Number of inscriptions
+            </label>
+            <div className={styles.selectWrap}>
+              <select
+                id="inscription-count"
+                value={inscriptionCount}
+                className={styles.chainSelect}
+                onChange={(e) => setInscriptionCount(Number(e.target.value))}
+              >
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    {n === 1 ? '1' : `${n} (+${formatPrice((n - 1) * pricing.perInscription)})`}
+                  </option>
+                ))}
+              </select>
+              <span className={styles.selectArrow} aria-hidden="true">
+                <DropdownIcon size={24} />
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Engrave input */}
         <div ref={selectionsStartRef} className={styles.fieldGroup}>
           <div className={styles.fieldLabelRow}>
@@ -2097,6 +2158,24 @@ function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 
               its 8px gap rather than the form panel's 24px. IB-only. */}
           {inlineAdvisor}
         </div>
+
+        {/* …and a field for each inscription after the first */}
+        {pricing && Array.from({ length: inscriptionCount - 1 }, (_, i) => (
+          <div key={i} className={styles.fieldGroup}>
+            <label className={styles.fieldLabel} htmlFor={`engrave-input-${i + 2}`}>
+              Inscription {i + 2}:
+            </label>
+            <div className={styles.inputWrap}>
+              <input
+                id={`engrave-input-${i + 2}`}
+                type="text"
+                maxLength={MAX_ENGRAVE_CHARS}
+                placeholder="e.g. Sofia"
+                className={styles.textInput}
+              />
+            </div>
+          </div>
+        ))}
 
         {/* Chain length */}
         <div className={styles.fieldGroup}>
@@ -2208,7 +2287,14 @@ function ProductForm({ brand, product, icons, nestedItems = [], nestedDisplay = 
           {/* Subtotal */}
           <div className={styles.subtotalRow}>
             <span className={styles.subtotalLabel}>Subtotal</span>
-            <span className={styles.subtotalValue}>{formatPrice(subtotalValue)}</span>
+            <span className={styles.subtotalPrices}>
+              {pricing?.mode === 'current' && (
+                <span className={styles.subtotalCrossed}>
+                  {formatPrice(rebuiltCrossedPrice(currentPrice + inscriptionExtra, pricing.discount) + nestedTotal)}
+                </span>
+              )}
+              <span className={styles.subtotalValue}>{formatPrice(subtotalValue)}</span>
+            </span>
           </div>
 
           {/* CTA */}

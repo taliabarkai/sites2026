@@ -57,6 +57,13 @@ export interface QuickAddPanelContentProps {
   mode?: 'add' | 'edit'
   /** An option to choose again, opened empty and flagged. */
   attention?: QuickAddAttention
+  /**
+   * The header keeps the product's own price whatever is picked; the price to
+   * pay (price + option adjustments) shows in a Subtotal row above the CTA.
+   */
+  catalogPricing?: boolean
+  /** With `catalogPricing`: added to the Subtotal — nested items staged beside this one, in cents. */
+  subtotalExtra?: number
 }
 
 function fmt(cents: number, currency = '$'): string {
@@ -97,7 +104,7 @@ function defaultSelections(product: QuickAddProduct): Record<string, string> {
  * items drawer renders it in place of its grid. Mount it per product (keyed by
  * title): it starts from `initialValues`, or the defaults.
  */
-export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd, initialValues, onChange, onDone, embedded = false, headerStart, afterOptions, mode = 'add', attention }: QuickAddPanelContentProps) {
+export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd, initialValues, onChange, onDone, embedded = false, headerStart, afterOptions, mode = 'add', attention, catalogPricing = false, subtotalExtra = 0 }: QuickAddPanelContentProps) {
   const isEdit = mode === 'edit'
   const { addItem, openCart } = useCart()
   const pathname = usePathname()
@@ -159,6 +166,13 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
   }, product.price)
 
   const pdpHref = `/${brand}${product.pdpUrl}`
+
+  const subtotalRow = catalogPricing && (
+    <div className={styles.subtotalRow}>
+      <span className={styles.subtotalLabel}>Subtotal</span>
+      <span className={styles.subtotalAmount}>{fmt(totalPrice + subtotalExtra, product.currency)}</span>
+    </div>
+  )
 
   // The title follows the metal picked ("… in Silver Finish" → "… in Rose Gold Plating")
   // The metal — swatches, or the material carousel — comes first and names the title
@@ -543,7 +557,7 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
                 {product.salePrice && (
                   <span className={styles.priceOriginal}>{fmt(product.salePrice, product.currency)}</span>
                 )}
-                <span className={styles.price}>{fmt(totalPrice, product.currency)}</span>
+                <span className={`${styles.price} ${product.salePrice ? styles.priceOnSale : ''}`}>{fmt(catalogPricing ? product.price : totalPrice, product.currency)}</span>
               </div>
               {product.rating != null && (
                 <div className={styles.rating}>
@@ -566,6 +580,11 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
                 desktop and mobile alike (no carousel, no thumbnail gallery). */}
             {isSingleImage && !hideGallery && (
               <div className={`${styles.singleImage} ${hideGalleryOnMobile ? styles.hideOnMobile : ''}`}>
+                {product.ribbons && product.ribbons.length > 0 && (
+                  <div className={styles.imageRibbons}>
+                    {product.ribbons.map((text) => <span key={text} className={styles.imageRibbon}>{text}</span>)}
+                  </div>
+                )}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={product.images[0].src}
@@ -582,6 +601,7 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
               <ProductImageCarousel
                 images={carouselSrcs}
                 modelImages={modelSrcs}
+                livePreviewRibbons={product.ribbons}
                 peek
                 showProgress={false}
                 className={`${styles.panelCarousel} ${hideGalleryOnMobile ? styles.hideOnMobile : ''}`}
@@ -623,6 +643,7 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
             {/* Footer — flows inline below the last selection (not pinned to the bottom) */}
             {!isEdit && (
               <div className={styles.footer}>
+                {subtotalRow}
                 <Button
                   variant="add-to-cart"
                   className={styles.addToBagBtn}
@@ -641,7 +662,8 @@ export function QuickAddPanelContent({ product, ctaLabel, showViewDetails, onAdd
 
           {/* Edit mode — Cancel and Update pinned under the form, as in the cart drawer */}
           {isEdit && (
-            <div className={styles.editFooter}>
+            <div className={`${styles.editFooter} ${catalogPricing ? styles.editFooterWithSubtotal : ''}`}>
+              {subtotalRow}
               <Button variant="link" onClick={onDone}>Cancel</Button>
               <Button
                 variant="add-to-cart"
