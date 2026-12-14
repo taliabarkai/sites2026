@@ -15,7 +15,20 @@ const BRANDS = [
   ['oal', 'OAL'], ['tgr', 'TGR'], ['lal', 'LAL'], ['ib', 'IB'], ['mnn', 'MNN'],
 ] as const
 
-export type Frame = { label: string; query: string; note?: string; current?: boolean; optionA?: boolean }
+/** `group` puts consecutive frames under one heading, such as "Current" and "New". */
+export type Frame = { label: string; query: string; note?: string; group?: string; current?: boolean; optionA?: boolean }
+
+/** Consecutive frames that share a group, in order. Ungrouped frames get an empty heading. */
+function groupFrames(frames: Frame[]): { name: string; frames: Frame[] }[] {
+  const groups: { name: string; frames: Frame[] }[] = []
+  for (const f of frames) {
+    const name = f.group ?? ''
+    const last = groups[groups.length - 1]
+    if (last && last.name === name) last.frames.push(f)
+    else groups.push({ name, frames: [f] })
+  }
+  return groups
+}
 export type Scenario = { title: string; note: string; frames: Frame[] }
 
 const SCENARIOS: Scenario[] = [
@@ -239,8 +252,15 @@ export default function CompareClient({
           </h2>
           <p className={styles.note}>{s.note}</p>
           <div className={styles.row}>
-            {s.frames.map((f) => (
-              <PhoneFrame key={f.query + f.label} brand={brand} frame={f} width={width} noSlider={noSlider} />
+            {groupFrames(s.frames).map((g, gi) => (
+              <div key={`${g.name}-${gi}`} className={styles.group}>
+                {g.name && <h3 className={styles.groupTitle}>{g.name}</h3>}
+                <div className={styles.groupFrames}>
+                  {g.frames.map((f) => (
+                    <PhoneFrame key={f.query + f.label} brand={brand} frame={f} width={width} noSlider={noSlider} />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </section>

@@ -249,7 +249,9 @@ export function PlpToolbar({ brand, controls, extra, thirdFeed = true, viewToggl
 /**
  * The live site's mobile bar, rebuilt for comparison: a full-width Filters
  * button, then the item count with a plain 1 / 2 column toggle beneath it,
- * all sticky under the header while the grid scrolls.
+ * all sticky under the header while the grid scrolls. The three controls are
+ * outlined in red: this layout only exists for the comparison mockups, and the
+ * outline points reviewers at what changes.
  */
 export function PlpCurrentToolbar({ brand, controls, countLabel }: { brand: BrandKey; controls: PlpControls; countLabel: string }) {
   const { FilterIcon, GridSingleIcon, GridDoubleIcon } = BRAND_ICONS[brand]
@@ -263,7 +265,7 @@ export function PlpCurrentToolbar({ brand, controls, countLabel }: { brand: Bran
     <div className={styles.currentBar} data-plp-toolbar>
       <button
         type="button"
-        className={`${styles.ctl} ${styles.currentFilterBtn}`}
+        className={`${styles.ctl} ${styles.currentFilterBtn} ${styles.currentHighlight}`}
         aria-label={filterCount > 0 ? `Filters, ${filterCount} active` : 'Filters'}
         onClick={() => setFilterPanelOpen(true)}
       >
@@ -272,8 +274,8 @@ export function PlpCurrentToolbar({ brand, controls, countLabel }: { brand: Bran
         {filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
       </button>
       <div className={styles.currentRow}>
-        <span className={styles.currentCount}>{countLabel}</span>
-        <div role="group" aria-label="Grid view" className="flex md:hidden">
+        <span className={`${styles.currentCount} ${styles.currentHighlight}`}>{countLabel}</span>
+        <div role="group" aria-label="Grid view" className={`${styles.currentHighlight} flex md:hidden`}>
           {([[1, '1 column', GridSingleIcon], [2, '2 columns', GridDoubleIcon]] as const).map(([cols, label, Icon]) => (
             <button
               key={cols}

@@ -572,6 +572,17 @@
   width: 36px;
 }
 
+/* Mockup marker: points reviewers at the controls that change. */
+.currentHighlight {
+  outline: calc(var(--border-width) * 2) solid var(--colors-error);
+  outline-offset: var(--spacing-xxxs);
+  border-radius: var(--radius-sm);
+}
+
+.currentFilterBtn.currentHighlight {
+  border-radius: var(--buttons-primary-border-radius);
+}
+
 /* ── Stacked bar (/category/final, second row) ────────────────────────────
    Below 390px: Filters takes a full-width row, then the view button sits on
    the left and the grid toggle on the right. From 390px: one row, Filters as
