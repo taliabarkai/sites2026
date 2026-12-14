@@ -1,0 +1,184 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 100vh;
+  padding: var(--spacing-lg) var(--spacing-sm);
+  background: var(--colors-surface-primary);
+  color: var(--colors-text);
+}
+
+.title {
+  margin: 0;
+  font-family:    var(--typography-rules-headline4-font-family);
+  font-size:      var(--typography-rules-headline4-font-size);
+  line-height:    var(--typography-rules-headline4-line-height);
+  font-weight:    var(--typography-rules-headline4-font-weight, normal);
+  letter-spacing: var(--typography-rules-headline4-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline4-text-transform, none);
+}
+
+.note {
+  max-width: 560px;
+  margin: 0;
+  text-align: center;
+  color: var(--colors-text-secondary);
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+}
+
+.phones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  margin-top: var(--spacing-sm);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.phoneTitle {
+  margin: 0;
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  font-weight:    var(--typography-rules-text2-font-weight, normal);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  text-transform: var(--typography-rules-text2-text-transform, none);
+}
+
+/* iPhone 13 / 14 */
+.phone {
+  /* The Android controls' glass, as in View in Room */
+  --v2-glass: color-mix(in srgb, var(--colors-text) 62%, transparent);
+
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  border: var(--spacing-xs) solid var(--colors-text);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+
+/* The wall the camera sees */
+.wall,
+.camera {
+  background: var(--colors-surface-secondary);
+}
+
+.wallStack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.wallGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wallRow {
+  display: flex;
+  justify-content: center;
+}
+
+.wallChip {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wallChipImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xxs);
+  box-sizing: border-box;
+  border: var(--spacing-xxs) solid;
+  background: var(--colors-background);
+  box-shadow: var(--shadow-md);
+}
+
+/* The record's center, so the center color shows on the placeholder */
+.artCenter {
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+}
+
+.artLabel {
+  color: var(--colors-text-secondary);
+  font-family:    var(--typography-rules-caption1-font-family);
+  font-size:      var(--typography-rules-caption1-font-size);
+  line-height:    var(--typography-rules-caption1-line-height);
+  font-weight:    var(--typography-rules-caption1-font-weight, normal);
+  letter-spacing: var(--typography-rules-caption1-letter-spacing, normal);
+  text-transform: var(--typography-rules-caption1-text-transform, none);
+}
+
+.cameraArt {
+  position: absolute;
+  inset: 0 0 40% 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The real controls sit at the bottom of the viewer */
+.camera > :last-child {
+  position: absolute;
+  inset: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-xxs);
+}
+
+.chip {
+  padding: var(--spacing-xxs) var(--spacing-xs);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-full);
+  background: var(--colors-background);
+  color: var(--colors-text);
+  cursor: pointer;
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  transition: var(--transition-fast);
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--border-strong);
+  background: var(--colors-text);
+  color: var(--colors-text-inverse);
+}
+
+.column[hidden] { display: none; }

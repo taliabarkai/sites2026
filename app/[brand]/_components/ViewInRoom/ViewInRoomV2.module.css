@@ -253,7 +253,7 @@
   right: var(--spacing-xs);
   bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
   flex-direction: column;
-  gap: var(--spacing-xxs);
+  gap: var(--spacing-xs);
   padding: var(--spacing-xs);
   border-radius: var(--radius-md);
   background: var(--v2-glass);
@@ -282,15 +282,18 @@
 
 .arChips {
   display: flex;
-  gap: var(--spacing-xxs);
+  gap: var(--spacing-xs);
+  /* Room for the selected swatch's ring, which the scrolling would crop */
+  padding: var(--spacing-xxxs);
+  margin: calc(-1 * var(--spacing-xxxs));
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .arChip {
   flex: none;
-  height: 36px;
-  padding: 0 var(--spacing-xs);
+  height: 40px;
+  padding: 0 var(--spacing-sm);
   border: var(--border-width) solid var(--colors-text-inverse);
   border-radius: var(--radius-full);
   background: transparent;
@@ -312,8 +315,8 @@
 
 .arSwatch {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 2px solid var(--colors-text-inverse);
   border-radius: var(--radius-full);
   background: var(--swatch);
@@ -321,13 +324,3 @@
 }
 
 .arSwatchOn { box-shadow: 0 0 0 2px var(--colors-text), 0 0 0 4px var(--colors-text-inverse); }
-
-.arPrice {
-  text-align: center;
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
-  text-transform: var(--typography-rules-text3-text-transform, none);
-}

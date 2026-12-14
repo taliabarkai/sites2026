@@ -31,10 +31,13 @@ export interface UsdzEditor {
   /** Canvas, Metal, Acrylic: the frame colors above belong to Canvas */
   materials?: { label: string; material: WallArt['material']; edgeHex: string }[] | null
   materialIndex?: number
+  /** Final V2: the record's center colors, each with the artwork drawn in it */
+  centers?: { label: string; hex: string; src: string }[] | null
+  centerIndex?: number
 }
 
 /** One look of the piece: its material and edge color (for Canvas, which frame color) */
-interface Look { material: WallArt['material']; hex: string; frame: number | null; mat: number }
+interface Look { material: WallArt['material']; hex: string; frame: number | null; mat: number; center: number }
 
 const n = (v: number) => (Math.abs(v) < 1e-9 ? 0 : +v.toFixed(5))
 const vec = (p: number[]) => `(${p.map(n).join(', ')})`
@@ -45,8 +48,11 @@ const rgbOf = (hex: string) => {
 }
 
 // Chips, in meters on the wall: a fixed real size, whatever the art's size —
-// big enough to read and tap from a couple of steps back (13 × 5.4 cm)
-const SIZE_W = 0.13, SIZE_H = 0.054, SWATCH = 0.054, CHIP_GAP = 0.012, ROW_GAP = 0.02, BELOW_ART = 0.06, CHIP_Z = 0.004
+// big enough to read and tap from a couple of steps back (14 × 6 cm)
+export const SIZE_W = 0.14, SIZE_H = 0.06, SWATCH = 0.06, CHIP_GAP = 0.02, ROW_GAP = 0.03, BELOW_ART = 0.06, CHIP_Z = 0.004
+// A heading above each row of chips: Material, Size, Frame Color, Center Color (text only, not tappable)
+export const LABEL_W = 0.4, LABEL_H = 0.03, LABEL_GAP = 0.012
+export const ROW_LABELS = { Mat: 'Material', Size: 'Size', Frame: 'Frame Color', Center: 'Center Color' } as const
 // Texture pixels per meter on the wall: sharp from arm's length
 const PX_PER_M = 6000
 
@@ -64,6 +70,7 @@ function chipTheme() {
     ring: token('--colors-text', 'black'),
     radius: parseFloat(token('--buttons-secondary-border-radius', '0')) || 0,
     font: token('--font-family-main-regular', css.fontFamily || 'sans-serif'),
+    bold: token('--font-family-main-bold', token('--font-family-main-regular', css.fontFamily || 'sans-serif')),
   }
 }
 
@@ -82,7 +89,7 @@ function canvas2d(w: number, h: number) {
 }
 
 /** A size chip, cut like the brand's buttons: filled when it's the current choice, a fine outline when not */
-async function sizeChipTexture(label: string, on: boolean): Promise<Uint8Array> {
+export async function sizeChipTexture(label: string, on: boolean): Promise<Uint8Array> {
   const t = chipTheme()
   const w = SIZE_W * PX_PER_M, h = SIZE_H * PX_PER_M
   const { c, ctx } = canvas2d(w, h)
@@ -102,8 +109,22 @@ async function sizeChipTexture(label: string, on: boolean): Promise<Uint8Array> 
   return toPng(c)
 }
 
+/** A row's heading, in the brand's text color and bold font, centered on a transparent strip */
+export async function rowLabelTexture(text: string): Promise<Uint8Array> {
+  const t = chipTheme()
+  const w = LABEL_W * PX_PER_M, h = LABEL_H * PX_PER_M
+  const { c, ctx } = canvas2d(w, h)
+  await document.fonts?.load(`${h * 0.7}px ${t.bold}`).catch(() => {})
+  ctx.fillStyle = t.ring
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = `${h * 0.7}px ${t.bold}`
+  ctx.fillText(text, w / 2, h / 2 + h * 0.03, w)
+  return toPng(c)
+}
+
 /** A frame swatch, like the page's: a color dot, ringed when it's the current choice. Transparent round it */
-async function swatchTexture(hex: string, on: boolean): Promise<Uint8Array> {
+export async function swatchTexture(hex: string, on: boolean): Promise<Uint8Array> {
   const t = chipTheme()
   const px = SWATCH * PX_PER_M
   const { c, ctx } = canvas2d(px, px)
@@ -259,23 +280,29 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
   const curS = showSizes ? editor.sizeIndex : 0
   const curF = showFrames ? editor.frameIndex : 0
   const curM = showMats ? editor.materialIndex ?? 0 : 0
+  const centers = editor?.centers?.length ? editor.centers : null
+  const showCenters = !!centers && centers.length > 1
+  const curC = showCenters ? editor?.centerIndex ?? 0 : 0
 
   // The looks: each frame color of Canvas, then each other material (without a material row: the frame colors of the current one)
+  // (Final V2: all of that once per center color)
   const looks: Look[] = []
-  if (showMats && mats) {
-    mats.forEach((m, mi) => {
-      if (m.material === 'canvas') frames.forEach((fr, fi) => looks.push({ material: 'canvas', hex: fr.hex, frame: fi, mat: mi }))
-      else looks.push({ material: m.material, hex: m.edgeHex, frame: null, mat: mi })
-    })
-  } else {
-    frames.forEach((fr, fi) => looks.push({ material: art.material, hex: fr.hex, frame: fi, mat: 0 }))
+  for (let center = 0; center < (showCenters && centers ? centers.length : 1); center++) {
+    if (showMats && mats) {
+      mats.forEach((m, mi) => {
+        if (m.material === 'canvas') frames.forEach((fr, fi) => looks.push({ material: 'canvas', hex: fr.hex, frame: fi, mat: mi, center }))
+        else looks.push({ material: m.material, hex: m.edgeHex, frame: null, mat: mi, center })
+      })
+    } else {
+      frames.forEach((fr, fi) => looks.push({ material: art.material, hex: fr.hex, frame: fi, mat: 0, center }))
+    }
   }
-  // A material's look — for Canvas, with this frame color
-  const lookOf = (mat: number, frame: number) => {
-    const i = looks.findIndex((l) => l.mat === mat && (l.frame === null || l.frame === frame))
+  // A material's look — for Canvas, with this frame color — in this center color
+  const lookOf = (mat: number, frame: number, center = 0) => {
+    const i = looks.findIndex((l) => l.mat === mat && (l.frame === null || l.frame === frame) && l.center === center)
     return i < 0 ? 0 : i
   }
-  const curL = lookOf(curM, curF)
+  const curL = lookOf(curM, curF, curC)
 
   const enc = new TextEncoder()
   const textures: { name: string; data: Uint8Array }[] = []
@@ -284,19 +311,22 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
   // The print's texture carries the frame or edge color, so one per look (all sizes share the 3:4 aspect)
   for (let l = 0; l < looks.length; l++) {
     const file = `textures/print_${l}.png`
-    textures.push({ name: file, data: await frontTexture({ ...art, material: looks[l].material, edgeHex: looks[l].hex }) })
+    textures.push({ name: file, data: await frontTexture({ ...art, ...(showCenters && centers ? { src: centers[looks[l].center].src } : {}), material: looks[l].material, edgeHex: looks[l].hex }) })
     materials.push(texturedMaterial(`Print_${l}`, file, 0.9), edgeMaterial(`Edge_${l}`, looks[l].hex, looks[l].material))
   }
-  const chipSets = [['Mat', mats ?? [], showMats], ['Size', sizes, showSizes], ['Frame', frames, showFrames]] as const
+  const chipSets = [['Mat', mats ?? [], showMats], ['Size', sizes, showSizes], ['Frame', frames, showFrames], ['Center', centers ?? [], showCenters]] as const
   for (const [kind, items, show] of chipSets) {
     if (!show) continue
+    const labelFile = `textures/label_${kind}.png`
+    textures.push({ name: labelFile, data: await rowLabelTexture(ROW_LABELS[kind]) })
+    materials.push(texturedMaterial(`Label_${kind}`, labelFile, 1, true))
     for (let i = 0; i < items.length; i++) {
       for (const on of [false, true]) {
         const name = `${kind}${i}_${on ? 'on' : 'off'}`
         const file = `textures/${name}.png`
-        const data = kind === 'Frame' ? await swatchTexture((items[i] as { hex: string }).hex, on) : await sizeChipTexture(items[i].label, on)
+        const data = kind === 'Frame' || kind === 'Center' ? await swatchTexture((items[i] as { hex: string }).hex, on) : await sizeChipTexture(items[i].label, on)
         textures.push({ name: file, data })
-        materials.push(texturedMaterial(name, file, 1, kind === 'Frame'))
+        materials.push(texturedMaterial(name, file, 1, kind === 'Frame' || kind === 'Center'))
       }
     }
   }
@@ -344,15 +374,22 @@ ${visibility('Show', 'show', [statePath(toS, toL)])}
             }`)
       }
       let rowTop = -BELOW_ART
+      // The row's heading, centered above it
+      const heading = (kind: keyof typeof ROW_LABELS) => {
+        chips.push(quadMesh(`${kind}Label`, -LABEL_W / 2, LABEL_W / 2, rowTop - LABEL_H, rowTop, CHIP_Z, `Label_${kind}`))
+        rowTop -= LABEL_H + LABEL_GAP
+      }
       // Material first: Canvas keeps the frame color it had (or the shopper's own)
       if (showMats && mats) {
+        heading('Mat')
         rowXs(mats.length, SIZE_W).forEach((x, i) => {
           chips.push(quadMesh(`Mat${i}`, x, x + SIZE_W, rowTop - SIZE_H, rowTop, CHIP_Z, `Mat${i}_${i === look.mat ? 'on' : 'off'}`))
-          if (i !== look.mat) onTap(`Mat${i}`, s, lookOf(i, look.frame ?? curF))
+          if (i !== look.mat) onTap(`Mat${i}`, s, lookOf(i, look.frame ?? curF, look.center))
         })
         rowTop -= SIZE_H + ROW_GAP
       }
       if (showSizes) {
+        heading('Size')
         rowXs(sizes.length, SIZE_W).forEach((x, i) => {
           chips.push(quadMesh(`Size${i}`, x, x + SIZE_W, rowTop - SIZE_H, rowTop, CHIP_Z, `Size${i}_${i === s ? 'on' : 'off'}`))
           if (i !== s) onTap(`Size${i}`, i, l)
@@ -362,9 +399,19 @@ ${visibility('Show', 'show', [statePath(toS, toL)])}
       // Frame colors: Canvas only
       if (showFrames && look.frame !== null) {
         const f = look.frame
+        heading('Frame')
         rowXs(frames.length, SWATCH).forEach((x, i) => {
           chips.push(quadMesh(`Frame${i}`, x, x + SWATCH, rowTop - SWATCH, rowTop, CHIP_Z, `Frame${i}_${i === f ? 'on' : 'off'}`))
-          if (i !== f) onTap(`Frame${i}`, s, lookOf(look.mat, i))
+          if (i !== f) onTap(`Frame${i}`, s, lookOf(look.mat, i, look.center))
+        })
+        rowTop -= SWATCH + ROW_GAP
+      }
+      // Final V2: the record's center color
+      if (showCenters && centers) {
+        heading('Center')
+        rowXs(centers.length, SWATCH).forEach((x, i) => {
+          chips.push(quadMesh(`Center${i}`, x, x + SWATCH, rowTop - SWATCH, rowTop, CHIP_Z, `Center${i}_${i === look.center ? 'on' : 'off'}`))
+          if (i !== look.center) onTap(`Center${i}`, s, lookOf(look.mat, look.frame ?? curF, i))
         })
       }
       states.push(`

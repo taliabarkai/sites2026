@@ -99,6 +99,10 @@ interface ViewInRoomV2Props {
   materials?: { value: WallArt['material']; label: string; edgeHex: string }[] | null
   material?: string
   onMaterial?: (v: string) => void
+  /** In AR, both phones (Final V2): the record's center colors, each with the artwork in that color */
+  centerColors?: (ArChoice & { src: string | null })[] | null
+  centerColor?: string
+  onCenterColor?: (v: string) => void
   /** iPhone: the "Edit size & design" button on Apple's AR banner was tapped */
   onQuickLookTap?: () => void
   sheetHeader?: ReactNode
@@ -111,6 +115,75 @@ interface ViewInRoomV2Props {
    */
   mode?: 'screen' | 'direct'
   startRef?: MutableRefObject<(() => void) | null>
+}
+
+/**
+ * Android (WebXR): the size, material and frame controls over the camera while AR is on.
+ * Shown by the viewer's ar-status; the AR mockup (/[brand]/view-in-room-ar-mock) shows it too.
+ */
+export function ArControls({ materials, material, onMaterial, sizes, size, onSize, frameColors, frameColor, onFrameColor, centerColors, centerColor, onCenterColor }: {
+  materials?: ViewInRoomV2Props['materials']
+  material?: string
+  onMaterial?: (v: string) => void
+  sizes: ArChoice[]
+  size: string
+  onSize: (v: string) => void
+  /** Only when they show (Canvas) */
+  frameColors?: ArChoice[] | null
+  frameColor?: string
+  onFrameColor?: (v: string) => void
+  /** Final V2 only */
+  centerColors?: ArChoice[] | null
+  centerColor?: string
+  onCenterColor?: (v: string) => void
+}) {
+  return (
+    <div className={styles.arControls}>
+      {materials && materials.length > 1 && onMaterial && (
+        <div className={styles.arRow}>
+          <span className={styles.arLabel}>Material</span>
+          <div className={styles.arChips}>
+            {materials.map((m) => (
+              <button key={m.value} type="button" aria-pressed={m.value === material}
+                className={`${styles.arChip} ${m.value === material ? styles.arChipOn : ''}`} onClick={() => onMaterial(m.value)}>{m.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className={styles.arRow}>
+        <span className={styles.arLabel}>Size</span>
+        <div className={styles.arChips}>
+          {sizes.map((s) => (
+            <button key={s.value} type="button" className={`${styles.arChip} ${s.value === size ? styles.arChipOn : ''}`} onClick={() => onSize(s.value)}>{s.label}</button>
+          ))}
+        </div>
+      </div>
+      {frameColors && onFrameColor && (
+        <div className={styles.arRow}>
+          <span className={styles.arLabel}>Frame Color</span>
+          <div className={styles.arChips}>
+            {frameColors.map((c) => (
+              <button key={c.value} type="button" aria-label={c.label} aria-pressed={c.value === frameColor}
+                className={`${styles.arSwatch} ${c.value === frameColor ? styles.arSwatchOn : ''}`}
+                style={{ ['--swatch' as string]: c.hex }} onClick={() => onFrameColor(c.value)} />
+            ))}
+          </div>
+        </div>
+      )}
+      {centerColors && onCenterColor && (
+        <div className={styles.arRow}>
+          <span className={styles.arLabel}>Center Color</span>
+          <div className={styles.arChips}>
+            {centerColors.map((c) => (
+              <button key={c.value} type="button" aria-label={c.label} aria-pressed={c.value === centerColor}
+                className={`${styles.arSwatch} ${c.value === centerColor ? styles.arSwatchOn : ''}`}
+                style={{ ['--swatch' as string]: c.hex }} onClick={() => onCenterColor(c.value)} />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 type ArStatus = 'not-presenting' | 'session-started' | 'object-placed' | 'failed'
@@ -133,8 +206,8 @@ function isQuickLookDevice(): boolean {
 }
 
 export function ViewInRoomV2({
-  open, onClose, art, icons, fromQr, productName, priceLabel,
-  sizes, size, onSize, frameColors, frameColor, onFrameColor, materials, material, onMaterial, onQuickLookTap,
+  open, onClose, art, icons, fromQr, productName,
+  sizes, size, onSize, frameColors, frameColor, onFrameColor, materials, material, onMaterial, centerColors, centerColor, onCenterColor, onQuickLookTap,
   sheetHeader, children, sheetKey, mode = 'screen', startRef,
 }: ViewInRoomV2Props) {
   const direct = mode === 'direct'
@@ -200,8 +273,13 @@ export function ViewInRoomV2({
     frameIndex: Math.max(0, frameColors?.findIndex((c) => c.value === frameColor) ?? 0),
     materials: materials?.length ? materials.map((m) => ({ label: m.label, material: m.value, edgeHex: m.edgeHex })) : null,
     materialIndex: Math.max(0, materials?.findIndex((m) => m.value === material) ?? 0),
+    // Final V2: the art in every center color (once each artwork is ready)
+    centers: centerColors?.length && centerColors.every((c) => c.src)
+      ? centerColors.map((c) => ({ label: c.label, hex: c.hex ?? '', src: c.src as string }))
+      : null,
+    centerIndex: Math.max(0, centerColors?.findIndex((c) => c.value === centerColor) ?? 0),
   }
-  const qlEditorKey = `${sizes.map((s) => s.value).join()}|${frameColors?.map((c) => c.value).join() ?? ''}|${materials?.map((m) => m.value).join() ?? ''}`
+  const qlEditorKey = `${sizes.map((s) => s.value).join()}|${frameColors?.map((c) => c.value).join() ?? ''}|${materials?.map((m) => m.value).join() ?? ''}|${centerColors?.map((c) => c.value).join() ?? ''}`
   // The frame colors are Canvas's
   const showFrameColors = !!frameColors?.length && (!materials?.length || material === 'canvas')
 
@@ -342,40 +420,10 @@ export function ViewInRoomV2({
     // Our own button below starts AR, so model-viewer's corner button is hidden
     <span slot="ar-button" className={styles.hiddenSlot} />,
     // Android (WebXR): the controls on top of the camera, while AR is on
-    <div className={styles.arControls}>
-      {materials && materials.length > 1 && onMaterial && (
-        <div className={styles.arRow}>
-          <span className={styles.arLabel}>Material</span>
-          <div className={styles.arChips}>
-            {materials.map((m) => (
-              <button key={m.value} type="button" aria-pressed={m.value === material}
-                className={`${styles.arChip} ${m.value === material ? styles.arChipOn : ''}`} onClick={() => onMaterial(m.value)}>{m.label}</button>
-            ))}
-          </div>
-        </div>
-      )}
-      <div className={styles.arRow}>
-        <span className={styles.arLabel}>Size</span>
-        <div className={styles.arChips}>
-          {sizes.map((s) => (
-            <button key={s.value} type="button" className={`${styles.arChip} ${s.value === size ? styles.arChipOn : ''}`} onClick={() => onSize(s.value)}>{s.label}</button>
-          ))}
-        </div>
-      </div>
-      {frameColors && showFrameColors && onFrameColor && (
-        <div className={styles.arRow}>
-          <span className={styles.arLabel}>Frame</span>
-          <div className={styles.arChips}>
-            {frameColors.map((c) => (
-              <button key={c.value} type="button" aria-label={c.label} aria-pressed={c.value === frameColor}
-                className={`${styles.arSwatch} ${c.value === frameColor ? styles.arSwatchOn : ''}`}
-                style={{ ['--swatch' as string]: c.hex }} onClick={() => onFrameColor(c.value)} />
-            ))}
-          </div>
-        </div>
-      )}
-      <div className={styles.arPrice}>{art.widthIn} × {art.heightIn} in · {priceLabel}{building ? ' · updating…' : ''}</div>
-    </div>,
+    <ArControls key="ar-controls" materials={materials} material={material} onMaterial={onMaterial}
+      sizes={sizes} size={size} onSize={onSize}
+      frameColors={showFrameColors ? frameColors : null} frameColor={frameColor} onFrameColor={onFrameColor}
+      centerColors={centerColors} centerColor={centerColor} onCenterColor={onCenterColor} />,
   ) : null
 
   // Direct: the viewer out of sight (AR takes the whole screen once it starts), and the note.

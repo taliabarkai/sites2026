@@ -10,7 +10,7 @@ import { CustomizerPanel, useIsMobile } from '../_components/CustomizerPanel'
 import { useNestedItems } from '../_components/NestedItems/useNestedItems'
 import type { QuickAddProduct } from '../_components/QuickAddPanel'
 import { ViewInRoom, ViewInRoomButton, ViewInRoomQr, ViewInRoomV2 } from '../_components/ViewInRoom'
-import type { ArVersion } from '../_config/viewInRoomDemo'
+import { isPhoneAr, type ArVersion } from '../_config/viewInRoomDemo'
 import pdp from './ProductDetailPage.module.css'
 import styles from './MusicMemoriesCustomizer.module.css'
 
@@ -70,7 +70,7 @@ type Tab = 'personalize' | 'customize'
 
 // ─── Data (ported 1:1 from limeandlou/live-preview.js) ──────────────────────
 
-const SIZE_OPTIONS = [
+export const SIZE_OPTIONS = [
   { value: '9x12', label: 'XS – 9" x 12"' },
   { value: '12x16', label: 'S – 12" x 16"' },
   { value: '18x24', label: 'M – 18" x 24"' },
@@ -108,14 +108,14 @@ const FRAME_WINDOWS: Partial<Record<FrameType, typeof CANVAS_WINDOW>> = {
   acrylic: { x: 0.174, y: 0.059, w: 0.649, h: 0.874 },
 }
 
-const CENTER_COLORS = [
+export const CENTER_COLORS = [
   { value: 'purple', label: 'Purple', hex: '#A46C93', hint: '(Most Popular)' },
   { value: 'orange', label: 'Orange', hex: '#DC7957' },
   { value: 'blue', label: 'Blue', hex: '#57BADD' },
   { value: 'green', label: 'Green', hex: '#91A36B' },
 ] as const
 
-const FRAME_COLORS: { value: string; label: string; hex: string; light?: boolean }[] = [
+export const FRAME_COLORS: { value: string; label: string; hex: string; light?: boolean }[] = [
   { value: 'white', label: 'White', hex: '#FFFFFF', light: true },
   { value: 'black', label: 'Black', hex: '#1F1F1F' },
   { value: 'wood-light', label: 'Light wood', hex: '#D4A574' },
@@ -123,7 +123,7 @@ const FRAME_COLORS: { value: string; label: string; hex: string; light?: boolean
 ]
 
 // `edge`: the panel's edge color on the wall in View in Room (canvas uses its frame color)
-const FRAME_TYPES: { value: FrameType; label: string; thumb: string; edge: string }[] = [
+export const FRAME_TYPES: { value: FrameType; label: string; thumb: string; edge: string }[] = [
   { value: 'canvas', label: 'Canvas', thumb: '/images/lal/music-memories/Canvas.png', edge: '#1F1F1F' },
   { value: 'metal', label: 'Metal', thumb: '/images/lal/music-memories/Metal.png', edge: '#A9A9A9' },
   { value: 'acrylic', label: 'Acrylic', thumb: '/images/lal/music-memories/Acrylic.png', edge: '#F2F2F2' },
@@ -271,7 +271,7 @@ function VinylPreviewSvg({ idSuffix, songTitle, memory, names, centerHex }: Viny
         <text fill="#FFFFFF" fontFamily="Georgia,serif" fontSize={SPIRAL_FONT_SIZE} letterSpacing="0.04em">
           <textPath href={`#${spiralId}`}>{spiralText}</textPath>
         </text>
-        <circle cx="200" cy="232" r="48" fill={centerHex} />
+        <circle cx="200" cy="232" r="48" fill={centerHex} data-center="" />
         <text x="200" y={firstY} textAnchor="middle" fill="#FFFFFF" fontFamily="'EB Garamond', Garamond, serif" fontSize={fs} fontWeight="700" letterSpacing="0.06em">
           {titleLines.map((line, li) => (
             <tspan key={li} x="200" dy={li === 0 ? 0 : lh}>{line}</tspan>
@@ -287,6 +287,14 @@ function VinylPreviewSvg({ idSuffix, songTitle, memory, names, centerHex }: Viny
       </text>
     </svg>
   )
+}
+
+/** The artwork's data URL with the record's center (the circle marked data-center) in another color */
+function artworkWithCenter(dataUrl: string, hex: string): string {
+  const prefix = 'data:image/svg+xml;charset=utf-8,'
+  const svg = decodeURIComponent(dataUrl.slice(prefix.length))
+  const recolored = svg.replace(/<circle[^>]*data-center[^>]*>/, (el) => el.replace(/fill="[^"]*"/, `fill="${hex}"`))
+  return `${prefix}${encodeURIComponent(recolored)}`
 }
 
 // ─── Framed-mockup compositing ────────────────────────────────────────────────
@@ -511,7 +519,14 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   const [qrUrl, setQrUrl] = useState('')
   // V2 on the phone: View in Room on the panel's preview opens the phone's AR straight away
   const startArRef = useRef<(() => void) | null>(null)
-  const directAr = isMobile && arVersion === 'v2'
+  const directAr = isMobile && isPhoneAr(arVersion)
+  // V2 from the gallery (panel closed): the AR gets ready from that tap on, and the
+  // "Before you start" tip comes up — its OK opens AR
+  const [arFromGallery, setArFromGallery] = useState(false)
+  const [galleryTipRequest, setGalleryTipRequest] = useState(0)
+  useEffect(() => {
+    if (galleryTipRequest) startArRef.current?.()
+  }, [galleryTipRequest])
 
   // Opened from the desktop QR code: take the shopper's choices from the link,
   // open Frame Options, and go straight to View in Room
@@ -532,7 +547,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     setArFromQr(true)
     // V1: the camera opens. Final (v2): the panel, on Frame Options, with the "Before you start"
     // tip up by itself — its OK opens AR (only a tap can)
-    if (arVersion !== 'v2') setArOpen(true)
+    if (!isPhoneAr(arVersion)) setArOpen(true)
     // The link has done its job: a reload shouldn't open the camera again
     VIR_PARAMS.forEach((k) => p.delete(k))
     const q = p.toString()
@@ -544,7 +559,14 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   // on desktop, the QR code to the phone
   useEffect(() => {
     if (!viewInRoomRequest) return
-    if (directAr) { startArRef.current?.(); return }
+    if (directAr) {
+      if (startArRef.current) { startArRef.current(); return }
+      // Not ready yet (the panel is closed): open it out of sight, then the tip
+      setArFromQr(false)
+      setArFromGallery(true)
+      setGalleryTipRequest((n) => n + 1)
+      return
+    }
     if (isMobile) {
       setArFromQr(false)
       setArOpen(true)
@@ -562,6 +584,12 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     // Only a new press opens it — not the shopper's later edits
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewInRoomRequest])
+
+  // Final V2, in AR: the artwork in each center color (the center circle recolored)
+  const centerChoices = useMemo(() => CENTER_COLORS.map((c) => ({
+    value: c.value, label: c.label, hex: c.hex,
+    src: artworkImage ? artworkWithCenter(artworkImage, c.hex) : null,
+  })), [artworkImage])
 
   const sizeIn = sizeInches(size)
   const wallArt = {
@@ -927,8 +955,8 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
         {phase === 'default' && (
           <div className={styles.phoneOnly}>
             {personalizeFields(true)}
-            <button type="button" className={styles.ctaButton} onClick={() => { setPhase('flow'); setTab(arVersion === 'v2' || personalizeComplete ? 'customize' : 'personalize') }}>
-              {arVersion === 'v2' ? 'Preview it now' : 'See how it looks'}
+            <button type="button" className={styles.ctaButton} onClick={() => { setPhase('flow'); setTab(isPhoneAr(arVersion) || personalizeComplete ? 'customize' : 'personalize') }}>
+              {isPhoneAr(arVersion) ? 'Preview it now' : 'See how it looks'}
             </button>
           </div>
         )}
@@ -1057,8 +1085,9 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
         <ViewInRoomV2
           mode="direct"
           startRef={startArRef}
-          // Ready while the panel is open, so the tap opens AR straight away
-          open={phase === 'flow'}
+          // Ready while the panel is open, so the tap opens AR straight away;
+          // and once the gallery's button has been tapped
+          open={phase === 'flow' || arFromGallery}
           onClose={() => setArOpen(false)}
           art={wallArt}
           icons={{ ArrowIcon, ViewInRoomIcon }}
@@ -1075,6 +1104,10 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           materials={FRAME_TYPES.map((f) => ({ value: f.value, label: f.label, edgeHex: f.edge }))}
           material={frameType}
           onMaterial={(v) => setFrameType(v as FrameType)}
+          // Final V2: the record's center color too (the iPhone file holds the art in each)
+          centerColors={arVersion === 'v3' ? centerChoices : null}
+          centerColor={centerColor}
+          onCenterColor={setCenterColor}
           onQuickLookTap={() => setTab('customize')}
         />
       )}
@@ -1101,7 +1134,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           onClose={() => setQrOpen(false)}
           url={qrUrl}
           closeIcon={XIcon ? <XIcon size={24} /> : null}
-          version={arVersion}
+          version={isPhoneAr(arVersion) ? 'v2' : 'v1'}
         />
       )}
     </section>
