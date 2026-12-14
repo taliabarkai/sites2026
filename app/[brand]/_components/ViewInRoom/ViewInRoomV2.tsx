@@ -372,7 +372,7 @@ export function ViewInRoomV2({
       <PanelPortal>
         <div className={styles.directHost} aria-hidden={!inAr}>{viewer}</div>
         {toast && <div className={styles.toast} role="status">{toast}</div>}
-        <Modal open={tipOpen} onClose={() => setTipOpen(false)} labelledBy="vir-tip-title" closeIcon={null} dismissible={false} centered overlayClassName={styles.tipOverlay}>
+        <Modal open={tipOpen} onClose={() => setTipOpen(false)} labelledBy="vir-tip-title" closeIcon={null} dismissible={false} centered className={styles.tipPanel} overlayClassName={styles.tipOverlay}>
           <div className={styles.tip}>
             <h2 id="vir-tip-title" className={styles.tipTitle}>Before you start</h2>
             <ol className={styles.tipSteps}>
