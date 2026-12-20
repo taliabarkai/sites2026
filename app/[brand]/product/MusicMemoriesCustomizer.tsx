@@ -524,6 +524,9 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   // "Before you start" tip comes up — its OK opens AR
   const [arFromGallery, setArFromGallery] = useState(false)
   const [galleryTipRequest, setGalleryTipRequest] = useState(0)
+  // The View in Room link beside "Choose size" opens it the same way as the gallery's button
+  const [fieldVirRequest, setFieldVirRequest] = useState(0)
+  const virRequest = viewInRoomRequest + fieldVirRequest
   useEffect(() => {
     if (galleryTipRequest) startArRef.current?.()
   }, [galleryTipRequest])
@@ -555,10 +558,10 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
   }, [])
 
 
-  // The gallery's View in Room button: on the phone it opens View in Room;
+  // The gallery's View in Room button (and the link beside "Choose size"): on the phone it opens View in Room;
   // on desktop, the QR code to the phone
   useEffect(() => {
-    if (!viewInRoomRequest) return
+    if (!virRequest) return
     if (directAr) {
       if (startArRef.current) { startArRef.current(); return }
       // Not ready yet (the panel is closed): open it out of sight, then the tip
@@ -583,7 +586,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     setQrOpen(true)
     // Only a new press opens it — not the shopper's later edits
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewInRoomRequest])
+  }, [virRequest])
 
   // Final V2, in AR: the artwork in each center color (the center circle recolored)
   const centerChoices = useMemo(() => CENTER_COLORS.map((c) => ({
@@ -869,7 +872,10 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
       <div className={styles.field}>
         <div className={styles.labelRow}>
           <span className={styles.label}>Choose size</span>
-          <button type="button" className={styles.sizeGuideLink}>Size guide</button>
+          <button type="button" className={styles.viewInRoomLink} onClick={() => setFieldVirRequest((n) => n + 1)}>
+            {ViewInRoomIcon && <ViewInRoomIcon className={styles.viewInRoomLinkIcon} />}
+            View in Room
+          </button>
         </div>
         <select className={styles.select} aria-label="Product size" value={size} onChange={e => setSize(e.target.value)}>
           {SIZE_OPTIONS.map(s => (<option key={s.value} value={s.value}>{s.label}</option>))}

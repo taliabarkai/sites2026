@@ -78,6 +78,36 @@
   padding: 0;
 }
 
+/* View in Room, beside "Choose size": an underlined black link with the icon.
+   text5: 14px from 768px up (13px on the phone), regular weight */
+.viewInRoomLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text5-font-family);
+  font-size:      var(--typography-rules-text5-font-size);
+  line-height:    var(--typography-rules-text5-line-height);
+  letter-spacing: var(--typography-rules-text5-letter-spacing, normal);
+  text-transform: var(--typography-rules-text5-text-transform, none);
+  font-weight:    var(--typography-rules-text5-font-weight, normal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* A 24px box with the icon drawn at 20px inside it (2px in from each side) */
+.viewInRoomLinkIcon {
+  box-sizing: border-box;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  padding: calc(var(--spacing-xxxs) / 2);
+  flex-shrink: 0;
+}
+
 .input {
   width: 100%;
   min-height: var(--field-min-height, 48px);
