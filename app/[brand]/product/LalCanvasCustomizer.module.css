@@ -86,13 +86,7 @@
   color: var(--colors-text);
 }
 
-/* "Choose size": View in Room (size-only AR products) and Size guide, on the right */
-.stepLinks {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
+/* "Choose size": View in Room, in the Size guide's place on size-only AR products */
 .viewInRoomLink {
   display: inline-flex;
   align-items: center;

@@ -652,15 +652,15 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       <div className={styles.step}>
         <div className={styles.stepHeaderRow}>
           <p className={styles.stepLabel}>Choose size</p>
-          <div className={styles.stepLinks}>
-            {arArt && (
-              <button type="button" className={styles.viewInRoomLink} onClick={() => setFieldVirRequest((n) => n + 1)}>
-                {ViewInRoomIcon && <ViewInRoomIcon className={styles.viewInRoomLinkIcon} />}
-                View in Room
-              </button>
-            )}
+          {/* Size-only AR products: View in Room takes the Size guide's place */}
+          {arArt ? (
+            <button type="button" className={styles.viewInRoomLink} onClick={() => setFieldVirRequest((n) => n + 1)}>
+              {ViewInRoomIcon && <ViewInRoomIcon className={styles.viewInRoomLinkIcon} />}
+              View in Room
+            </button>
+          ) : (
             <button type="button" className={styles.sizeGuideLink}>Size guide</button>
-          </div>
+          )}
         </div>
         <div className={styles.sizeRow}>
           {SIZES.map(s => {

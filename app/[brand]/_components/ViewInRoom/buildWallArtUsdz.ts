@@ -75,10 +75,19 @@ function chipTheme() {
 }
 
 async function toPng(c: HTMLCanvasElement): Promise<Uint8Array> {
-  const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/png'))
+  return encode(c, 'image/png')
+}
+
+async function encode(c: HTMLCanvasElement, type: 'image/png' | 'image/jpeg', quality?: number): Promise<Uint8Array> {
+  const blob: Blob | null = await new Promise((r) => c.toBlob(r, type, quality))
   if (!blob) throw new Error('texture encode failed')
   return new Uint8Array(await blob.arrayBuffer())
 }
+
+// A print over this many bytes as PNG is a photo (a painted portrait, say): it goes in as JPEG.
+// Quick Look won't open a file that's too big ("Object could not be opened") — a photo's PNG
+// alone was ~2 MB. Flat designs (Music Memories) stay PNG: smaller that way, and crisp.
+const PRINT_PNG_MAX_BYTES = 600_000
 
 function canvas2d(w: number, h: number) {
   const c = document.createElement('canvas')
@@ -169,8 +178,8 @@ const PRINT_EDGE = 2 / 768
 // The print's pixels: the page's texture size (3:4, every size we sell)
 const PRINT_W = 768, PRINT_H = 1024
 
-/** The artwork alone, filling the print */
-async function printTexture(src: string | null): Promise<Uint8Array> {
+/** The artwork alone, filling the print: PNG, or JPEG for a photo (see PRINT_PNG_MAX_BYTES) */
+async function printTexture(src: string | null): Promise<{ data: Uint8Array; ext: 'png' | 'jpg' }> {
   const { c, ctx } = canvas2d(PRINT_W, PRINT_H)
   if (src) {
     const img = new Image()
@@ -178,7 +187,9 @@ async function printTexture(src: string | null): Promise<Uint8Array> {
     await img.decode()
     ctx.drawImage(img, 0, 0, PRINT_W, PRINT_H)
   }
-  return toPng(c)
+  const png = await toPng(c)
+  if (png.byteLength <= PRINT_PNG_MAX_BYTES) return { data: png, ext: 'png' }
+  return { data: await encode(c, 'image/jpeg', 0.9), ext: 'jpg' }
 }
 
 function artMeshes(widthIn: number, heightIn: number, material: WallArt['material'], print: string, edge: string): string {
@@ -337,8 +348,9 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
   // Quick Look once Final V2 multiplied the looks by the center colors.)
   const prints = showCenters && centers ? centers.map((c) => c.src) : [art.src]
   for (let c = 0; c < prints.length; c++) {
-    const file = `textures/print_c${c}.png`
-    textures.push({ name: file, data: await printTexture(prints[c]) })
+    const print = await printTexture(prints[c])
+    const file = `textures/print_c${c}.${print.ext}`
+    textures.push({ name: file, data: print.data })
     materials.push(texturedMaterial(`Print_c${c}`, file, 0.9))
   }
   for (let l = 0; l < looks.length; l++) materials.push(edgeMaterial(`Edge_${l}`, looks[l].hex, looks[l].material))
