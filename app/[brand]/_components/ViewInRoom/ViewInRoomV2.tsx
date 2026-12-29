@@ -121,7 +121,7 @@ interface ViewInRoomV2Props {
  * Android (WebXR): the size, material and frame controls over the camera while AR is on.
  * Shown by the viewer's ar-status; the AR mockup (/[brand]/view-in-room-ar-mock) shows it too.
  */
-export function ArControls({ materials, material, onMaterial, sizes, size, onSize, frameColors, frameColor, onFrameColor, centerColors, centerColor, onCenterColor }: {
+export function ArControls({ materials, material, onMaterial, sizes, size, onSize, frameColors, frameColor, onFrameColor, centerColors, centerColor, onCenterColor, cart, onPhoto, PhotoIcon }: {
   materials?: ViewInRoomV2Props['materials']
   material?: string
   onMaterial?: (v: string) => void
@@ -136,6 +136,14 @@ export function ArControls({ materials, material, onMaterial, sizes, size, onSiz
   centerColors?: ArChoice[] | null
   centerColor?: string
   onCenterColor?: (v: string) => void
+  /**
+   * Add to cart from AR. `ready`: the design can be bought as it is ("Add to cart · price");
+   * otherwise the button takes the shopper back to finish it
+   */
+  cart?: { ready: boolean; priceLabel: string; onAdd: () => void; onFinish: () => void } | null
+  /** A photo of the AR view */
+  onPhoto?: (() => void) | null
+  PhotoIcon?: IconCmp
 }) {
   return (
     <div className={styles.arControls}>
@@ -180,6 +188,18 @@ export function ArControls({ materials, material, onMaterial, sizes, size, onSiz
                 style={{ ['--swatch' as string]: c.hex }} onClick={() => onCenterColor(c.value)} />
             ))}
           </div>
+        </div>
+      )}
+      {(cart || onPhoto) && (
+        <div className={styles.arActions}>
+          {onPhoto && (
+            <button type="button" className={styles.arPhoto} aria-label="Take a photo" onClick={onPhoto}>
+              {PhotoIcon && <PhotoIcon size={22} />}
+            </button>
+          )}
+          {cart && (cart.ready
+            ? <Button variant="primary" className={styles.arCart} onClick={cart.onAdd}>Add to cart · {cart.priceLabel}</Button>
+            : <Button variant="secondary" className={styles.arCart} onClick={cart.onFinish}>Finish your design</Button>)}
         </div>
       )}
     </div>

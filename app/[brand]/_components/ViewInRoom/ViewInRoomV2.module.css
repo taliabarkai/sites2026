@@ -324,3 +324,28 @@
 }
 
 .arSwatchOn { box-shadow: 0 0 0 2px var(--colors-text), 0 0 0 4px var(--colors-text-inverse); }
+
+/* In AR (Android): a photo of the view, and Add to cart */
+.arActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xxxs);
+}
+
+.arPhoto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--spacing-xxl);
+  height: var(--spacing-xxl);
+  max-width: 48px;
+  max-height: 48px;
+  border: var(--border-width) solid var(--colors-text-inverse);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--colors-text-inverse);
+  cursor: pointer;
+}
+
+.arCart { flex: 1; }
