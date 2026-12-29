@@ -15,7 +15,15 @@ export const AR_VERSIONS: { value: ArVersion; name: string; label: string }[] = 
   { value: 'v3', name: 'Final V2', label: 'Final V2 – plus center color in AR' },
 ]
 
+/**
+ * The header's View in Room version dropdown. Off: Music Memories always opens Final, whatever
+ * the URL's `?ar=` says. Set to true to bring the dropdown (and V1 / Final V2) back.
+ */
+export const SHOW_AR_VERSION_TOGGLE = false
+const LOCKED_AR_VERSION: ArVersion = 'v2'
+
 export const readArVersion = (params: { get: (key: string) => string | null }): ArVersion => {
+  if (!SHOW_AR_VERSION_TOGGLE) return LOCKED_AR_VERSION
   const v = params.get(AR_VERSION_PARAM)
   return v === 'v2' || v === 'v3' ? v : 'v1'
 }

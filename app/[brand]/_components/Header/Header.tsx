@@ -34,7 +34,7 @@ import { CartOptionsToggle } from './CartOptionsToggle'
 import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { ArVersionToggle } from './ArVersionToggle'
-import { MUSIC_MEMORIES_PRODUCT_IDS } from '../../_config/viewInRoomDemo'
+import { MUSIC_MEMORIES_PRODUCT_IDS, SHOW_AR_VERSION_TOGGLE } from '../../_config/viewInRoomDemo'
 import { FlowControls } from '../FloatingCart/FlowControls'
 import { Topline, type ToplineProps } from '../Topline'
 import { getBrandFromPathname, getBrandHomePath, resolveBrand, type BrandKey } from '../../_config/brands'
@@ -254,7 +254,7 @@ export function Header({
       {brandSegment === 'lal' && isFinalFlow(flowPage?.flow) && <StepsLayoutToggle className={styles.cartSizeToggle} />}
       {isFinalFlow(flowPage?.flow) && <ToplineToggle className={styles.cartSizeToggle} />}
       {isFreePreviewPdp && <UspStripToggle className={styles.cartSizeToggle} />}
-      {isViewInRoomPdp && <ArVersionToggle className={styles.cartSizeToggle} />}
+      {isViewInRoomPdp && SHOW_AR_VERSION_TOGGLE && <ArVersionToggle className={styles.cartSizeToggle} />}
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}
       {/* The bag page's own settings — checkout button, Order Total and
           reminder, messaging — together in one dropdown */}
