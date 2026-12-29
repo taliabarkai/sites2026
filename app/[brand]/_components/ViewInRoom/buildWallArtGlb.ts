@@ -19,7 +19,9 @@ const TEX_PX = 1024
 
 /** sRGB hex → linear RGBA, as glTF wants a base color factor */
 function linearRgba(hex: string): [number, number, number, number] {
-  const n = parseInt(hex.replace('#', ''), 16)
+  let h = hex.replace('#', '')
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('')
+  const n = parseInt(h, 16)
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
     const s = v / 255
     return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)

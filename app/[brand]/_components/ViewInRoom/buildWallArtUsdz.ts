@@ -43,7 +43,9 @@ const n = (v: number) => (Math.abs(v) < 1e-9 ? 0 : +v.toFixed(5))
 const vec = (p: number[]) => `(${p.map(n).join(', ')})`
 const list = (ps: number[][]) => `[${ps.map(vec).join(', ')}]`
 const rgbOf = (hex: string) => {
-  const h = hex.replace('#', '')
+  let h = hex.replace('#', '')
+  // #rgb is #rrggbb (a short one gave NaN, and Quick Look won't open a file with one)
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('')
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 }
 

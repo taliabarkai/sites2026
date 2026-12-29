@@ -103,10 +103,18 @@ const AR_SIZES: ArChoice[] = SIZES.map((s) => ({ value: AR_SIZE_INCHES[s.key], l
 // The QR code's link to the phone: these keys carry the shopper's picks
 const VIR_PARAMS = ['vir', 'size', 'frame', 'line1', 'line2'] as const
 
-/** A frame color's hex, for the 3D model (which can't read CSS variables) — from the page's own tokens */
+/**
+ * A frame color's hex, for the 3D model (which can't read CSS variables) — from the page's own
+ * tokens, always as #rrggbb: the CSS build shortens #111111 to #111, and a short one broke the
+ * iPhone file (its blue came out NaN: "Object could not be opened").
+ */
 function frameHex(frameKey: string): string {
   const read = (key: string) => getComputedStyle(document.documentElement).getPropertyValue(`--frame-color-${key}`).trim()
-  return read(frameKey) || read('black')
+  const ctx = document.createElement('canvas').getContext('2d')
+  if (!ctx) return read(frameKey) || read('black')
+  // The canvas hands any CSS color back as #rrggbb
+  ctx.fillStyle = read(frameKey) || read('black')
+  return ctx.fillStyle
 }
 
 const ACCEPTED_TYPES = '.jpg,.jpeg,.png,.webp'
