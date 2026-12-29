@@ -22,3 +22,14 @@ export const readArVersion = (params: { get: (key: string) => string | null }): 
 
 /** Final and Final V2: the phone's own AR */
 export const isPhoneAr = (v: ArVersion) => v !== 'v1'
+
+/**
+ * Size-only View in Room (LAL, no live preview): the shopper's own portrait isn't
+ * drawn yet, so a sample artwork per product hangs on the wall, in the frame color
+ * picked on the page. In AR only the size changes. Always the Final AR (the phone's own).
+ * Mockup: the art is the product's first gallery photo with the room and frame cut away;
+ * the real site gets one per SKU.
+ */
+export const SIZE_ONLY_AR_ART: Record<number, string> = {
+  5: '/images/lal/view-in-room/all-of-us-here.jpg',
+}

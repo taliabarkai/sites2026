@@ -14,6 +14,10 @@ import { FREE_PREVIEW_PRODUCT_IDS, FREE_PREVIEW_CART_NOTE, readUspStripStyle } f
 import { useNestedItems } from '../_components/NestedItems/useNestedItems'
 import type { NestedItemsDisplay } from '../_components/NestedItems'
 import type { QuickAddProduct } from '../_components/QuickAddPanel'
+import { ViewInRoomQr, ViewInRoomV2 } from '../_components/ViewInRoom'
+import type { ArChoice } from '../_components/ViewInRoom/ViewInRoomV2'
+import { useIsMobile } from '../_components/CustomizerPanel/useIsMobile'
+import { SIZE_ONLY_AR_ART } from '../_config/viewInRoomDemo'
 import pdp from './ProductDetailPage.module.css'
 import styles from './LalCanvasCustomizer.module.css'
 
@@ -37,6 +41,8 @@ interface CustomizerIcons {
   ShieldIcon?: IconCmp      // LAL-only icon (free-preview USP strip); optional for the same reason
   EyeOpenIcon?: IconCmp     // LAL-only open eye — leads the free-preview message, as on the cart tag
   AiSparkleIcon?: IconCmp   // LAL-only icon; optional for the same reason
+  ViewInRoomIcon?: IconCmp  // LAL-only icon (size-only View in Room); optional for the same reason
+  ArrowIcon?: IconCmp
 }
 
 interface LalCanvasCustomizerProps {
@@ -53,6 +59,8 @@ interface LalCanvasCustomizerProps {
   addItem: (item: CartItem) => void
   openCart: (added?: boolean) => void
   onLivePreviewChange?: (image: string | null) => void
+  /** Size-only View in Room: a press of the gallery's View in Room button (counts up) */
+  viewInRoomRequest?: number
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
@@ -88,6 +96,18 @@ const SIZES: SizeOption[] = [
   { key: 'L',  priceInCents: 15000, scale: 0.94 },
   { key: 'XL', priceInCents: 19000, scale: 1.0  },
 ]
+
+// Size-only View in Room: each size on the wall, in inches (width × height, portrait)
+const AR_SIZE_INCHES: Record<string, string> = { XS: '9x12', S: '12x16', M: '18x24', L: '24x32', XL: '30x40' }
+const AR_SIZES: ArChoice[] = SIZES.map((s) => ({ value: AR_SIZE_INCHES[s.key], label: AR_SIZE_INCHES[s.key].replace('x', '×') + '"' }))
+// The QR code's link to the phone: these keys carry the shopper's picks
+const VIR_PARAMS = ['vir', 'size', 'frame', 'line1', 'line2'] as const
+
+/** A frame color's hex, for the 3D model (which can't read CSS variables) — from the page's own tokens */
+function frameHex(frameKey: string): string {
+  const read = (key: string) => getComputedStyle(document.documentElement).getPropertyValue(`--frame-color-${key}`).trim()
+  return read(frameKey) || read('black')
+}
 
 const ACCEPTED_TYPES = '.jpg,.jpeg,.png,.webp'
 
@@ -227,7 +247,7 @@ async function composeFramedImage(opts: ComposeOpts): Promise<string> {
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
-export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange }: LalCanvasCustomizerProps) {
+export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, viewInRoomRequest = 0 }: LalCanvasCustomizerProps) {
   // Rating shown beside the price — same numbers the category card and the
   // PDP reviews section read from the product registry.
   const productRating = product.rating ?? 0
@@ -236,7 +256,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const {
     ChevronIcon, StarIcon, FileUploadIcon, XIcon, ShippingIcon,
     MapPinIcon, PersonIcon, ClipboardCopyIcon, RevisionsIcon,
-    EnvelopeIcon, RotateIcon, ShieldIcon, EyeOpenIcon,
+    EnvelopeIcon, RotateIcon, ShieldIcon, EyeOpenIcon, ViewInRoomIcon, ArrowIcon,
   } = icons
   const RevisionsGlyph = RevisionsIcon ?? ClipboardCopyIcon
 
@@ -310,6 +330,72 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const selectedSize  = SIZES.find(s => s.key === sizeKey) ?? SIZES[0]
   const selectedFrame = FRAME_COLORS.find(f => f.key === frameKey) ?? FRAME_COLORS[0]
   const currentPrice  = selectedSize.priceInCents + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
+
+  // ── View in Room (size only) ───────────────────────────────────────────────
+  // No live preview here: a sample artwork hangs on the wall, in the frame color
+  // picked on the page. In AR only the size changes. Phone: the phone's own AR,
+  // after the "Before you start" tip. Desktop: a QR code that opens it on the phone.
+  const arArt = brand === 'lal' ? SIZE_ONLY_AR_ART[product.id] : undefined
+  const isMobile = useIsMobile()
+  // The model is built from the first tap on (AR itself may only start from a tap)
+  const [arOpen, setArOpen] = useState(false)
+  const [arFromQr, setArFromQr] = useState(false)
+  const [qrOpen, setQrOpen] = useState(false)
+  const [qrUrl, setQrUrl] = useState('')
+  const startArRef = useRef<(() => void) | null>(null)
+  const [tipRequest, setTipRequest] = useState(0)
+  // The View in Room link beside "Choose size" opens it the same way as the gallery's button
+  const [fieldVirRequest, setFieldVirRequest] = useState(0)
+  const virRequest = viewInRoomRequest + fieldVirRequest
+  useEffect(() => {
+    if (tipRequest) startArRef.current?.()
+  }, [tipRequest])
+
+  // Opened from the desktop QR code: the shopper's picks come from the link, and the tip comes up by itself
+  useEffect(() => {
+    if (!arArt) return
+    const p = new URLSearchParams(window.location.search)
+    if (p.get('vir') !== '1') return
+    const size = SIZES.find((s) => s.key === p.get('size')); if (size) setSizeKey(size.key)
+    const frame = FRAME_COLORS.find((f) => f.key === p.get('frame')); if (frame) setFrameKey(frame.key)
+    setLine1(p.get('line1') ?? '')
+    setLine2(p.get('line2') ?? '')
+    setArFromQr(true)
+    setArOpen(true)
+    // The link has done its job: a reload shouldn't open it again
+    VIR_PARAMS.forEach((k) => p.delete(k))
+    const q = p.toString()
+    window.history.replaceState(null, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // The gallery's View in Room button, or the link beside "Choose size"
+  useEffect(() => {
+    if (!virRequest || !arArt) return
+    if (isMobile) {
+      if (startArRef.current) { startArRef.current(); return }
+      // Not built yet: start building out of sight, then the tip (its OK opens AR)
+      setArFromQr(false)
+      setArOpen(true)
+      setTipRequest((n) => n + 1)
+      return
+    }
+    const u = new URL(window.location.href)
+    VIR_PARAMS.forEach((k) => u.searchParams.delete(k))
+    u.hash = ''
+    u.searchParams.set('vir', '1')
+    const picks: [string, string][] = [['size', sizeKey], ['frame', frameKey], ['line1', line1], ['line2', line2]]
+    picks.forEach(([k, v]) => { if (v.trim()) u.searchParams.set(k, v.trim()) })
+    setQrUrl(u.toString())
+    setQrOpen(true)
+    // Only a new press opens it — not the shopper's later edits
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [virRequest])
+
+  const [arW, arH] = AR_SIZE_INCHES[selectedSize.key].split('x').map(Number)
+  const [arEdgeHex, setArEdgeHex] = useState('')
+  useEffect(() => { if (arArt) setArEdgeHex(frameHex(frameKey)) }, [arArt, frameKey])
+  const wallArt = { src: arArt ?? null, widthIn: arW, heightIn: arH, material: 'canvas' as const, edgeHex: arEdgeHex }
 
   // Switching to single keeps only the first photo; the input re-opens with the
   // right `multiple` setting next time either way
@@ -566,7 +652,15 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       <div className={styles.step}>
         <div className={styles.stepHeaderRow}>
           <p className={styles.stepLabel}>Choose size</p>
-          <button type="button" className={styles.sizeGuideLink}>Size guide</button>
+          <div className={styles.stepLinks}>
+            {arArt && (
+              <button type="button" className={styles.viewInRoomLink} onClick={() => setFieldVirRequest((n) => n + 1)}>
+                {ViewInRoomIcon && <ViewInRoomIcon className={styles.viewInRoomLinkIcon} />}
+                View in Room
+              </button>
+            )}
+            <button type="button" className={styles.sizeGuideLink}>Size guide</button>
+          </div>
         </div>
         <div className={styles.sizeRow}>
           {SIZES.map(s => {
@@ -663,6 +757,34 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
           onClose={() => setModalOpen(false)}
           onAddToBag={handleAddToBag}
           onContinueShopping={handleContinueShopping}
+        />
+      )}
+
+      {/* View in Room, size only — phone: the phone's own AR, out of sight until the tip's OK */}
+      {arArt && isMobile && arEdgeHex && (
+        <ViewInRoomV2
+          mode="direct"
+          startRef={startArRef}
+          open={arOpen}
+          onClose={() => setArOpen(false)}
+          art={wallArt}
+          icons={{ ArrowIcon, ViewInRoomIcon }}
+          fromQr={arFromQr}
+          productName={product.name}
+          priceLabel={formatPrice(currentPrice)}
+          sizes={AR_SIZES}
+          size={AR_SIZE_INCHES[selectedSize.key]}
+          onSize={(v) => { const key = SIZES.find((s) => AR_SIZE_INCHES[s.key] === v)?.key; if (key) setSizeKey(key) }}
+        />
+      )}
+      {/* Desktop: a QR code that opens it on the phone, with the shopper's picks */}
+      {arArt && !isMobile && (
+        <ViewInRoomQr
+          open={qrOpen}
+          onClose={() => setQrOpen(false)}
+          url={qrUrl}
+          closeIcon={<XIcon size={24} />}
+          version="v2"
         />
       )}
     </section>

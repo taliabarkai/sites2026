@@ -50,7 +50,7 @@ import { StickyCustomizeBar } from '../_components/StickyCustomizeBar'
 import { useIsMobile } from '../_components/CustomizerPanel'
 import { StickyProductBar } from '../_components/StickyProductBar'
 import { ViewInRoomButton } from '../_components/ViewInRoom'
-import { MUSIC_MEMORIES_PRODUCT_IDS, readArVersion } from '../_config/viewInRoomDemo'
+import { MUSIC_MEMORIES_PRODUCT_IDS, SIZE_ONLY_AR_ART, readArVersion } from '../_config/viewInRoomDemo'
 import { TranslationAdvisor } from '../_components/TranslationAdvisor'
 import type { TranslationAdvisorVariant } from '../_components/TranslationAdvisor'
 import { MusicMemoriesCustomizer } from './MusicMemoriesCustomizer'
@@ -2637,6 +2637,9 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   // The two personalization flows are V2 (gallery preview + new layout), fixed
   const placement = template ? (finalPreview || simpleFlow ? 'page' : readPersonalizePlacement(searchParams, template.flow.defaultPlacement)) : undefined
   const isMusicMemories = !template && brand === 'lal' && MUSIC_MEMORIES_PRODUCT_IDS.has(product.id)
+  // Size-only View in Room (LAL, no live preview): the gallery's View in Room button opens it too
+  const sizeOnlyAr = !template && brand === 'lal' && !!SIZE_ONLY_AR_ART[product.id]
+  const galleryVir = isMusicMemories || sizeOnlyAr
   const isMobile = useIsMobile()
   const isNarrow = useIsMobile('(max-width: 1023px)')
   // Every version leads with the product's own photo; the preview is pushed in
@@ -3093,8 +3096,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
             } : undefined}
           />
           {/* Music Memories: View in Room on the gallery from the start, before any personalization
-              (V1 and Final alike; Final also has it on the preview panel) */}
-          {isMusicMemories && (
+              (V1 and Final alike; Final also has it on the preview panel). Size-only AR products too */}
+          {galleryVir && (
             <ViewInRoomButton Icon={'ViewInRoomIcon' in icons ? icons.ViewInRoomIcon : undefined} collapse={false} className={styles.galleryViewInRoom} onClick={() => setViewInRoomRequest((n) => n + 1)} />
           )}
         </div>
@@ -3112,7 +3115,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
           {/* Left: gallery — sideScroll (LAL): thumbnails left; heroGrid (template PDPs): one full-width image, then two across; stickyHero (OAL): sticky+scroll; grid/default (TGR, others): 2×2 */}
           {desktopGallery === 'sideScroll'
             ? <LALDesktopGallery images={galleryImages} modelImages={modelImages} name={product.name} livePreview={slotPreview} rootRef={galleryRef} ribbons={template ? previewRibbons : undefined} previewNote={template ? previewNote : undefined}
-                previewAction={isMusicMemories ? <ViewInRoomButton Icon={'ViewInRoomIcon' in icons ? icons.ViewInRoomIcon : undefined} collapse={false} onClick={() => setViewInRoomRequest((n) => n + 1)} /> : undefined} />
+                previewAction={galleryVir ? <ViewInRoomButton Icon={'ViewInRoomIcon' in icons ? icons.ViewInRoomIcon : undefined} collapse={false} onClick={() => setViewInRoomRequest((n) => n + 1)} /> : undefined} />
             : desktopGallery === 'slider'
               ? <SliderGallery images={galleryImages} modelImages={modelImages} name={product.name} rootRef={galleryRef} livePreview={slotPreview} ribbons={previewRibbons} ribbonIcon={ribbonIcon} previewNote={previewNote} skipTo="buy-box" icons={icons} />
             : desktopGallery === 'overlayThumbs'
@@ -3205,6 +3208,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
               addItem={addItem}
               openCart={openCart}
               onLivePreviewChange={setLivePreview}
+              viewInRoomRequest={viewInRoomRequest}
             />
           ) : (
             <ProductForm

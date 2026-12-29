@@ -86,6 +86,38 @@
   color: var(--colors-text);
 }
 
+/* "Choose size": View in Room (size-only AR products) and Size guide, on the right */
+.stepLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.viewInRoomLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxxs);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--colors-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+  text-transform: var(--typography-rules-text3-text-transform, none);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+}
+
+.viewInRoomLinkIcon {
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+  flex-shrink: 0;
+}
+
 .sizeGuideLink {
   background: none;
   border: none;
