@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
   // product data from disk at runtime (see necklace-studio/HANDOFF.md)
   serverExternalPackages: ['sharp', '@gltf-transform/core', 'clipper-lib', 'earcut'],
   outputFileTracingIncludes: { '/api/**': ['./necklace-studio/engine/products/**/data/*.json'] },
+  // View in Room debug files (/[brand]/view-in-room-debug): AR Quick Look wants the USDZ type
+  async headers() {
+    return [{ source: '/debug/view-in-room/:file*', headers: [{ key: 'Content-Type', value: 'model/vnd.usdz+zip' }] }]
+  },
 }
 
 export default nextConfig
