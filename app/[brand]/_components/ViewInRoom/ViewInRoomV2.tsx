@@ -78,7 +78,8 @@ interface ModelViewerEl extends HTMLElement {
   canActivateAR: boolean
 }
 
-export interface ArChoice { value: string; label: string; hex?: string }
+/** `none`: a frame color that is No Frame (struck through; hex is the canvas's sides) */
+export interface ArChoice { value: string; label: string; hex?: string; none?: boolean }
 
 interface ViewInRoomV2Props {
   open: boolean
@@ -172,7 +173,7 @@ export function ArControls({ materials, material, onMaterial, sizes, size, onSiz
           <div className={styles.arChips}>
             {frameColors.map((c) => (
               <button key={c.value} type="button" aria-label={c.label} aria-pressed={c.value === frameColor}
-                className={`${styles.arSwatch} ${c.value === frameColor ? styles.arSwatchOn : ''}`}
+                className={`${styles.arSwatch} ${c.none ? styles.arSwatchNone : ''} ${c.value === frameColor ? styles.arSwatchOn : ''}`}
                 style={{ ['--swatch' as string]: c.hex }} onClick={() => onFrameColor(c.value)} />
             ))}
           </div>
@@ -282,7 +283,7 @@ export function ViewInRoomV2({
         .finally(() => { if (!cancelled) setBuilding(false) })
     }, 150)
     return () => { cancelled = true; clearTimeout(t) }
-  }, [open, art.src, art.widthIn, art.heightIn, art.material, art.edgeHex]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, art.src, art.widthIn, art.heightIn, art.material, art.edgeHex, art.frameless]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // iPhone: the in-AR editor — every size we sell, and the frame colors, as tappable chips under the art
   const qlEditor: UsdzEditor = {
@@ -291,7 +292,7 @@ export function ViewInRoomV2({
       return { label: s.label, widthIn: w, heightIn: h }
     }),
     sizeIndex: Math.max(0, sizes.findIndex((s) => s.value === size)),
-    frames: frameColors?.length ? frameColors.map((c) => ({ label: c.label, hex: c.hex ?? art.edgeHex })) : null,
+    frames: frameColors?.length ? frameColors.map((c) => ({ label: c.label, hex: c.hex ?? art.edgeHex, none: c.none })) : null,
     frameIndex: Math.max(0, frameColors?.findIndex((c) => c.value === frameColor) ?? 0),
     materials: materials?.length ? materials.map((m) => ({ label: m.label, material: m.value, edgeHex: m.edgeHex })) : null,
     materialIndex: Math.max(0, materials?.findIndex((m) => m.value === material) ?? 0),
@@ -324,7 +325,7 @@ export function ViewInRoomV2({
         .catch((e) => { console.warn('[View in Room] iPhone file failed', e) /* keep the last model */ })
     }, 150)
     return () => { cancelled = true; clearTimeout(t) }
-  }, [open, quickLook, art.src, art.widthIn, art.heightIn, art.material, art.edgeHex, qlEditorKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, quickLook, art.src, art.widthIn, art.heightIn, art.material, art.edgeHex, art.frameless, qlEditorKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The hidden rel="ar" link Quick Look opens from. It stays in the page while
   // AR is up, because Apple's banner button sends its tap back through it.

@@ -214,3 +214,6 @@
 
 /* Size only: the art is a photo */
 img.art { object-fit: cover; }
+
+/* No Frame: the canvas alone */
+.artFrameless { border: var(--border-width) solid var(--border-color); }

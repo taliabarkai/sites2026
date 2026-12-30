@@ -1016,3 +1016,14 @@
   font-size: var(--typography-rules-text1-font-size);
   line-height: var(--typography-rules-text1-line-height);
 }
+
+/* No Frame: struck through */
+.swatchNone {
+  background:
+      linear-gradient(to top right,
+        transparent calc(50% - 1px),
+        var(--colors-text-secondary) calc(50% - 1px),
+        var(--colors-text-secondary) calc(50% + 1px),
+        transparent calc(50% + 1px)),
+      var(--colors-background);
+}

@@ -40,8 +40,8 @@ export async function frontTexture(art: WallArt): Promise<Uint8Array> {
   if (!ctx) throw new Error('no 2d context')
   ctx.fillStyle = art.edgeHex
   ctx.fillRect(0, 0, w, h)
-  // Same proportions as View in Room V1: a canvas's frame is 6% of its width
-  const edge = art.material === 'canvas' ? Math.max(2, w * 0.06) : 2
+  // Same proportions as View in Room V1: a canvas's frame is 6% of its width (No Frame: a hairline)
+  const edge = art.material === 'canvas' && !art.frameless ? Math.max(2, w * 0.06) : 2
   if (art.src) {
     const img = new Image()
     img.src = art.src

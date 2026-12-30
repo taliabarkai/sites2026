@@ -69,13 +69,15 @@ interface LalCanvasCustomizerProps {
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
-interface FrameColor { key: string; label: string; color: string; hasBorder?: boolean }
+interface FrameColor { key: string; label: string; color: string; hasBorder?: boolean; none?: boolean }
 
 const FRAME_COLORS: FrameColor[] = [
   { key: 'black',  label: 'Black',  color: 'var(--frame-color-black)'  },
   { key: 'white',  label: 'White',  color: 'var(--frame-color-white)', hasBorder: true },
   { key: 'walnut', label: 'Walnut', color: 'var(--frame-color-walnut)' },
   { key: 'gold',   label: 'Gold',   color: 'var(--frame-color-gold)'   },
+  // Frameless: the canvas alone
+  { key: 'none',   label: 'No Frame', color: 'var(--colors-background)', hasBorder: true, none: true },
 ]
 
 // Photoreal frame mockups used in the AI preview — the selected frame color
@@ -86,6 +88,7 @@ const FRAME_IMAGES: Record<string, string> = {
   white:  '/images/lal/frame-colors/White.jpg',
   walnut: '/images/lal/frame-colors/DarkWood.jpg',
   gold:   '/images/lal/frame-colors/LightWood.jpg',
+  none:   '/images/lal/frame-colors/NoFrame.jpg',
 }
 
 // Grey canvas window inside the (square) frame mockups, as fractions of the image.
@@ -413,13 +416,13 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
 
   const [arW, arH] = AR_SIZE_INCHES[selectedSize.key].split('x').map(Number)
   const [arEdgeHex, setArEdgeHex] = useState('')
-  useEffect(() => { if (arArt) setArEdgeHex(frameHex(frameKey)) }, [arArt, frameKey])
+  useEffect(() => { if (arArt) setArEdgeHex(frameHex(frameKey === 'none' ? 'white' : frameKey)) }, [arArt, frameKey])
   // In AR: every frame color, as #rrggbb (the 3D model and the iPhone file can't read CSS variables)
   const [arFrames, setArFrames] = useState<ArChoice[] | null>(null)
   useEffect(() => {
-    if (arArt) setArFrames(FRAME_COLORS.map((f) => ({ value: f.key, label: f.label, hex: frameHex(f.key) })))
+    if (arArt) setArFrames(FRAME_COLORS.map((f) => ({ value: f.key, label: f.label, hex: frameHex(f.none ? 'white' : f.key), none: f.none })))
   }, [arArt])
-  const wallArt = { src: arArt ?? null, widthIn: arW, heightIn: arH, material: 'canvas' as const, edgeHex: arEdgeHex }
+  const wallArt = { src: arArt ?? null, widthIn: arW, heightIn: arH, material: 'canvas' as const, edgeHex: arEdgeHex, frameless: frameKey === 'none' }
 
   // Switching to single keeps only the first photo; the input re-opens with the
   // right `multiple` setting next time either way
@@ -662,7 +665,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
                 onClick={() => setFrameKey(f.key)}
               >
                 <span
-                  className={`${styles.frameSwatchCircle} ${f.hasBorder ? styles.frameSwatchCircleBordered : ''}`}
+                  className={`${styles.frameSwatchCircle} ${f.hasBorder ? styles.frameSwatchCircleBordered : ''} ${f.none ? styles.frameSwatchCircleNone : ''}`}
                   style={{ backgroundColor: f.color }}
                   aria-hidden="true"
                 />

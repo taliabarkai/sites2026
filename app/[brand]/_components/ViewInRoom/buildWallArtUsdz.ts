@@ -26,7 +26,8 @@ export type QuickLookFacing = 'z' | 'y'
 export interface UsdzEditor {
   sizes: { label: string; widthIn: number; heightIn: number }[]
   sizeIndex: number
-  frames: { label: string; hex: string }[] | null
+  /** `none`: No Frame (the art runs to the edge; hex is the canvas's sides) */
+  frames: { label: string; hex: string; none?: boolean }[] | null
   frameIndex: number
   /** Canvas, Metal, Acrylic: the frame colors above belong to Canvas */
   materials?: { label: string; material: WallArt['material']; edgeHex: string }[] | null
@@ -37,7 +38,7 @@ export interface UsdzEditor {
 }
 
 /** One look of the piece: its material and edge color (for Canvas, which frame color) */
-interface Look { material: WallArt['material']; hex: string; frame: number | null; mat: number; center: number }
+interface Look { material: WallArt['material']; hex: string; frame: number | null; mat: number; center: number; frameless?: boolean }
 
 const n = (v: number) => (Math.abs(v) < 1e-9 ? 0 : +v.toFixed(5))
 const vec = (p: number[]) => `(${p.map(n).join(', ')})`
@@ -70,6 +71,7 @@ function chipTheme() {
     offText: token('--buttons-secondary-text', 'black'),
     border: token('--border-color', 'lightgrey'),
     ring: token('--colors-text', 'black'),
+    muted: token('--colors-text-secondary', 'grey'),
     radius: parseFloat(token('--buttons-secondary-border-radius', '0')) || 0,
     font: token('--font-family-main-regular', css.fontFamily || 'sans-serif'),
     bold: token('--font-family-main-bold', token('--font-family-main-regular', css.fontFamily || 'sans-serif')),
@@ -134,8 +136,8 @@ export async function rowLabelTexture(text: string): Promise<Uint8Array> {
   return toPng(c)
 }
 
-/** A frame swatch, like the page's: a color dot, ringed when it's the current choice. Transparent round it */
-export async function swatchTexture(hex: string, on: boolean): Promise<Uint8Array> {
+/** A frame swatch, like the page's: a color dot, ringed when it's the current choice. Transparent round it. `none`: No Frame, struck through */
+export async function swatchTexture(hex: string, on: boolean, none = false): Promise<Uint8Array> {
   const t = chipTheme()
   const px = SWATCH * PX_PER_M
   const { c, ctx } = canvas2d(px, px)
@@ -151,6 +153,13 @@ export async function swatchTexture(hex: string, on: boolean): Promise<Uint8Arra
   ctx.strokeStyle = t.border
   ctx.lineWidth = px * 0.02
   ctx.stroke()
+  if (none) {
+    // The strike, top left to bottom right, inside the dot
+    const d = (r - ring * 2.2) * Math.SQRT1_2
+    ctx.strokeStyle = t.muted
+    ctx.lineWidth = px * 0.035
+    ctx.beginPath(); ctx.moveTo(r - d, r - d); ctx.lineTo(r + d, r + d); ctx.stroke()
+  }
   return toPng(c)
 }
 
@@ -194,7 +203,7 @@ async function printTexture(src: string | null): Promise<{ data: Uint8Array; ext
   return { data: await encode(c, 'image/jpeg', 0.9), ext: 'jpg' }
 }
 
-function artMeshes(widthIn: number, heightIn: number, material: WallArt['material'], print: string, edge: string): string {
+function artMeshes(widthIn: number, heightIn: number, material: WallArt['material'], print: string, edge: string, frameless = false): string {
   const W = widthIn * IN, H = heightIn * IN, D = DEPTH_IN[material] * IN
   const x0 = -W / 2, x1 = W / 2, y0 = 0, y1 = H, z0 = 0, z1 = D
   const faces = bodyFaces(x0, x1, y0, y1, z0, z1)
@@ -202,7 +211,7 @@ function artMeshes(widthIn: number, heightIn: number, material: WallArt['materia
   const bodyNor = faces.flatMap(([corners, nrm]) => corners.map(() => nrm))
   // The front's border in the frame or edge color, the print inside it — the same proportions
   // as the page's texture (a canvas's frame is 6% of its width), so one print serves every look
-  const b = material === 'canvas' ? W * 0.06 : W * PRINT_EDGE
+  const b = material === 'canvas' && !frameless ? W * 0.06 : W * PRINT_EDGE
   return `${quadMesh('Front', x0 + b, x1 - b, y0 + b, y1 - b, z1, print)}
 ${quadMesh('FrontEdgeBottom', x0, x1, y0, y0 + b, z1, edge)}
 ${quadMesh('FrontEdgeTop', x0, x1, y1 - b, y1, z1, edge)}
@@ -309,7 +318,7 @@ const visibility = (name: string, type: 'show' | 'hide', paths: string[]) => `
 export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = 'y', editor?: UsdzEditor | null): Promise<Uint8Array> {
   // Without an editor: one combination, the shopper's current one
   const sizes = editor?.sizes.length ? editor.sizes : [{ label: '', widthIn: art.widthIn, heightIn: art.heightIn }]
-  const frames = editor?.frames?.length ? editor.frames : [{ label: '', hex: art.edgeHex }]
+  const frames = editor?.frames?.length ? editor.frames : [{ label: '', hex: art.edgeHex, none: art.frameless }]
   const mats = editor?.materials?.length ? editor.materials : null
   const showSizes = !!editor && sizes.length > 1
   const showFrames = !!editor && frames.length > 1
@@ -327,11 +336,11 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
   for (let center = 0; center < (showCenters && centers ? centers.length : 1); center++) {
     if (showMats && mats) {
       mats.forEach((m, mi) => {
-        if (m.material === 'canvas') frames.forEach((fr, fi) => looks.push({ material: 'canvas', hex: fr.hex, frame: fi, mat: mi, center }))
+        if (m.material === 'canvas') frames.forEach((fr, fi) => looks.push({ material: 'canvas', hex: fr.hex, frame: fi, mat: mi, center, frameless: fr.none }))
         else looks.push({ material: m.material, hex: m.edgeHex, frame: null, mat: mi, center })
       })
     } else {
-      frames.forEach((fr, fi) => looks.push({ material: art.material, hex: fr.hex, frame: fi, mat: 0, center }))
+      frames.forEach((fr, fi) => looks.push({ material: art.material, hex: fr.hex, frame: fi, mat: 0, center, frameless: fr.none }))
     }
   }
   // A material's look — for Canvas, with this frame color — in this center color
@@ -366,7 +375,9 @@ export async function buildWallArtUsdz(art: WallArt, facing: QuickLookFacing = '
       for (const on of [false, true]) {
         const name = `${kind}${i}_${on ? 'on' : 'off'}`
         const file = `textures/${name}.png`
-        const data = kind === 'Frame' || kind === 'Center' ? await swatchTexture((items[i] as { hex: string }).hex, on) : await sizeChipTexture(items[i].label, on)
+        const data = kind === 'Frame' || kind === 'Center'
+          ? await swatchTexture((items[i] as { hex: string }).hex, on, kind === 'Frame' && !!(items[i] as { none?: boolean }).none)
+          : await sizeChipTexture(items[i].label, on)
         textures.push({ name: file, data })
         materials.push(texturedMaterial(name, file, 1, kind === 'Frame' || kind === 'Center'))
       }
@@ -458,7 +469,7 @@ ${visibility('Show', 'show', [statePath(toS, toL)])}
       }
       states.push(`
         def Xform "S${s}_L${l}"
-        {${artMeshes(sizes[s].widthIn, sizes[s].heightIn, look.material, `Print_c${look.center}`, `Edge_${l}`)}
+        {${artMeshes(sizes[s].widthIn, sizes[s].heightIn, look.material, `Print_c${look.center}`, `Edge_${l}`, look.frameless)}
 ${chips.join('\n')}
         }`)
     }

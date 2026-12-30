@@ -16,6 +16,8 @@ export interface WallArt {
   material: 'canvas' | 'metal' | 'acrylic'
   /** Frame (canvas) or edge (metal, acrylic) color. */
   edgeHex: string
+  /** Canvas with No Frame: the art runs to the edge, the canvas wraps the sides (edgeHex) */
+  frameless?: boolean
 }
 
 interface ViewInRoomProps {

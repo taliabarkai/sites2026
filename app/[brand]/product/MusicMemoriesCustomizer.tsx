@@ -91,6 +91,7 @@ const FRAME_COLOR_IMAGES: Record<string, string> = {
   black:        '/images/lal/frame-colors/Black.jpg',
   'wood-light': '/images/lal/frame-colors/LightWood.jpg',
   'wood-dark':  '/images/lal/frame-colors/DarkWood.jpg',
+  none:         '/images/lal/frame-colors/NoFrame.jpg',
 }
 
 const FRAME_MATERIAL_IMAGES: Partial<Record<FrameType, string>> = {
@@ -115,11 +116,13 @@ export const CENTER_COLORS = [
   { value: 'green', label: 'Green', hex: '#91A36B' },
 ] as const
 
-export const FRAME_COLORS: { value: string; label: string; hex: string; light?: boolean }[] = [
+// `none`: No Frame — the canvas alone (hex: its sides in AR)
+export const FRAME_COLORS: { value: string; label: string; hex: string; light?: boolean; none?: boolean }[] = [
   { value: 'white', label: 'White', hex: '#FFFFFF', light: true },
   { value: 'black', label: 'Black', hex: '#1F1F1F' },
   { value: 'wood-light', label: 'Light wood', hex: '#D4A574' },
   { value: 'wood-dark', label: 'Dark wood', hex: '#5C4033' },
+  { value: 'none', label: 'No Frame', hex: '#FFFFFF', light: true, none: true },
 ]
 
 // `edge`: the panel's edge color on the wall in View in Room (canvas uses its frame color)
@@ -603,6 +606,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
     edgeHex: isCanvas
       ? (FRAME_COLORS.find((c) => c.value === frameColor)?.hex ?? FRAME_COLORS[1].hex)
       : (FRAME_TYPES.find((f) => f.value === frameType)?.edge ?? FRAME_COLORS[0].hex),
+    frameless: isCanvas && frameColor === 'none',
   }
 
   // ── Add to bag ─────────────────────────────────────────────────────────────
@@ -862,7 +866,7 @@ export function MusicMemoriesCustomizer({ brand, product, icons, nestedItems = [
           <div className={styles.swatches} role="group" aria-label="Frame color">
             {FRAME_COLORS.map(c => (
               <button key={c.value} type="button" aria-label={c.label}
-                className={`${styles.swatch} ${c.light ? styles.swatchLight : ''} ${frameColor === c.value ? styles.swatchSelected : ''}`}
+                className={`${styles.swatch} ${c.light ? styles.swatchLight : ''} ${c.none ? styles.swatchNone : ''} ${frameColor === c.value ? styles.swatchSelected : ''}`}
                 style={{ ['--swatch-color' as string]: c.hex }} onClick={() => setFrameColor(c.value)} />
             ))}
           </div>

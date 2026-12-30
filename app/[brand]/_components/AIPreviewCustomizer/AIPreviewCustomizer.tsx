@@ -38,12 +38,14 @@ type GenState = 'idle' | 'generating' | 'ready' | 'regenerating' | 'error'
 type Step = 1 | 2
 
 // ─── Options (reuse the watercolor product's frame colors + sizes) ─────────────
-interface FrameColor { key: string; label: string; color: string; light?: boolean }
+interface FrameColor { key: string; label: string; color: string; light?: boolean; none?: boolean }
 const FRAME_COLORS: FrameColor[] = [
   { key: 'black', label: 'Black', color: 'var(--frame-color-black)' },
   { key: 'white', label: 'White', color: 'var(--frame-color-white)', light: true },
   { key: 'brown', label: 'Dark Wood', color: 'var(--frame-color-walnut)' },
   { key: 'gold',  label: 'Light Wood', color: 'var(--frame-color-gold)' },
+  // Frameless: the canvas alone
+  { key: 'none',  label: 'No Frame', color: 'var(--colors-background)', light: true, none: true },
 ]
 
 // Frame mockup photos keyed to the frame color.
@@ -52,6 +54,7 @@ const FRAME_IMAGES: Record<string, string> = {
   white: '/images/lal/frame-colors/White.jpg',
   brown: '/images/lal/frame-colors/DarkWood.jpg',
   gold:  '/images/lal/frame-colors/LightWood.jpg',
+  none:  '/images/lal/frame-colors/NoFrame.jpg',
 }
 
 // White canvas window inside the (square) frame mockups, as fractions of the image.
@@ -602,7 +605,7 @@ export function AIPreviewCustomizer({ brand, product, icons, nestedItems = [], a
               type="button"
               aria-label={f.label}
               aria-pressed={f.key === frameColor}
-              className={`${styles.swatch} ${f.light ? styles.swatchLight : ''} ${f.key === frameColor ? styles.swatchSelected : ''}`}
+              className={`${styles.swatch} ${f.light ? styles.swatchLight : ''} ${f.none ? styles.swatchNone : ''} ${f.key === frameColor ? styles.swatchSelected : ''}`}
               style={{ ['--swatch-color' as string]: f.color }}
               onClick={() => setFrameColor(f.key)}
             />

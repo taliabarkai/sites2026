@@ -94,7 +94,7 @@ function ArMock() {
         await Promise.all([
           ...FRAME_TYPES.map((m, i) => add(`Mat${i}_${on}`, sizeChipTexture(m.label, on))),
           ...SIZES.map((s, i) => add(`Size${i}_${on}`, sizeChipTexture(s.label, on))),
-          ...FRAME_COLORS.map((c, i) => add(`Frame${i}_${on}`, swatchTexture(c.hex, on))),
+          ...FRAME_COLORS.map((c, i) => add(`Frame${i}_${on}`, swatchTexture(c.hex, on, c.none))),
         ])
       }
       setTextures(out)
@@ -108,12 +108,14 @@ function ArMock() {
   const edge = sizeOnly ? 'var(--frame-color-black)' : isCanvas
     ? FRAME_COLORS.find((c) => c.value === frameColor)?.hex
     : FRAME_TYPES.find((m) => m.value === material)?.edge
+  // No Frame: the canvas alone, a hairline round it
+  const frameless = !sizeOnly && isCanvas && frameColor === 'none'
   const price = formatPrice((SIZE_CANVAS_PRICE_CENTS[size] ?? 0) + FRAME_PREMIUM_CENTS[material as keyof typeof FRAME_PREMIUM_CENTS])
 
   const art = sizeOnly ? (
     <img src={SIZE_ONLY_ART} alt="Forever in Lines" className={styles.art} style={{ width: px(w * IN), height: px(h * IN), borderColor: edge }} />
   ) : (
-    <div className={styles.art} style={{ width: px(w * IN), height: px(h * IN), borderColor: edge }}>
+    <div className={`${styles.art} ${frameless ? styles.artFrameless : ''}`} style={{ width: px(w * IN), height: px(h * IN), borderColor: frameless ? undefined : edge }}>
       <span className={styles.artCenter} style={{ background: CENTER_COLORS.find((c) => c.value === centerColor)?.hex }} />
       <span className={styles.artLabel}>Your canvas</span>
     </div>

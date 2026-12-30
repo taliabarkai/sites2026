@@ -813,3 +813,14 @@
 @media (max-width: 767px) {
   .desktopOnly { display: none; }
 }
+
+/* No Frame: struck through */
+.swatchNone {
+  background:
+      linear-gradient(to top right,
+        transparent calc(50% - 1px),
+        var(--colors-text-secondary) calc(50% - 1px),
+        var(--colors-text-secondary) calc(50% + 1px),
+        transparent calc(50% + 1px)),
+      var(--colors-background);
+}

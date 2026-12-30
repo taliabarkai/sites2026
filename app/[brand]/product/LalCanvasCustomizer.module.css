@@ -1079,3 +1079,14 @@
   line-height: var(--typography-rules-button1-line-height);
   font-weight: var(--typography-rules-button1-font-weight, 700);
 }
+
+/* No Frame: struck through */
+.frameSwatchCircleNone {
+  background:
+      linear-gradient(to top right,
+        transparent calc(50% - 1px),
+        var(--colors-text-secondary) calc(50% - 1px),
+        var(--colors-text-secondary) calc(50% + 1px),
+        transparent calc(50% + 1px)),
+      var(--colors-background);
+}
