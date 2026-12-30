@@ -17,13 +17,12 @@ import { formatPrice } from '../_components/ProductOptions/format'
 import styles from './view-in-room-ar-mock.module.css'
 
 /**
- * Design mockup: View in Room (Final) while AR is on, for review on a desktop browser
+ * Design mockup: View in Room while AR is on, for review on a desktop browser
  * (AR itself only runs on a phone). Both phones, drawn from the real code:
  * - iPhone: the chips hung on the wall under the canvas — the same textures and the
  *   same layout (sizes and gaps in meters) as the AR file, buildWallArtUsdz.
  * - Android: the controls over the camera — the real ArControls with its styles.
- * Tap the chips to switch, as in AR. Final V2 adds the record's center color.
- * Opens on `?version=final-v2` and `?phone=iphone|android` (both by default).
+ * Tap the chips to switch, as in AR. Opens on `?phone=iphone|android` (both by default).
  *
  * Design references (not built): `?case=add-to-bag` — Add to bag in AR, with the price for
  * what's on the wall; `?case=add-to-bag-photo` — the same with a camera button beside it, for a
@@ -69,8 +68,8 @@ function ArMock() {
     const p = params.get('phone')
     return p === 'iphone' || p === 'android' ? p : 'both'
   })
-  const [version, setVersion] = useState<'final' | 'final-v2'>(() => (params.get('version') === 'final-v2' ? 'final-v2' : 'final'))
-  const [centerColor, setCenterColor] = useState('orange')
+  // The record's center color on the placeholder art (not a choice in AR)
+  const centerColor = 'orange'
   const [mockCase, setMockCase] = useState<MockCase>(() => {
     const c = params.get('case')
     return CASES.some((k) => k.value === c) ? c as MockCase : 'live-preview'
@@ -79,7 +78,6 @@ function ArMock() {
   const withPhoto = mockCase === 'add-to-bag-photo'
   const addToBag = mockCase === 'add-to-bag' || withPhoto
   const { CameraIcon } = BRAND_ICONS[getBrandFromPathname(usePathname())]
-  const withCenter = version === 'final-v2' && !sizeOnly
 
   // The iPhone chips: the same textures the AR file holds, made once
   useEffect(() => {
@@ -97,7 +95,6 @@ function ArMock() {
           ...FRAME_TYPES.map((m, i) => add(`Mat${i}_${on}`, sizeChipTexture(m.label, on))),
           ...SIZES.map((s, i) => add(`Size${i}_${on}`, sizeChipTexture(s.label, on))),
           ...FRAME_COLORS.map((c, i) => add(`Frame${i}_${on}`, swatchTexture(c.hex, on))),
-          ...CENTER_COLORS.map((c, i) => add(`Center${i}_${on}`, swatchTexture(c.hex, on))),
         ])
       }
       setTextures(out)
@@ -168,13 +165,6 @@ function ArMock() {
           </button>
         ))}
       </div>
-      <div className={styles.controls} hidden={sizeOnly}>
-        {(['final', 'final-v2'] as const).map((v) => (
-          <button key={v} type="button" aria-pressed={v === version} className={styles.chip} onClick={() => setVersion(v)}>
-            {v === 'final' ? 'Final' : 'Final V2 · center color'}
-          </button>
-        ))}
-      </div>
       <div className={styles.phones}>
         <section className={styles.column} hidden={phone === 'android'}>
           <h2 className={styles.phoneTitle}>iPhone · chips on the wall</h2>
@@ -184,7 +174,6 @@ function ArMock() {
               {!sizeOnly && row('Mat', FRAME_TYPES, material, setMaterial)}
               {row('Size', SIZES, size, setSize)}
               {isCanvas && !sizeOnly && row('Frame', FRAME_COLORS, frameColor, setFrameColor)}
-              {withCenter && row('Center', [...CENTER_COLORS], centerColor, setCenterColor)}
             </div>
             {/* Add to bag: our button over Apple's screen, at the bottom */}
             {addToBag && (
@@ -207,7 +196,6 @@ function ArMock() {
                 material={material} onMaterial={setMaterial}
                 sizes={SIZES} size={size} onSize={setSize}
                 frameColors={isCanvas && !sizeOnly ? FRAME_COLORS : null} frameColor={frameColor} onFrameColor={setFrameColor}
-                centerColors={withCenter ? [...CENTER_COLORS] : null} centerColor={centerColor} onCenterColor={setCenterColor}
                 cart={addToBag ? { ready: true, priceLabel: price, onAdd: () => {}, onFinish: () => {} } : null}
                 onPhoto={withPhoto ? () => {} : null} PhotoIcon={CameraIcon}
               />
