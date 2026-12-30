@@ -51,6 +51,7 @@ import { useIsMobile } from '../_components/CustomizerPanel'
 import { StickyProductBar } from '../_components/StickyProductBar'
 import { ViewInRoomButton } from '../_components/ViewInRoom'
 import { MUSIC_MEMORIES_PRODUCT_IDS, SIZE_ONLY_AR_ART, readArVersion } from '../_config/viewInRoomDemo'
+import type { ArProblem } from '../_components/ViewInRoom'
 import { TranslationAdvisor } from '../_components/TranslationAdvisor'
 import type { TranslationAdvisorVariant } from '../_components/TranslationAdvisor'
 import { MusicMemoriesCustomizer } from './MusicMemoriesCustomizer'
@@ -2527,9 +2528,11 @@ interface ProductDetailPageProps {
    * Personalization's Option 1 as OAL had it — the preview docks at the top.
    */
   finalFlow?: FinalFlow
+  /** View in Room's error message, for review (`/product/5/error/camera`): View in Room shows it instead of opening */
+  arProblem?: ArProblem
 }
 
-function ProductDetailPageInner({ productId, previewId, withoutTemplate = false, finalPreview: finalPreviewProp = false, simpleFlow: simpleFlowProp = false, finalFlow }: ProductDetailPageProps) {
+function ProductDetailPageInner({ productId, previewId, withoutTemplate = false, finalPreview: finalPreviewProp = false, simpleFlow: simpleFlowProp = false, finalFlow, arProblem }: ProductDetailPageProps) {
   // The final flows build on the earlier two: V1 and V2 on Simple's page, V3 on Custom's
   const finalPreview = finalPreviewProp || finalFlow === 'v3'
   const simpleFlow = simpleFlowProp || finalFlow === 'v1' || isV2Flow(finalFlow)
@@ -3209,6 +3212,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
               openCart={openCart}
               onLivePreviewChange={setLivePreview}
               viewInRoomRequest={viewInRoomRequest}
+              arProblem={arProblem}
             />
           ) : (
             <ProductForm

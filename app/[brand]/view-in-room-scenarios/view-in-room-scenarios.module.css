@@ -1,16 +1,13 @@
-/* View in Room · every case — a review page on a desktop browser */
+/* View in Room · every case — links to the live pages */
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xxl);
+  gap: var(--spacing-xl);
+  max-width: 880px;
   min-height: 100vh;
+  margin: 0 auto;
   padding: var(--spacing-lg) var(--spacing-sm) var(--spacing-xxxl);
-  background: var(--colors-surface-primary);
   color: var(--colors-text);
-}
-
-@media (min-width: 768px) {
-  .page { padding-left: var(--spacing-xl); padding-right: var(--spacing-xl); }
 }
 
 .header,
@@ -40,8 +37,9 @@
   text-transform: var(--typography-rules-headline4-text-transform, none);
 }
 
-.note {
-  max-width: 760px;
+.note,
+.rowNote,
+.coming {
   margin: 0;
   color: var(--colors-text-secondary);
   font-family:    var(--typography-rules-text1-font-family);
@@ -52,68 +50,38 @@
   text-transform: var(--typography-rules-text1-text-transform, none);
 }
 
-.note b {
-  color: var(--colors-text);
-  font-family: var(--typography-rules-text2-font-family);
-  font-weight: var(--typography-rules-text2-font-weight, normal);
-}
-
-.toggle {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xxs);
-  margin-top: var(--spacing-xxs);
-}
-
-.chip {
-  padding: var(--spacing-xxs) var(--spacing-xs);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-full);
-  background: var(--colors-background);
-  color: var(--colors-text);
-  cursor: pointer;
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
-  text-transform: var(--typography-rules-text3-text-transform, none);
-  transition: var(--transition-fast);
-}
-
-.chip[aria-pressed='true'] {
-  border-color: var(--border-strong);
-  background: var(--colors-text);
-  color: var(--colors-text-inverse);
-}
-
-/* ── Cards ───────────────────────────────────────────────────────────────── */
-.cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-xs);
-}
-
-.card {
+.list {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-md);
-  border-radius: var(--radius-lg);
-  background: var(--colors-background);
-  box-shadow: var(--shadow-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--border-color);
 }
 
-.cardHead {
+.row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-xxs) var(--spacing-sm);
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 0;
+  border-bottom: var(--border-width) solid var(--border-color);
 }
 
-.cardTitle {
+.qr {
+  flex: none;
+  width: var(--spacing-xxxl);
+  height: var(--spacing-xxxl);
+  border: var(--border-width) solid var(--border-color);
+}
+
+.rowText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+}
+
+.rowTitle {
   margin: 0;
   font-family:    var(--typography-rules-text2-font-family);
   font-size:      var(--typography-rules-text2-font-size);
@@ -123,61 +91,7 @@
   text-transform: var(--typography-rules-text2-text-transform, none);
 }
 
-.cardText {
-  /* The card is as wide as its phones: the text wraps to them rather than widening it */
-  width: 0;
-  min-width: 100%;
-  margin: 0;
-  color: var(--colors-text-secondary);
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
-  text-transform: var(--typography-rules-text3-text-transform, none);
-}
-
-.status {
-  padding: var(--spacing-xxxs) var(--spacing-xs);
-  border: var(--border-width) solid currentColor;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  font-family:    var(--typography-rules-caption1-font-family);
-  font-size:      var(--typography-rules-caption1-font-size);
-  line-height:    var(--typography-rules-caption1-line-height);
-  font-weight:    var(--typography-rules-caption1-font-weight, normal);
-  letter-spacing: var(--typography-rules-caption1-letter-spacing, normal);
-  text-transform: var(--typography-rules-caption1-text-transform, none);
-}
-
-.status[data-status='live']    { color: var(--colors-success); }
-.status[data-status='next']    { color: var(--colors-text); background: var(--colors-brand-default-primary); border-color: transparent; }
-.status[data-status='waiting'] { color: var(--colors-warning); }
-.status[data-status='apple']   { color: var(--colors-text-secondary); }
-
-.screens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-xxs);
-}
-
-.tryIt {
-  width: 0;
-  min-width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-xxs);
-}
-
-.tryQr {
-  width: var(--spacing-xxxl);
-  height: var(--spacing-xxxl);
-  border: var(--border-width) solid var(--border-color);
-}
-
-.tryLink {
+.link {
   color: var(--colors-text);
   word-break: break-all;
   font-family:    var(--typography-rules-links1-font-family);
@@ -188,423 +102,10 @@
   text-transform: var(--typography-rules-links1-text-transform, none);
 }
 
-/* ── The phone ───────────────────────────────────────────────────────────── */
-.phoneWrap {
+.coming {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--spacing-xxs);
-  margin: 0;
-}
-
-.phone {
-  /* The Android controls' glass, as in View in Room */
-  --v2-glass: color-mix(in srgb, var(--colors-text) 62%, transparent);
-
-  position: relative;
-  width: 300px;
-  height: 620px;
-  overflow: hidden;
-  border: var(--spacing-xxs) solid var(--colors-text);
-  border-radius: var(--radius-xl);
-  background: var(--colors-background);
-  box-shadow: var(--shadow-md);
-}
-
-.phoneLabel {
-  color: var(--colors-text-secondary);
-  font-family:    var(--typography-rules-caption1-font-family);
-  font-size:      var(--typography-rules-caption1-font-size);
-  line-height:    var(--typography-rules-caption1-line-height);
-  font-weight:    var(--typography-rules-caption1-font-weight, normal);
-  letter-spacing: var(--typography-rules-caption1-letter-spacing, normal);
-  text-transform: var(--typography-rules-caption1-text-transform, none);
-}
-
-.screen {
-  position: absolute;
-  inset: 0;
-}
-
-.fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* The wall the camera sees */
-.wall,
-.camera {
-  background: var(--colors-surface-secondary);
-}
-
-.art {
-  display: block;
-  box-sizing: border-box;
-  border: var(--spacing-xxxs) solid;
-  object-fit: cover;
-  background: var(--colors-background);
-  box-shadow: var(--shadow-md);
-}
-
-.artRecord {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.artRecord svg {
-  width: 100%;
-  height: auto;
-}
-
-/* ── iPhone: Apple's AR screen ───────────────────────────────────────────── */
-.appleTop {
-  position: absolute;
-  top: var(--spacing-md);
-  left: var(--spacing-xs);
-  right: var(--spacing-xs);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: var(--z-raised);
-}
-
-.appleRound,
-.applePill {
-  display: grid;
-  place-items: center;
-  height: var(--spacing-xl);
-  border-radius: var(--radius-full);
-  background: var(--v2-glass);
-  color: var(--colors-text-inverse);
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-}
-
-.appleRound { width: var(--spacing-xl); }
-
-.applePill {
-  display: flex;
-  gap: var(--spacing-sm);
-  padding: 0 var(--spacing-sm);
-}
-
-.applePill b {
-  font-family: var(--typography-rules-text4-font-family);
-  font-weight: var(--typography-rules-text4-font-weight, normal);
-}
-
-.wallStack {
-  position: absolute;
-  inset: var(--spacing-xxxl) 0 130px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.wallGroup {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.wallRow {
-  display: flex;
-  justify-content: center;
-}
-
-.appleBottom {
-  position: absolute;
-  left: var(--spacing-xxs);
-  right: var(--spacing-xxs);
-  bottom: var(--spacing-xs);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-xxs);
-}
-
-.shutter {
-  width: 52px;
-  height: 52px;
-  border: var(--spacing-xxxs) solid var(--colors-text-inverse);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--colors-text-inverse) 85%, transparent);
-  box-shadow: 0 0 0 var(--border-width) var(--border-strong);
-}
-
-.shutterHint {
-  padding: var(--spacing-xxxs) var(--spacing-xxs);
-  border-radius: var(--radius-sm);
-  background: var(--colors-brand-default-primary);
-  color: var(--colors-text);
-  font-family:    var(--typography-rules-caption1-font-family);
-  font-size:      var(--typography-rules-caption1-font-size);
-  line-height:    var(--typography-rules-caption1-line-height);
-  font-weight:    var(--typography-rules-caption1-font-weight, normal);
-}
-
-/* Apple's banner: our words, Apple's look */
-.appleBanner {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--spacing-xs);
-  border-radius: var(--radius-lg);
-  background: var(--colors-background);
-  box-shadow: var(--shadow-md);
-}
-
-.appleBannerText {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.appleBannerTitle {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-family:    var(--typography-rules-text4-font-family);
-  font-size:      var(--typography-rules-text4-font-size);
-  line-height:    var(--typography-rules-text4-line-height);
-  font-weight:    var(--typography-rules-text4-font-weight, normal);
-}
-
-.appleBannerSub {
-  color: var(--colors-text-secondary);
-  font-family:    var(--typography-rules-caption1-font-family);
-  font-size:      var(--typography-rules-caption1-font-size);
-  line-height:    var(--typography-rules-caption1-line-height);
-  font-weight:    var(--typography-rules-caption1-font-weight, normal);
-}
-
-.appleBannerButton {
-  flex: none;
-  padding: var(--spacing-xxs) var(--spacing-xs);
-  border-radius: var(--radius-full);
-  background: var(--colors-text);
-  color: var(--colors-text-inverse);
-  font-family:    var(--typography-rules-text4-font-family);
-  font-size:      var(--typography-rules-text4-font-size);
-  line-height:    var(--typography-rules-text4-line-height);
-  font-weight:    var(--typography-rules-text4-font-weight, normal);
-}
-
-.appleError {
-  display: grid;
-  place-items: center;
-  background: var(--colors-text);
-}
-
-.appleErrorText {
-  margin: 0;
-  color: var(--colors-text-disabled);
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-}
-
-/* ── Android: the camera, with the real controls ─────────────────────────── */
-.androidClose {
-  position: absolute;
-  top: var(--spacing-md);
-  left: var(--spacing-sm);
-  display: grid;
-  place-items: center;
-  width: var(--spacing-xl);
-  height: var(--spacing-xl);
-  border-radius: var(--radius-full);
-  background: var(--v2-glass);
-  color: var(--colors-text-inverse);
-  z-index: var(--z-raised);
-}
-
-.cameraArt {
-  position: absolute;
-  inset: var(--spacing-xxxl) 0 45% 0;
-  display: grid;
-  place-items: center;
-}
-
-.cameraControls {
-  position: absolute;
-  inset: 0;
-}
-
-/* Over the camera (no wall found): the message on glass, above the controls */
-.cameraNotice {
-  position: absolute;
-  top: var(--spacing-xxxl);
-  left: var(--spacing-xs);
-  right: var(--spacing-xs);
-  padding: var(--spacing-sm);
-  border-radius: var(--radius-md);
-  background: var(--colors-background);
-  box-shadow: var(--shadow-md);
-  z-index: var(--z-raised);
-}
-
-/* ── The product page behind a pop-up ────────────────────────────────────── */
-.pageScreen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--colors-background);
-}
-
-.pageGallery {
-  position: relative;
-  flex: none;
-  height: 52%;
-  background: var(--colors-card-image-bg, var(--colors-surface-primary));
-}
-
-.pageImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: var(--spacing-md);
-  box-sizing: border-box;
-}
-
-.galleryButton {
-  position: absolute;
-  right: var(--spacing-xs);
-  bottom: var(--spacing-xs);
-}
-
-.pageLines {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm);
-}
-
-.pageLine {
-  height: var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  background: var(--colors-surface-secondary);
-}
-
-.pageLineShort { width: 45%; }
-
-.pageField {
-  display: flex;
-  align-items: center;
-  min-height: var(--field-min-height, var(--spacing-xxl));
-  padding: 0 var(--spacing-xs);
-  border: var(--border-width) solid var(--form-field-border-color);
-  border-radius: var(--form-field-border-radius);
-  font-family:    var(--typography-rules-text1-font-family);
-  font-size:      var(--typography-rules-text1-font-size);
-  line-height:    var(--typography-rules-text1-line-height);
-  font-weight:    var(--typography-rules-text1-font-weight, normal);
-}
-
-.toast {
-  position: absolute;
-  top: var(--spacing-sm);
-  left: var(--spacing-sm);
-  right: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-md);
-  background: var(--colors-text);
-  color: var(--colors-text-inverse);
-  text-align: center;
-  box-shadow: var(--shadow-md);
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-}
-
-.scrim {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--spacing-sm);
-  background: color-mix(in srgb, var(--colors-text) 45%, transparent);
-}
-
-/* The centered pop-up, as the product page's Modal draws it */
-.modal {
-  padding: var(--spacing-md);
-  border-radius: var(--radius-panel);
-  background: var(--colors-background);
-  box-shadow: var(--shadow-md);
-}
-
-/* The bottom sheet (back from AR, iPhone) */
-.sheet {
-  margin: auto calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm));
-  padding: var(--spacing-md) var(--spacing-sm);
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  background: var(--colors-background);
-}
-
-/* ── Desktop ─────────────────────────────────────────────────────────────── */
-.desktop {
-  display: grid;
-  place-items: center;
-  width: 560px;
-  max-width: 100%;
-  min-height: 280px;
-  padding: var(--spacing-md);
-  box-sizing: border-box;
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--colors-surface-primary);
-}
-
-.qrMock {
-  display: grid;
-  grid-template-columns: 140px 1fr;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md);
-  border-radius: var(--radius-panel);
-  background: var(--colors-background);
-  box-shadow: var(--shadow-md);
-}
-
-.qrBox {
-  width: 140px;
-  height: 140px;
-  border: var(--border-width) solid var(--border-color);
-  background:
-    repeating-linear-gradient(90deg, var(--colors-text) 0 var(--spacing-xxs), transparent 0 var(--spacing-xs)),
-    var(--colors-background);
-  opacity: 0.8;
-}
-
-.qrSteps {
-  margin: var(--spacing-xs) 0 0;
-  padding-left: var(--spacing-sm);
-  list-style: decimal;
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-}
-
-.placeholder {
-  margin: 0;
-  color: var(--colors-text-secondary);
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
+  padding-left: var(--spacing-md);
+  list-style: disc;
 }

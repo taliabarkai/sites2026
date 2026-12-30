@@ -14,7 +14,9 @@ import { FREE_PREVIEW_PRODUCT_IDS, FREE_PREVIEW_CART_NOTE, readUspStripStyle } f
 import { useNestedItems } from '../_components/NestedItems/useNestedItems'
 import type { NestedItemsDisplay } from '../_components/NestedItems'
 import type { QuickAddProduct } from '../_components/QuickAddPanel'
-import { ViewInRoomQr, ViewInRoomV2 } from '../_components/ViewInRoom'
+import { ArNotice, ViewInRoomQr, ViewInRoomV2 } from '../_components/ViewInRoom'
+import type { ArProblem } from '../_components/ViewInRoom'
+import { Modal } from '../_components/Modal'
 import type { ArChoice } from '../_components/ViewInRoom/ViewInRoomV2'
 import { useIsMobile } from '../_components/CustomizerPanel/useIsMobile'
 import { SIZE_ONLY_AR_ART } from '../_config/viewInRoomDemo'
@@ -43,6 +45,7 @@ interface CustomizerIcons {
   AiSparkleIcon?: IconCmp   // LAL-only icon; optional for the same reason
   ViewInRoomIcon?: IconCmp  // LAL-only icon (size-only View in Room); optional for the same reason
   ArrowIcon?: IconCmp
+  WarningIcon?: IconCmp
 }
 
 interface LalCanvasCustomizerProps {
@@ -61,6 +64,8 @@ interface LalCanvasCustomizerProps {
   onLivePreviewChange?: (image: string | null) => void
   /** Size-only View in Room: a press of the gallery's View in Room button (counts up) */
   viewInRoomRequest?: number
+  /** View in Room's error message, for review (`/product/5/error/camera`): shown instead of opening AR */
+  arProblem?: ArProblem
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
@@ -255,7 +260,7 @@ async function composeFramedImage(opts: ComposeOpts): Promise<string> {
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
-export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, viewInRoomRequest = 0 }: LalCanvasCustomizerProps) {
+export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, viewInRoomRequest = 0, arProblem }: LalCanvasCustomizerProps) {
   // Rating shown beside the price — same numbers the category card and the
   // PDP reviews section read from the product registry.
   const productRating = product.rating ?? 0
@@ -377,9 +382,15 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // View in Room's error message (`/product/5/error/…`): which phone's words — Safari or Chrome
+  const [problemOpen, setProblemOpen] = useState(false)
+  const [problemPhone, setProblemPhone] = useState<'iphone' | 'android'>('iphone')
+  useEffect(() => { setProblemPhone(/Android/i.test(navigator.userAgent) ? 'android' : 'iphone') }, [])
+
   // The gallery's View in Room button, or the link beside "Choose size"
   useEffect(() => {
     if (!virRequest || !arArt) return
+    if (arProblem) { setProblemOpen(true); return }
     if (isMobile) {
       if (startArRef.current) { startArRef.current(); return }
       // Not built yet: start building out of sight, then the tip (its OK opens AR)
@@ -785,6 +796,19 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
           onSize={(v) => { const key = SIZES.find((s) => AR_SIZE_INCHES[s.key] === v)?.key; if (key) setSizeKey(key) }}
         />
       )}
+      {/* View in Room can't open: what happened and what to do */}
+      {arArt && arProblem && (
+        <Modal open={problemOpen} onClose={() => setProblemOpen(false)} labelledBy="vir-problem-title" closeIcon={<XIcon size={24} />} centered>
+          <ArNotice problem={arProblem} phone={problemPhone} Icon={icons.WarningIcon} titleId="vir-problem-title"
+            onSecondary={() => setProblemOpen(false)}
+            onAction={() => {
+              // In-app browser: the link to open in Safari or Chrome (the page itself, without /error)
+              if (arProblem === 'in-app') navigator.clipboard?.writeText(window.location.href.replace(/\/error(\/[^/?#]*)?/, '')).catch(() => {})
+              setProblemOpen(false)
+            }} />
+        </Modal>
+      )}
+
       {/* Desktop: a QR code that opens it on the phone, with the shopper's picks */}
       {arArt && !isMobile && (
         <ViewInRoomQr

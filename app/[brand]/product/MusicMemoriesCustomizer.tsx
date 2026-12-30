@@ -226,7 +226,7 @@ interface VinylPreviewProps {
   centerHex: string
 }
 
-export function VinylPreviewSvg({ idSuffix, songTitle, memory, names, centerHex }: VinylPreviewProps) {
+function VinylPreviewSvg({ idSuffix, songTitle, memory, names, centerHex }: VinylPreviewProps) {
   const titleLines = buildCenterTitleLines(songTitle.trim() ? [songTitle] : null)
 
   // Center title layout (ported from layoutPreviewCenterTitle)

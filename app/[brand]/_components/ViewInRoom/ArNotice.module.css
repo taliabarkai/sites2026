@@ -1,4 +1,4 @@
-/* View in Room: the pop-ups — AR can't open (ArNotice), and iPhone, back from AR (ArAfterChoice) */
+/* View in Room: the pop-up when AR can't open (ArNotice) */
 .notice {
   display: flex;
   flex-direction: column;
@@ -48,78 +48,3 @@
 }
 
 .primary { width: 100%; }
-
-/* ── Back from AR: the choices ───────────────────────────────────────────── */
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  width: 100%;
-  margin-top: var(--spacing-xxs);
-  text-align: left;
-}
-
-.row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxs);
-}
-
-.rowLabel {
-  font-family:    var(--typography-rules-text4-font-family);
-  font-size:      var(--typography-rules-text4-font-size);
-  line-height:    var(--typography-rules-text4-line-height);
-  font-weight:    var(--typography-rules-text4-font-weight, normal);
-  letter-spacing: var(--typography-rules-text4-letter-spacing, normal);
-  text-transform: var(--typography-rules-text4-text-transform, none);
-}
-
-.rowValue {
-  font-family:    var(--typography-rules-text3-font-family);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xxs);
-  /* Room for the selected swatch's ring */
-  padding: var(--spacing-xxxs);
-  margin: calc(-1 * var(--spacing-xxxs));
-}
-
-.chip {
-  min-height: var(--spacing-xl);
-  padding: 0 var(--spacing-sm);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-full);
-  background: var(--colors-background);
-  color: var(--colors-text);
-  cursor: pointer;
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
-  text-transform: var(--typography-rules-text3-text-transform, none);
-  transition: var(--transition-fast);
-}
-
-.chip[aria-pressed='true'] {
-  border-color: var(--border-strong);
-  background: var(--colors-text);
-  color: var(--colors-text-inverse);
-}
-
-.swatch {
-  width: var(--spacing-lg);
-  height: var(--spacing-lg);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-full);
-  background: var(--swatch);
-  cursor: pointer;
-}
-
-.swatch[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--colors-background), 0 0 0 3px var(--colors-text);
-}

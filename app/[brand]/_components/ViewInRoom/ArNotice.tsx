@@ -2,7 +2,6 @@
 
 import type { ComponentType } from 'react'
 import { Button } from '../Button'
-import type { ArChoice } from './ViewInRoomV2'
 import styles from './ArNotice.module.css'
 
 type IconCmp = ComponentType<{ size?: number; color?: string; className?: string }>
@@ -71,62 +70,6 @@ export function ArNotice({ problem, phone, Icon, onAction, onSecondary, titleId 
       <div className={styles.actions}>
         <Button variant="primary" className={styles.primary} onClick={onAction}>{copy.action}</Button>
         {copy.secondary && <Button variant="link" onClick={onSecondary}>{copy.secondary}</Button>}
-      </div>
-    </div>
-  )
-}
-
-/** A row of choices: chips for words, swatches for colors */
-function ChoiceRow({ label, items, value, onPick }: { label: string; items: ArChoice[]; value?: string; onPick?: (v: string) => void }) {
-  const current = items.find((i) => i.value === value)?.label
-  return (
-    <div className={styles.row}>
-      <span className={styles.rowLabel}>{label}{current && <> — <span className={styles.rowValue}>{current}</span></>}</span>
-      <div className={styles.chips} role="group" aria-label={label}>
-        {items.map((it) => it.hex ? (
-          <button key={it.value} type="button" aria-label={it.label} aria-pressed={it.value === value}
-            className={styles.swatch} style={{ ['--swatch' as string]: it.hex }} onClick={() => onPick?.(it.value)} />
-        ) : (
-          <button key={it.value} type="button" aria-pressed={it.value === value} className={styles.chip} onClick={() => onPick?.(it.value)}>{it.label}</button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/**
- * iPhone, back from AR: Apple's AR viewer can't tell the page which chips were tapped,
- * so the page asks. Starts on the shopper's current choices; only the rows AR had show.
- * After Add to cart in Apple's banner, `confirmLabel` is the add (with the price for the picks).
- */
-export function ArAfterChoice({ titleId, confirmLabel, materials, material, onMaterial, sizes, size, onSize, frameColors, frameColor, onFrameColor, onConfirm, onKeep }: {
-  titleId?: string
-  /** The button: "Update my design" by default */
-  confirmLabel?: string
-  materials?: ArChoice[] | null
-  material?: string
-  onMaterial?: (v: string) => void
-  sizes: ArChoice[]
-  size: string
-  onSize?: (v: string) => void
-  frameColors?: ArChoice[] | null
-  frameColor?: string
-  onFrameColor?: (v: string) => void
-  onConfirm?: () => void
-  onKeep?: () => void
-}) {
-  return (
-    <div className={styles.notice}>
-      <h2 id={titleId} className={styles.title}>{confirmLabel ? 'Which one should we add?' : 'Which one did you like?'}</h2>
-      <p className={styles.text}>{confirmLabel ? 'Pick what you saw on your wall and we’ll add it to your cart.' : 'Pick what you saw on your wall and we’ll update your design.'}</p>
-      <div className={styles.rows}>
-        {materials && materials.length > 1 && <ChoiceRow label="Material" items={materials} value={material} onPick={onMaterial} />}
-        <ChoiceRow label="Size" items={sizes} value={size} onPick={onSize} />
-        {frameColors && frameColors.length > 1 && <ChoiceRow label="Frame color" items={frameColors} value={frameColor} onPick={onFrameColor} />}
-      </div>
-      <div className={styles.actions}>
-        <Button variant="primary" className={styles.primary} onClick={onConfirm}>{confirmLabel ?? 'Update my design'}</Button>
-        <Button variant="link" onClick={onKeep}>Keep my current choices</Button>
       </div>
     </div>
   )
