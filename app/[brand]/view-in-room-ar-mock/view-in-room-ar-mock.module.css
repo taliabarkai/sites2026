@@ -182,3 +182,19 @@
 }
 
 .column[hidden] { display: none; }
+
+.controls[hidden] { display: none; }
+
+/* Design reference (Add to bag): the button at the bottom of the iPhone's AR screen */
+.bagBar {
+  position: absolute;
+  left: var(--spacing-sm);
+  right: var(--spacing-sm);
+  bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+}
+
+.bagButton { flex: 1; }
+
+/* Size only: the art is a photo */
+img.art { object-fit: cover; }

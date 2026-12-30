@@ -78,11 +78,11 @@ export const SIZE_OPTIONS = [
   { value: '30x40', label: 'XL – 30" x 40"' },
 ] as const
 
-const SIZE_CANVAS_PRICE_CENTS: Record<string, number> = {
+export const SIZE_CANVAS_PRICE_CENTS: Record<string, number> = {
   '9x12': 5000, '12x16': 7500, '18x24': 12000, '24x32': 14500, '30x40': 19000,
 }
 
-const FRAME_PREMIUM_CENTS: Record<FrameType, number> = { canvas: 0, metal: 7500, acrylic: 11500 }
+export const FRAME_PREMIUM_CENTS: Record<FrameType, number> = { canvas: 0, metal: 7500, acrylic: 11500 }
 
 // Photoreal frame mockups. Canvas swaps by frame color; Metal/Acrylic have their
 // own mockup regardless of color.

@@ -137,7 +137,7 @@ export function ArControls({ materials, material, onMaterial, sizes, size, onSiz
   centerColor?: string
   onCenterColor?: (v: string) => void
   /**
-   * Add to cart from AR. `ready`: the design can be bought as it is ("Add to cart · price");
+   * Add to bag from AR. `ready`: the design can be bought as it is ("Add to bag · price");
    * otherwise the button takes the shopper back to finish it
    */
   cart?: { ready: boolean; priceLabel: string; onAdd: () => void; onFinish: () => void } | null
@@ -198,7 +198,7 @@ export function ArControls({ materials, material, onMaterial, sizes, size, onSiz
             </button>
           )}
           {cart && (cart.ready
-            ? <Button variant="primary" className={styles.arCart} onClick={cart.onAdd}>Add to cart · {cart.priceLabel}</Button>
+            ? <Button variant="primary" className={styles.arCart} onClick={cart.onAdd}>Add to bag · {cart.priceLabel}</Button>
             : <Button variant="secondary" className={styles.arCart} onClick={cart.onFinish}>Finish your design</Button>)}
         </div>
       )}

@@ -325,7 +325,7 @@
 
 .arSwatchOn { box-shadow: 0 0 0 2px var(--colors-text), 0 0 0 4px var(--colors-text-inverse); }
 
-/* In AR (Android): a photo of the view, and Add to cart */
+/* In AR: a photo of the view, and Add to bag */
 .arActions {
   display: flex;
   align-items: center;

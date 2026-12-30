@@ -28,6 +28,14 @@ const groups = (b: string): Group[] => [
       { label: 'Didn’t load', path: `/${b}/product/5/error/load` },
     ],
   },
+  {
+    // Not in the prototype: how they should look, for the developer
+    title: 'Design reference',
+    ctas: [
+      { label: 'Add to bag in AR', path: `/${b}/view-in-room-ar-mock?case=add-to-bag` },
+      { label: 'Size only in AR', path: `/${b}/view-in-room-ar-mock?case=size-only` },
+    ],
+  },
 ]
 
 export default function ViewInRoomScenariosPage() {
