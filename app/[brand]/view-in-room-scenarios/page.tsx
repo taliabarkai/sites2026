@@ -26,7 +26,6 @@ const groups = (b: string): Group[] => [
       { label: 'Inside an app’s browser', path: `/${b}/product/5/error/in-app` },
       { label: 'Camera not allowed', path: `/${b}/product/5/error/camera` },
       { label: 'Didn’t load', path: `/${b}/product/5/error/load` },
-      { label: 'No wall found', path: `/${b}/product/5/error/no-wall` },
     ],
   },
 ]
