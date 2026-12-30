@@ -23,7 +23,7 @@ export function arProblemCopy(problem: ArProblem, phone: ArPhone): ArProblemCopy
     }
     case 'in-app': return {
       title: `Open in ${browser} to view it on your wall`,
-      text: `View in Room doesn’t work inside this app’s browser. Tap ••• at the top, then Open in ${browser}.`,
+      text: `View in Room doesn’t work inside this app’s browser. Copy the link and open it in ${browser}.`,
       action: 'Copy link',
       secondary: 'Not now',
     }
