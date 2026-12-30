@@ -10,7 +10,6 @@
   color: var(--colors-text);
 }
 
-.header,
 .section {
   display: flex;
   flex-direction: column;
@@ -37,18 +36,6 @@
   text-transform: var(--typography-rules-headline4-text-transform, none);
 }
 
-.note,
-.rowNote {
-  margin: 0;
-  color: var(--colors-text-secondary);
-  font-family:    var(--typography-rules-text1-font-family);
-  font-size:      var(--typography-rules-text1-font-size);
-  line-height:    var(--typography-rules-text1-line-height);
-  font-weight:    var(--typography-rules-text1-font-weight, normal);
-  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
-  text-transform: var(--typography-rules-text1-text-transform, none);
-}
-
 .list {
   display: flex;
   flex-direction: column;
@@ -60,7 +47,7 @@
 
 .row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--spacing-sm);
   padding: var(--spacing-sm) 0;
   border-bottom: var(--border-width) solid var(--border-color);
@@ -78,26 +65,7 @@
   .qr { display: none; }
 }
 
-.rowText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: var(--spacing-xxxs);
-}
-
-.rowTitle {
-  margin: 0;
-  font-family:    var(--typography-rules-text2-font-family);
-  font-size:      var(--typography-rules-text2-font-size);
-  line-height:    var(--typography-rules-text2-line-height);
-  font-weight:    var(--typography-rules-text2-font-weight, normal);
-  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
-  text-transform: var(--typography-rules-text2-text-transform, none);
-}
-
 .link {
-  align-self: flex-start;
-  margin-top: var(--spacing-xxxs);
   color: var(--colors-text);
   text-decoration: underline;
   font-family:    var(--typography-rules-links1-font-family);
