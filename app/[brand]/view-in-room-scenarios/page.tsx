@@ -19,21 +19,16 @@ interface Group { title: string; text: string; cases: Case[] }
 const groups = (b: string): Group[] => [
   {
     title: 'Product with live preview · Music Memories',
-    text: 'The material can change in AR. On a phone, these links open the Before you start tip by itself; its OK opens AR.',
+    text: 'In AR: the material, the size and, for Canvas, the frame color. On a computer, View in Room shows a QR code to the phone.',
     cases: [
-      { title: 'Canvas', text: 'Material, size and frame color in AR (frame colors are Canvas’s).', path: `/${b}/product/1?vir=1&frame=canvas&color=black&size=18x24` },
-      { title: 'Metal', text: 'Material and size in AR; no frame color row.', path: `/${b}/product/1?vir=1&frame=metal&size=18x24` },
-      { title: 'Acrylic', text: 'Material and size in AR; no frame color row.', path: `/${b}/product/1?vir=1&frame=acrylic&size=18x24` },
-      { title: 'On a computer', text: 'Tap View in Room: a QR code opens the same design on the phone, where the tip opens by itself.', path: `/${b}/product/1` },
+      { title: 'Music Memories', text: 'Change the material on the page to see each version in AR.', path: `/${b}/product/1` },
     ],
   },
   {
     title: 'Regular product · All of Us Here',
-    text: 'No live preview, and no material choice in AR: the SKU sets it. The sample art hangs in the frame color picked on the page.',
+    text: 'No live preview. In AR: the size and the frame color, not the frame type (the SKU sets it). The sample art hangs in the frame color picked.',
     cases: [
-      { title: 'Walnut frame', text: 'Size in AR.', path: `/${b}/product/5?vir=1&frame=walnut&size=M` },
-      { title: 'Black frame', text: 'Size in AR. (The frame color that didn’t open on iPhone before the fix.)', path: `/${b}/product/5?vir=1&frame=black&size=M` },
-      { title: 'On a computer', text: 'Tap View in Room: a QR code opens it on the phone with the size and frame picked.', path: `/${b}/product/5` },
+      { title: 'All of Us Here', text: 'Pick a frame color on the page or in AR.', path: `/${b}/product/5` },
     ],
   },
   {

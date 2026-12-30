@@ -344,9 +344,9 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const selectedFrame = FRAME_COLORS.find(f => f.key === frameKey) ?? FRAME_COLORS[0]
   const currentPrice  = selectedSize.priceInCents + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
 
-  // ── View in Room (size only) ───────────────────────────────────────────────
+  // ── View in Room (no live preview) ─────────────────────────────────────────
   // No live preview here: a sample artwork hangs on the wall, in the frame color
-  // picked on the page. In AR only the size changes. Phone: the phone's own AR,
+  // picked on the page. In AR the size and frame color change (not the frame type). Phone: the phone's own AR,
   // after the "Before you start" tip. Desktop: a QR code that opens it on the phone.
   const arArt = brand === 'lal' ? SIZE_ONLY_AR_ART[product.id] : undefined
   const isMobile = useIsMobile()
@@ -414,6 +414,11 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const [arW, arH] = AR_SIZE_INCHES[selectedSize.key].split('x').map(Number)
   const [arEdgeHex, setArEdgeHex] = useState('')
   useEffect(() => { if (arArt) setArEdgeHex(frameHex(frameKey)) }, [arArt, frameKey])
+  // In AR: every frame color, as #rrggbb (the 3D model and the iPhone file can't read CSS variables)
+  const [arFrames, setArFrames] = useState<ArChoice[] | null>(null)
+  useEffect(() => {
+    if (arArt) setArFrames(FRAME_COLORS.map((f) => ({ value: f.key, label: f.label, hex: frameHex(f.key) })))
+  }, [arArt])
   const wallArt = { src: arArt ?? null, widthIn: arW, heightIn: arH, material: 'canvas' as const, edgeHex: arEdgeHex }
 
   // Switching to single keeps only the first photo; the input re-opens with the
@@ -779,8 +784,8 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         />
       )}
 
-      {/* View in Room, size only — phone: the phone's own AR, out of sight until the tip's OK */}
-      {arArt && isMobile && arEdgeHex && (
+      {/* View in Room, no live preview — phone: the phone's own AR, out of sight until the tip's OK */}
+      {arArt && isMobile && arEdgeHex && arFrames && (
         <ViewInRoomV2
           mode="direct"
           startRef={startArRef}
@@ -794,6 +799,10 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
           sizes={AR_SIZES}
           size={AR_SIZE_INCHES[selectedSize.key]}
           onSize={(v) => { const key = SIZES.find((s) => AR_SIZE_INCHES[s.key] === v)?.key; if (key) setSizeKey(key) }}
+          // The frame color, not the frame type: the SKU sets that
+          frameColors={arFrames}
+          frameColor={frameKey}
+          onFrameColor={setFrameKey}
         />
       )}
       {/* View in Room can't open: what happened and what to do */}

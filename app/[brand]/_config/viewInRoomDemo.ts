@@ -34,7 +34,8 @@ export const isPhoneAr = (v: ArVersion) => v !== 'v1'
 /**
  * Size-only View in Room (LAL, no live preview): the shopper's own portrait isn't
  * drawn yet, so a sample artwork per product hangs on the wall, in the frame color
- * picked on the page. In AR only the size changes. Always the Final AR (the phone's own).
+ * picked on the page. In AR the size and frame color change, not the frame type (the SKU
+ * sets it). Always the Final AR (the phone's own).
  * Mockup: the art is the product's first gallery photo with the room and frame cut away;
  * the real site gets one per SKU.
  */
