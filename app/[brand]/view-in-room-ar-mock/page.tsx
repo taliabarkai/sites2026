@@ -1,7 +1,13 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { getBrandFromPathname } from '../_config/brands'
+import * as oalIcons from '@/src/components/icons/oal'
+import * as tgrIcons from '@/src/components/icons/tgr'
+import * as lalIcons from '@/src/components/icons/lal'
+import * as ibIcons from '@/src/components/icons/ib'
+import * as mnnIcons from '@/src/components/icons/mnn'
 import { ArControls } from '../_components/ViewInRoom'
 import v2Styles from '../_components/ViewInRoom/ViewInRoomV2.module.css'
 import { SIZE_W, SIZE_H, SWATCH, CHIP_GAP, ROW_GAP, BELOW_ART, LABEL_W, LABEL_H, LABEL_GAP, ROW_LABELS, sizeChipTexture, swatchTexture, rowLabelTexture } from '../_components/ViewInRoom/buildWallArtUsdz'
@@ -20,15 +26,18 @@ import styles from './view-in-room-ar-mock.module.css'
  * Opens on `?version=final-v2` and `?phone=iphone|android` (both by default).
  *
  * Design references (not built): `?case=add-to-bag` — Add to bag in AR, with the price for
- * what's on the wall; `?case=size-only` — a SKU with one frame color (Forever in Lines,
+ * what's on the wall; `?case=add-to-bag-photo` — the same with a camera button beside it, for a
+ * photo of the view; `?case=size-only` — a SKU with one frame color (Forever in Lines,
  * product 6): only the size row.
  */
-type MockCase = 'live-preview' | 'add-to-bag' | 'size-only'
+type MockCase = 'live-preview' | 'add-to-bag' | 'add-to-bag-photo' | 'size-only'
 const CASES: { value: MockCase; label: string }[] = [
   { value: 'live-preview', label: 'Live preview' },
   { value: 'add-to-bag', label: 'Add to bag' },
+  { value: 'add-to-bag-photo', label: 'Add to bag + photo' },
   { value: 'size-only', label: 'Size only' },
 ]
+const BRAND_ICONS = { oal: oalIcons, tgr: tgrIcons, lal: lalIcons, ib: ibIcons, mnn: mnnIcons } as const
 // Size only: Forever in Lines' art, cut from its gallery photo; one frame color (black)
 const SIZE_ONLY_ART = '/images/lal/view-in-room/forever-in-lines.jpg'
 
@@ -64,10 +73,12 @@ function ArMock() {
   const [centerColor, setCenterColor] = useState('orange')
   const [mockCase, setMockCase] = useState<MockCase>(() => {
     const c = params.get('case')
-    return c === 'add-to-bag' || c === 'size-only' ? c : 'live-preview'
+    return CASES.some((k) => k.value === c) ? c as MockCase : 'live-preview'
   })
   const sizeOnly = mockCase === 'size-only'
-  const addToBag = mockCase === 'add-to-bag'
+  const withPhoto = mockCase === 'add-to-bag-photo'
+  const addToBag = mockCase === 'add-to-bag' || withPhoto
+  const { CameraIcon } = BRAND_ICONS[getBrandFromPathname(usePathname())]
   const withCenter = version === 'final-v2' && !sizeOnly
 
   // The iPhone chips: the same textures the AR file holds, made once
@@ -178,6 +189,9 @@ function ArMock() {
             {/* Add to bag: our button over Apple's screen, at the bottom */}
             {addToBag && (
               <div className={styles.bagBar}>
+                {withPhoto && (
+                  <button type="button" className={styles.photoButton} aria-label="Take a photo"><CameraIcon size={22} /></button>
+                )}
                 <Button variant="primary" className={styles.bagButton}>Add to bag · {price}</Button>
               </div>
             )}
@@ -195,6 +209,7 @@ function ArMock() {
                 frameColors={isCanvas && !sizeOnly ? FRAME_COLORS : null} frameColor={frameColor} onFrameColor={setFrameColor}
                 centerColors={withCenter ? [...CENTER_COLORS] : null} centerColor={centerColor} onCenterColor={setCenterColor}
                 cart={addToBag ? { ready: true, priceLabel: price, onAdd: () => {}, onFinish: () => {} } : null}
+                onPhoto={withPhoto ? () => {} : null} PhotoIcon={CameraIcon}
               />
             </div>
           </div>

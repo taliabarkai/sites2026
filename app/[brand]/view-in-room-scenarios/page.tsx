@@ -33,6 +33,7 @@ const groups = (b: string): Group[] => [
     title: 'Design reference',
     ctas: [
       { label: 'Add to bag in AR', path: `/${b}/view-in-room-ar-mock?case=add-to-bag` },
+      { label: 'Add to bag and camera in AR', path: `/${b}/view-in-room-ar-mock?case=add-to-bag-photo` },
       { label: 'Size only in AR', path: `/${b}/view-in-room-ar-mock?case=size-only` },
     ],
   },

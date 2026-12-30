@@ -192,9 +192,25 @@
   right: var(--spacing-sm);
   bottom: calc(var(--spacing-md) + env(safe-area-inset-bottom, 0px));
   display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
 .bagButton { flex: 1; }
+
+/* The camera button beside it: on the camera's glass, as Apple's own buttons are */
+.photoButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: var(--buttons-primary-min-height, var(--spacing-xxl));
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--v2-glass);
+  color: var(--colors-text-inverse);
+  cursor: pointer;
+}
 
 /* Size only: the art is a photo */
 img.art { object-fit: cover; }

@@ -337,10 +337,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: var(--spacing-xxl);
-  height: var(--spacing-xxl);
-  max-width: 48px;
-  max-height: 48px;
+  height: var(--buttons-primary-min-height, var(--spacing-xxl));
+  aspect-ratio: 1;
   border: var(--border-width) solid var(--colors-text-inverse);
   border-radius: var(--radius-full);
   background: transparent;
