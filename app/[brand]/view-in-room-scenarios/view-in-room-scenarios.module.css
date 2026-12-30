@@ -74,6 +74,11 @@
   border: var(--border-width) solid var(--border-color);
 }
 
+/* On a phone there's nothing to scan it with: the link alone */
+@media (max-width: 767px) {
+  .qr { display: none; }
+}
+
 .rowText {
   display: flex;
   min-width: 0;
@@ -92,8 +97,10 @@
 }
 
 .link {
+  align-self: flex-start;
+  margin-top: var(--spacing-xxxs);
   color: var(--colors-text);
-  word-break: break-all;
+  text-decoration: underline;
   font-family:    var(--typography-rules-links1-font-family);
   font-size:      var(--typography-rules-links1-font-size);
   line-height:    var(--typography-rules-links1-line-height);

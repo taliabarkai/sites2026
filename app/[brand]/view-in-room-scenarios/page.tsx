@@ -66,7 +66,7 @@ export default function ViewInRoomScenariosPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>View in Room · every case</h1>
-        <p className={styles.note}>Links to the live product pages. Scan a code to open that case on your phone.</p>
+        <p className={styles.note}>Links to the live product pages. On a computer, scan a code to open that case on your phone.</p>
       </header>
 
       {groups(brand).map((g) => (
@@ -90,11 +90,9 @@ export default function ViewInRoomScenariosPage() {
 }
 
 function CaseRow({ item }: { item: Case }) {
-  const [url, setUrl] = useState(item.path)
   const [code, setCode] = useState<string | null>(null)
   useEffect(() => {
     const full = `${window.location.origin}${item.path}`
-    setUrl(full)
     QRCode.toDataURL(full, { margin: 1, width: 160 }).then(setCode).catch(() => setCode(null))
   }, [item.path])
   return (
@@ -103,7 +101,7 @@ function CaseRow({ item }: { item: Case }) {
       <div className={styles.rowText}>
         <h3 className={styles.rowTitle}>{item.title}</h3>
         <p className={styles.rowNote}>{item.text}</p>
-        <a href={item.path} className={styles.link}>{url.replace(/^https?:\/\//, '')}</a>
+        <a href={item.path} className={styles.link}>View prototype</a>
       </div>
     </li>
   )
