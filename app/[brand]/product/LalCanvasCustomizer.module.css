@@ -1098,13 +1098,16 @@
 }
 
 /* ─── The sticky-preview template: finish and brushstrokes upgrade ───────────── */
-/* A finish tile has no picture: its name, and what it adds, on two lines */
-.finishTile {
+/* A finish tile: its round swatch, then its name and what it adds */
+.finishImage {
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.finishCopy {
+  display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
   gap: var(--spacing-xxxs);
-  text-align: left;
 }
 
 .finishPrice,

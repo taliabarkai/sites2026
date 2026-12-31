@@ -111,9 +111,9 @@ const PRICED_SIZES: Record<string, { noFrame: number; framed: number }> = {
 // …its finishes, and the upgrade offered on the canvas print. Live prices, 31 Dec 2026:
 // the hand-painted finish adds $40 at every size; the upgrade adds $50 to the subtotal.
 type Finish = 'canvas' | 'hand'
-const FINISHES: { key: Finish; title: string; priceInCents: number }[] = [
-  { key: 'canvas', title: 'Canvas Print',              priceInCents: 0 },
-  { key: 'hand',   title: 'Hand-Painted Brushstrokes', priceInCents: 4000 },
+const FINISHES: { key: Finish; title: string; priceInCents: number; image: string }[] = [
+  { key: 'canvas', title: 'Canvas Print',              priceInCents: 0,    image: '/images/lal/finish/canvas-print.png' },
+  { key: 'hand',   title: 'Hand-Painted Brushstrokes', priceInCents: 4000, image: '/images/lal/finish/hand-painted.png' },
 ]
 const BRUSHSTROKES_UPGRADE = { title: 'Real Oil Paint Texture, Applied by Hand', priceInCents: 5000 }
 
@@ -667,11 +667,15 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
                   type="button"
                   role="radio"
                   aria-checked={isSel}
-                  className={`${styles.photoModeTile} ${styles.finishTile} ${isSel ? styles.photoModeTileActive : ''}`}
+                  className={`${styles.photoModeTile} ${isSel ? styles.photoModeTileActive : ''}`}
                   onClick={() => setFinish(f.key)}
                 >
-                  <span className={styles.photoModeTitle}>{f.title}</span>
-                  {!!f.priceInCents && <span className={styles.finishPrice}>+{formatPrice(f.priceInCents)}</span>}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.image} alt="" className={`${styles.photoModeImage} ${styles.finishImage}`} />
+                  <span className={styles.finishCopy}>
+                    <span className={styles.photoModeTitle}>{f.title}</span>
+                    {!!f.priceInCents && <span className={styles.finishPrice}>+{formatPrice(f.priceInCents)}</span>}
+                  </span>
                 </button>
               )
             })}

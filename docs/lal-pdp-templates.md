@@ -48,7 +48,7 @@ the same; what a frame adds depends on the size.
 Finish: Canvas Print, or Hand-Painted Brushstrokes (+$40 at every size; a separate product page on the
 live site, one page here). Upgrade: on the canvas print only, "Real Oil Paint Texture, Applied by Hand",
 +$50 — added to the subtotal and the bag, not to the price by the name, as on the live site.
-The finish tiles and the upgrade card have no pictures yet.
+The finish swatches (`public/images/lal/finish/`) are cropped from a screenshot of the live page — replace with the source files when available. The upgrade card has no picture.
 
 To put another product on the template, add its id to `STICKY_PREVIEW_PRODUCT_IDS`. It is planned for
 every product where we transform the photo: oil painting, watercolor and sketch.
@@ -58,7 +58,7 @@ every product where we transform the photo: oil painting, watercolor and sketch.
 | # | Request | Status |
 |---|---|---|
 | 1a | Sticky preview on mobile | Done: the gallery sticks under the topline. |
-| 1b | The image gets smaller as the customer scrolls down | Not started. |
+| 1b | The image gets smaller as the customer scrolls down | Done on mobile: the pinned gallery scales down to half its size (`STICKY_PREVIEW_MIN_SCALE` in `ProductDetailPageClient.tsx`). |
 | 1c | A button on the image opens a popup with the large image | Not started. |
 | 1d | Header not sticky scrolling down, only scrolling up | Done: it slides back in after a sustained scroll up, not on the first nudge (`LATE_REVEAL_SCREENS` in `Header.tsx`). |
 | 2 | Photo upload area: button, copy, look | Not started. Needs the agreed copy and layout. |

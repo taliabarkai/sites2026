@@ -1603,6 +1603,9 @@ interface ProductFormProps {
  * from the discount; the subtotal shows a crossed-out price too.
  * `new` — the price stays at the catalog's own; only the subtotal follows the options.
  */
+/** The sticky-preview template (mobile): how small the pinned gallery gets as the page scrolls, as a share of its full size */
+const STICKY_PREVIEW_MIN_SCALE = 0.5
+
 export interface ProductFormPricing {
   mode: 'current' | 'new'
   /** The catalog's crossed-out price for a selling price (a metal is a product of its own), in cents. */
@@ -2686,27 +2689,43 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   useEffect(() => {
     const el = mobileGalleryRef.current
     if (!stickyGallery || !el) return
+    const shrinks = stickyPreview
+    /** How far the gallery is moved up to leave with the main button */
+    let shift = 0
     const update = () => {
       const header = document.querySelector('header')
       // While the shopper types (the final flows), iOS can pan the visible area
       // within the page — the gallery follows it, so it stays on screen
       const panned = el.dataset.typing ? window.visualViewport?.offsetTop ?? 0 : 0
-      const top = Math.max(0, header ? header.getBoundingClientRect().bottom : 0) + panned
+      const edge = Math.max(0, header ? header.getBoundingClientRect().bottom : 0) + panned
+      // The sticky-preview template: the gallery shrinks as the page scrolls.
+      // It sticks with its top part above the edge — so the page under it
+      // never jumps — and what's inside is scaled into the part still showing
+      const full = el.offsetHeight
+      const maxHide = shrinks ? full * (1 - STICKY_PREVIEW_MIN_SCALE) : 0
+      const top = edge - maxHide
       el.style.top = `${top}px`
+      const inner = shrinks ? el.firstElementChild as HTMLElement | null : null
+      if (inner && full) {
+        const hidden = Math.min(maxHide, Math.max(0, edge - (el.getBoundingClientRect().top - shift)))
+        inner.style.transformOrigin = 'bottom center'
+        inner.style.transform = hidden ? `scale(${(full - hidden) / full})` : ''
+      }
       // A focused field scrolls into view below the gallery, not behind it
-      document.documentElement.style.scrollPaddingTop = `${top + el.offsetHeight}px`
+      document.documentElement.style.scrollPaddingTop = `${top + full}px`
       // The page's main button: the template customizer marks it; Music
       // Memories' is its own CTA button
       const cta = document.querySelector('#buy-box [data-main-cta]')
         ?? document.querySelector('section[aria-label="Product options"] button[class*="ctaButton"]')
         // …and the photo canvas's (the sticky-preview template)
         ?? document.querySelector('section[aria-label="Product options"] [data-main-cta]')
-      if (!cta) { el.style.transform = ''; return }
+      if (!cta) { el.style.transform = ''; shift = 0; return }
       // Once the button comes within the form's own gap of the gallery's bottom
       // edge, they scroll away together — keeping that gap between them
       const gap = parseFloat(getComputedStyle(cta.parentElement ?? cta).rowGap) || 0
       const overlap = cta.getBoundingClientRect().top - gap - (top + el.offsetHeight)
-      el.style.transform = overlap < 0 ? `translateY(${overlap}px)` : ''
+      shift = Math.min(0, overlap)
+      el.style.transform = shift ? `translateY(${shift}px)` : ''
     }
     update()
     // The header sliding in or away (the sticky-preview template): the gallery follows its edge
@@ -2739,9 +2758,11 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
       siteHeader?.removeEventListener('transitioncancel', stopFollow)
       el.style.top = ''
       el.style.transform = ''
+      const inner = el.firstElementChild as HTMLElement | null
+      if (shrinks && inner) { inner.style.transform = ''; inner.style.transformOrigin = '' }
       document.documentElement.style.scrollPaddingTop = ''
     }
-  }, [stickyGallery])
+  }, [stickyGallery, stickyPreview])
   // Final flows V1, V2 and Final-Poc (mobile): while the shopper types in a text field, the sticky
   // gallery shrinks to a strip — as tall as the space the keyboard leaves,
   // less the field — so the preview and the field they type in both stay in
