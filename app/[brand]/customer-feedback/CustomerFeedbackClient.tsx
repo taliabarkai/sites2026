@@ -41,6 +41,24 @@ const BRAND_ICONS = {
 /** Recommendation scale in step 2 — the standard 0–10 NPS range. */
 const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
 
+// ─── Field error ──────────────────────────────────────────────────────────────
+
+interface FieldErrorProps {
+  /** Referenced by the field's aria-describedby. */
+  id: string
+  children: ReactNode
+  /** Announce straight away — for errors that appear without a submit. */
+  announce?: boolean
+}
+
+function FieldError({ id, children, announce = false }: FieldErrorProps) {
+  return (
+    <p id={id} className={styles.fieldError} role={announce ? 'alert' : undefined}>
+      {children}
+    </p>
+  )
+}
+
 // ─── Star rating input ────────────────────────────────────────────────────────
 
 interface StarInputProps {
@@ -50,13 +68,15 @@ interface StarInputProps {
   /** Labels the group for assistive tech — points at the visible label. */
   labelledBy: string
   StarIcon: React.ComponentType<{ size?: number }>
+  /** Id of the error message — set only while the field is in error. */
+  errorId?: string
 }
 
 /**
  * Five clickable stars behaving like a radiogroup: click or arrow-key to rate.
  * Hovering previews the rating so the whole row reads as one control.
  */
-function StarInput({ value, onChange, labelledBy, StarIcon }: StarInputProps) {
+function StarInput({ value, onChange, labelledBy, StarIcon, errorId }: StarInputProps) {
   const [hovered, setHovered] = useState(0)
   const refs = useRef<Array<HTMLButtonElement | null>>([])
   const shown = hovered || value
@@ -82,6 +102,8 @@ function StarInput({ value, onChange, labelledBy, StarIcon }: StarInputProps) {
       className={styles.stars}
       role="radiogroup"
       aria-labelledby={labelledBy}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={errorId}
       onMouseLeave={() => setHovered(0)}
     >
       {[1, 2, 3, 4, 5].map((star) => (
@@ -111,11 +133,19 @@ interface YesNoProps {
   value: 'yes' | 'no' | null
   onChange: (value: 'yes' | 'no') => void
   labelledBy: string
+  /** Id of the error message — set only while the field is in error. */
+  errorId?: string
 }
 
-function YesNo({ value, onChange, labelledBy }: YesNoProps) {
+function YesNo({ value, onChange, labelledBy, errorId }: YesNoProps) {
   return (
-    <div className={styles.yesNo} role="radiogroup" aria-labelledby={labelledBy}>
+    <div
+      className={styles.yesNo}
+      role="radiogroup"
+      aria-labelledby={labelledBy}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={errorId}
+    >
       {(['yes', 'no'] as const).map((option) => (
         <button
           key={option}
@@ -123,7 +153,7 @@ function YesNo({ value, onChange, labelledBy }: YesNoProps) {
           role="radio"
           aria-checked={value === option}
           tabIndex={value === option || (value === null && option === 'yes') ? 0 : -1}
-          className={`${styles.choice} ${styles.yesNoBtn} ${value === option ? styles.choiceSelected : ''}`}
+          className={`${styles.choice} ${styles.yesNoBtn} ${value === option ? styles.choiceSelected : ''} ${errorId ? styles.fieldInvalid : ''}`}
           onClick={() => onChange(option)}
         >
           {option === 'yes' ? 'Yes' : 'No'}
@@ -158,6 +188,9 @@ const EMPTY_FEEDBACK: ProductFeedback = {
   photos: [],
   photoConsent: false,
 }
+
+/** Most photos a shopper can attach per product. */
+const MAX_PHOTOS = 3
 
 const REVIEW_PLACEHOLDER = 'What did you love? What could be better?'
 
@@ -388,12 +421,15 @@ const REVIEW_PROMO: Partial<Record<BrandKey, ReviewPromo>> = {
 export interface CustomerFeedbackClientProps {
   /** Open straight on the success screen — the shareable /success link. */
   initialSubmitted?: boolean
+  /** Open with every empty field in error — the shareable /error link. */
+  initialShowErrors?: boolean
   /** Success-screen version from ?v= on load. */
   initialVersion?: FeedbackSuccessVersion
 }
 
 export default function CustomerFeedbackClient({
   initialSubmitted = false,
+  initialShowErrors = false,
   initialVersion = 'v3',
 }: CustomerFeedbackClientProps) {
   const pathname = usePathname()
@@ -421,6 +457,11 @@ export default function CustomerFeedbackClient({
   const discountCode = DISCOUNT_CODE[brand] ?? `THANKU${discountPercent}`
 
   const [productFeedback, setProductFeedback] = useState<Record<number, ProductFeedback>>({})
+  // Products whose last photo pick went over MAX_PHOTOS
+  const [photoErrors, setPhotoErrors] = useState<Record<number, boolean>>({})
+  // Set by a Submit with fields missing. From then on each empty field shows its
+  // error, which clears as soon as that field is filled in.
+  const [showErrors, setShowErrors] = useState(initialShowErrors)
   const [score, setScore] = useState<number | null>(null)
   const submitted = initialSubmitted
   const [copied, setCopied] = useState(false)
@@ -447,15 +488,26 @@ export default function CustomerFeedbackClient({
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
+  const scoreError = showErrors && score === null
+
   const feedbackFor = (id: number): ProductFeedback => productFeedback[id] ?? EMPTY_FEEDBACK
 
   const updateProduct = (id: number, patch: Partial<ProductFeedback>) =>
     setProductFeedback((prev) => ({ ...prev, [id]: { ...feedbackFor(id), ...patch } }))
 
-  // Attach the picked files as previews. Object URLs are revoked when the
+  const setPhotoError = (id: number, hasError: boolean) =>
+    setPhotoErrors((prev) => ({ ...prev, [id]: hasError }))
+
+  // Attach the picked files as previews. A pick that would go over MAX_PHOTOS is
+  // rejected whole and shows the error; the photos already attached stay. Object URLs are revoked when the
   // shopper removes a photo, so nothing is left dangling for the ones dropped.
   function addPhotos(id: number, files: FileList | null) {
     if (!files || files.length === 0) return
+    if (feedbackFor(id).photos.length + files.length > MAX_PHOTOS) {
+      setPhotoError(id, true)
+      return
+    }
+    setPhotoError(id, false)
     const picked = Array.from(files).map((file) => ({
       name: file.name,
       url: URL.createObjectURL(file),
@@ -465,11 +517,34 @@ export default function CustomerFeedbackClient({
 
   function removePhoto(id: number, url: string) {
     URL.revokeObjectURL(url)
+    setPhotoError(id, false)
     updateProduct(id, { photos: feedbackFor(id).photos.filter((photo) => photo.url !== url) })
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    // Every field is mandatory
+    const complete = score !== null && products.every((product) => {
+      const answers = feedbackFor(product.id)
+      return answers.rating > 0 && answers.recommend !== null && answers.review.trim() !== ''
+        && answers.photos.length > 0 && answers.photoConsent
+    })
+    if (!complete) {
+      setShowErrors(true)
+      // Once the errors have rendered, take the shopper to the first one
+      const form = event.currentTarget
+      requestAnimationFrame(() => {
+        const field = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+        const target = field?.getAttribute('role') === 'radiogroup'
+          ? field.querySelector<HTMLElement>('[tabindex="0"]')
+          : field
+        target?.focus({ preventScroll: true })
+        target?.scrollIntoView({ block: 'center' })
+      })
+      return
+    }
+
     const payload = {
       brand,
       products: products.map((product) => {
@@ -633,6 +708,17 @@ export default function CustomerFeedbackClient({
                     const recommendId = `cf-product-${product.id}-recommend`
                     const reviewId = `cf-product-${product.id}-review`
                     const photosId = `cf-product-${product.id}-photos`
+                    const photosErrorId = `${photosId}-error`
+                    const tooManyPhotos = photoErrors[product.id] ?? false
+                    const photoError = tooManyPhotos || (showErrors && answers.photos.length === 0)
+                    const ratingError = showErrors && answers.rating === 0
+                    const recommendError = showErrors && answers.recommend === null
+                    const reviewError = showErrors && answers.review.trim() === ''
+                    const consentError = showErrors && !answers.photoConsent
+                    const ratingErrorId = `cf-product-${product.id}-rating-error`
+                    const recommendErrorId = `${recommendId}-error`
+                    const reviewErrorId = `${reviewId}-error`
+                    const consentErrorId = `cf-product-${product.id}-consent-error`
 
                     return (
                       <div key={product.id} className={styles.product}>
@@ -656,6 +742,7 @@ export default function CustomerFeedbackClient({
                                 onChange={(rating) => updateProduct(product.id, { rating })}
                                 labelledBy={nameId}
                                 StarIcon={StarIcon}
+                                errorId={ratingError ? ratingErrorId : undefined}
                               />
                               <p className={styles.hint}>
                                 {answers.rating > 0
@@ -663,6 +750,9 @@ export default function CustomerFeedbackClient({
                                   : 'Tap to rate'}
                               </p>
                             </div>
+                            {ratingError && (
+                              <FieldError id={ratingErrorId}>Please select a rating</FieldError>
+                            )}
                           </div>
                         </div>
 
@@ -674,7 +764,11 @@ export default function CustomerFeedbackClient({
                             value={answers.recommend}
                             onChange={(recommend) => updateProduct(product.id, { recommend })}
                             labelledBy={recommendId}
+                            errorId={recommendError ? recommendErrorId : undefined}
                           />
+                          {recommendError && (
+                            <FieldError id={recommendErrorId}>Please select Yes or No</FieldError>
+                          )}
                         </div>
 
                         <div className={styles.fieldGroup}>
@@ -685,19 +779,22 @@ export default function CustomerFeedbackClient({
                           </label>
                           <textarea
                             id={reviewId}
-                            className={styles.textarea}
+                            className={`${styles.textarea} ${reviewError ? styles.fieldInvalid : ''}`}
+                            aria-invalid={reviewError || undefined}
+                            aria-describedby={reviewError ? reviewErrorId : undefined}
                             rows={3}
                             placeholder={REVIEW_PLACEHOLDER}
                             value={answers.review}
                             onChange={(event) => updateProduct(product.id, { review: event.target.value })}
                           />
+                          {reviewError && (
+                            <FieldError id={reviewErrorId}>Please write your review</FieldError>
+                          )}
                         </div>
 
-                        {/* Optional photo upload — the whole box is the file picker */}
+                        {/* Photo upload — the whole box is the file picker */}
                         <div className={styles.upload}>
-                          <p className={styles.uploadTitle}>
-                            Add photos <span className={styles.uploadOptional}>(optional)</span>
-                          </p>
+                          <p className={styles.uploadTitle}>Add photos</p>
                           <p className={styles.hint}>Show other shoppers how it looks in real life.</p>
 
                           {/* One input drives both states — the empty-state box and
@@ -708,6 +805,8 @@ export default function CustomerFeedbackClient({
                             accept="image/*"
                             multiple
                             className={styles.uploadInput}
+                            aria-invalid={photoError || undefined}
+                            aria-describedby={photoError ? photosErrorId : undefined}
                             onChange={(event) => {
                               addPhotos(product.id, event.target.files)
                               // Allow re-picking the same file after a removal
@@ -717,7 +816,7 @@ export default function CustomerFeedbackClient({
 
                           {answers.photos.length === 0 ? (
                             /* Empty state — the wide upload box */
-                            <label className={styles.uploadBox} htmlFor={photosId}>
+                            <label className={`${styles.uploadBox} ${photoError ? styles.fieldInvalid : ''}`} htmlFor={photosId}>
                               <span className={styles.uploadTile} aria-hidden="true">
                                 <FileUploadIcon size={24} />
                               </span>
@@ -745,7 +844,7 @@ export default function CustomerFeedbackClient({
                                 </li>
                               ))}
                               <li>
-                                <label className={styles.thumbAdd} htmlFor={photosId}>
+                                <label className={`${styles.thumbAdd} ${photoError ? styles.fieldInvalid : ''}`} htmlFor={photosId}>
                                   <FileUploadIcon size={24} />
                                   <span className={styles.srOnly}>Add another photo</span>
                                 </label>
@@ -753,15 +852,25 @@ export default function CustomerFeedbackClient({
                             </ul>
                           )}
 
+                          {photoError && (
+                            <FieldError id={photosErrorId} announce={tooManyPhotos}>
+                              {tooManyPhotos
+                                ? `You can upload a maximum of ${MAX_PHOTOS} images`
+                                : `Please upload your photos (maximum of ${MAX_PHOTOS} images)`}
+                            </FieldError>
+                          )}
+
                           {/* Consent to reuse the uploaded photos */}
                           <button
                             type="button"
                             role="checkbox"
                             aria-checked={answers.photoConsent}
+                            aria-invalid={consentError || undefined}
+                            aria-describedby={consentError ? consentErrorId : undefined}
                             className={styles.consent}
                             onClick={() => updateProduct(product.id, { photoConsent: !answers.photoConsent })}
                           >
-                            <span className={styles.consentBox} aria-hidden="true">
+                            <span className={`${styles.consentBox} ${consentError ? styles.consentBoxInvalid : ''}`} aria-hidden="true">
                               {answers.photoConsent ? (
                                 <span className={styles.consentChecked}>
                                   <CheckmarkIcon size={12} />
@@ -775,6 +884,9 @@ export default function CustomerFeedbackClient({
                               and in marketing materials.
                             </span>
                           </button>
+                          {consentError && (
+                            <FieldError id={consentErrorId}>Please agree to continue</FieldError>
+                          )}
                         </div>
                       </div>
                     )
@@ -790,7 +902,13 @@ export default function CustomerFeedbackClient({
                 </h2>
 
                 <div className={styles.scale}>
-                  <div className={styles.scaleRow} role="radiogroup" aria-labelledby="cf-step2-heading">
+                  <div
+                    className={styles.scaleRow}
+                    role="radiogroup"
+                    aria-labelledby="cf-step2-heading"
+                    aria-invalid={scoreError || undefined}
+                    aria-describedby={scoreError ? 'cf-score-error' : undefined}
+                  >
                     {SCORES.map((value) => (
                       <button
                         key={value}
@@ -798,7 +916,7 @@ export default function CustomerFeedbackClient({
                         role="radio"
                         aria-checked={score === value}
                         tabIndex={score === value || (score === null && value === 0) ? 0 : -1}
-                        className={`${styles.choice} ${styles.scaleBtn} ${score === value ? styles.choiceSelected : ''}`}
+                        className={`${styles.choice} ${styles.scaleBtn} ${score === value ? styles.choiceSelected : ''} ${scoreError ? styles.fieldInvalid : ''}`}
                         onClick={() => setScore(value)}
                       >
                         {value}
@@ -809,6 +927,11 @@ export default function CustomerFeedbackClient({
                     <span className={styles.hint}>Not Likely</span>
                     <span className={styles.hint}>Very Likely</span>
                   </div>
+                  {scoreError && (
+                    <div className={styles.scaleError}>
+                      <FieldError id="cf-score-error">Please select a score</FieldError>
+                    </div>
+                  )}
                 </div>
 
                 <div className={styles.submitRow}>
