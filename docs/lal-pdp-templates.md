@@ -45,8 +45,10 @@ the same; what a frame adds depends on the size.
 | L | $176 | $271 | $95 |
 | XL | $286 | $326 | $40 |
 
-Not on the template yet: the finish choice (Hand-Painted Brushstrokes, +$40, a separate product page
-on the live site) and the brushstrokes upgrade checkbox (+$50).
+Finish: Canvas Print, or Hand-Painted Brushstrokes (+$40 at every size; a separate product page on the
+live site, one page here). Upgrade: on the canvas print only, "Real Oil Paint Texture, Applied by Hand",
++$50 — added to the subtotal and the bag, not to the price by the name, as on the live site.
+The finish tiles and the upgrade card have no pictures yet.
 
 To put another product on the template, add its id to `STICKY_PREVIEW_PRODUCT_IDS`. It is planned for
 every product where we transform the photo: oil painting, watercolor and sketch.

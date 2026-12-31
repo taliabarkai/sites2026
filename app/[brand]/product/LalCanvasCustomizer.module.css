@@ -1096,3 +1096,79 @@
 .noticeBelowGallery {
   margin: var(--spacing-md) 0;
 }
+
+/* ─── The sticky-preview template: finish and brushstrokes upgrade ───────────── */
+/* A finish tile has no picture: its name, and what it adds, on two lines */
+.finishTile {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--spacing-xxxs);
+  text-align: left;
+}
+
+.finishPrice,
+.upgradePrice {
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  font-weight:    var(--typography-rules-text2-font-weight, 600);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+}
+
+/* A new section after the fields, as the nested items are */
+.upgradeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-lg);
+}
+
+.upgradeCard {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: var(--spacing-sm);
+  background: var(--colors-background);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--colors-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.upgradeCard:hover {
+  border-color: var(--form-field-border-color-hover, var(--colors-text));
+}
+
+.upgradeCardOn {
+  background: var(--colors-surface-primary);
+  border-color: var(--border-strong);
+}
+
+.upgradeCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+}
+
+.upgradeCheck {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  border: var(--border-width) solid var(--border-strong, var(--colors-text));
+  border-radius: var(--radius-full);
+  background: var(--colors-background);
+  color: var(--colors-text-inverse);
+}
+
+.upgradeCardOn .upgradeCheck {
+  background: var(--colors-text);
+}

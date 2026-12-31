@@ -108,6 +108,15 @@ const PRICED_SIZES: Record<string, { noFrame: number; framed: number }> = {
   L:  { noFrame: 17600, framed: 27100 },
   XL: { noFrame: 28600, framed: 32600 },
 }
+// …its finishes, and the upgrade offered on the canvas print. Live prices, 31 Dec 2026:
+// the hand-painted finish adds $40 at every size; the upgrade adds $50 to the subtotal.
+type Finish = 'canvas' | 'hand'
+const FINISHES: { key: Finish; title: string; priceInCents: number }[] = [
+  { key: 'canvas', title: 'Canvas Print',              priceInCents: 0 },
+  { key: 'hand',   title: 'Hand-Painted Brushstrokes', priceInCents: 4000 },
+]
+const BRUSHSTROKES_UPGRADE = { title: 'Real Oil Paint Texture, Applied by Hand', priceInCents: 5000 }
+
 /** The frame the preview is shown in until the shopper picks one — the product photos' own */
 const UNCHOSEN_DISPLAY_FRAME = 'white'
 
@@ -302,7 +311,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const productReviewCount = product.reviewCount ?? 0
 
   const {
-    ChevronIcon, StarIcon, FileUploadIcon, XIcon, ShippingIcon,
+    ChevronIcon, StarIcon, FileUploadIcon, XIcon, ShippingIcon, CheckmarkIcon,
     MapPinIcon, PersonIcon, ClipboardCopyIcon, RevisionsIcon,
     EnvelopeIcon, RotateIcon, ShieldIcon, EyeOpenIcon, ViewInRoomIcon, ArrowIcon,
   } = icons
@@ -327,6 +336,11 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   /** The frame drawn: the shopper's, or the display frame until they choose */
   const frameKey = chosenFrameKey ?? UNCHOSEN_DISPLAY_FRAME
   const [frameError, setFrameError] = useState(false)
+  // The sticky-preview template: the finish, and the brushstrokes upgrade (canvas print only)
+  const [finish, setFinish] = useState<Finish>('canvas')
+  const [upgradePicked, setUpgradePicked] = useState(false)
+  const selectedFinish = FINISHES.find(f => f.key === finish) ?? FINISHES[0]
+  const upgradeOn = stickyPreview && finish === 'canvas' && upgradePicked
   const frameStepRef = useRef<HTMLDivElement>(null)
   const chooseFrame = (key: string) => { setFrameKey(key); setFrameError(false) }
   const [sizeKey, setSizeKey]     = useState<string>('XS')
@@ -385,11 +399,13 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const selectedSize  = SIZES.find(s => s.key === sizeKey) ?? SIZES[0]
   const selectedFrame = frameColors.find(f => f.key === frameKey) ?? frameColors[0]
   // Until a frame is chosen the price is the canvas alone (No Frame)
+  // (below currentPrice: bagPrice adds the upgrade — the subtotal and the bag carry it, the price by the name doesn't, as on the live site)
   const priced        = stickyPreview ? PRICED_SIZES[selectedSize.key] : undefined
   /** What a frame adds at this size (the sticky-preview template) */
   const frameUpcharge = priced ? priced.framed - priced.noFrame : 0
   const framed        = !!chosenFrameKey && !selectedFrame.none
-  const currentPrice  = (priced ? (framed ? priced.framed : priced.noFrame) : selectedSize.priceInCents) + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
+  const currentPrice  = (priced ? (framed ? priced.framed : priced.noFrame) + selectedFinish.priceInCents : selectedSize.priceInCents) + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
+  const bagPrice      = currentPrice + (upgradeOn ? BRUSHSTROKES_UPGRADE.priceInCents : 0)
 
   // ── View in Room (no live preview) ─────────────────────────────────────────
   // No live preview here: a sample artwork hangs on the wall, in the frame color
@@ -525,6 +541,8 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     const l1 = line1.trim()
     const l2 = line2.trim()
     const selectedOptions = [
+      ...(stickyPreview ? [{ label: 'Finish', value: selectedFinish.title }] : []),
+      ...(upgradeOn ? [{ label: 'Upgrade', value: BRUSHSTROKES_UPGRADE.title }] : []),
       { label: 'Frame', value: selectedFrame.label },
       { label: 'Size', value: selectedSize.key },
       ...(l1 ? [{ label: 'First Line', value: l1 }] : []),
@@ -545,7 +563,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     addItem({
       id: `${product.id}-${frameKey}-${sizeKey}-${Date.now()}`,
       name: product.name,
-      price: currentPrice,
+      price: bagPrice,
       originalPrice: undefined,
       image,
       isPersonalized: l1.length > 0 || l2.length > 0,
@@ -635,6 +653,31 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         <div className={pdp.productHeader}>{info}{notice}</div>
       )
       })()}
+
+      {/* Finish (the sticky-preview template) — the hand-painted one priced above the print */}
+      {stickyPreview && (
+        <div className={styles.step}>
+          <p className={styles.stepLabel} id="lal-finish">Choose your finish</p>
+          <div className={styles.photoModeRow} role="radiogroup" aria-labelledby="lal-finish">
+            {FINISHES.map(f => {
+              const isSel = f.key === finish
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSel}
+                  className={`${styles.photoModeTile} ${styles.finishTile} ${isSel ? styles.photoModeTileActive : ''}`}
+                  onClick={() => setFinish(f.key)}
+                >
+                  <span className={styles.photoModeTitle}>{f.title}</span>
+                  {!!f.priceInCents && <span className={styles.finishPrice}>+{formatPrice(f.priceInCents)}</span>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Number of photos — priced apart: one photo, or several painted together */}
       {askPhotoCount && (
@@ -815,6 +858,28 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         />
       </div>
 
+      {/* Brushstrokes upgrade (the sticky-preview template) — on the canvas print only;
+          the hand-painted finish already has it */}
+      {stickyPreview && finish === 'canvas' && (
+        <div className={styles.upgradeBlock}>
+          <p className={styles.stepLabel} id="lal-upgrade">Upgrade to hand-painted brushstrokes?</p>
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={upgradePicked}
+            aria-describedby="lal-upgrade"
+            className={`${styles.upgradeCard} ${upgradePicked ? styles.upgradeCardOn : ''}`}
+            onClick={() => setUpgradePicked(on => !on)}
+          >
+            <span className={styles.upgradeCopy}>
+              <span className={styles.photoModeTitle}>{BRUSHSTROKES_UPGRADE.title}</span>
+              <span className={styles.upgradePrice}>{formatPrice(BRUSHSTROKES_UPGRADE.priceInCents)}</span>
+            </span>
+            <span className={styles.upgradeCheck} aria-hidden="true">{upgradePicked && <CheckmarkIcon size={16} />}</span>
+          </button>
+        </div>
+      )}
+
       {/* Nested Items — companion products, directly above the Subtotal
           (spaced off the last field so its title reads as a new section) */}
       <div className={nestedItems.length > 0 ? styles.nestedBlock : undefined}>
@@ -824,7 +889,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       {/* Subtotal + CTA */}
       <div className={styles.subtotalRow}>
         <span className={styles.subtotalLabel}>Subtotal:</span>
-        <span className={styles.subtotalValue}>{formatPrice(currentPrice + nested.nestedTotal)}</span>
+        <span className={styles.subtotalValue}>{formatPrice(bagPrice + nested.nestedTotal)}</span>
       </div>
       <button
         type="button"
