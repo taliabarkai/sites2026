@@ -450,6 +450,8 @@ export default function CustomerFeedbackClient({
   // show a two-item one (which puts a divider between the two products).
   const products = getBrandProducts(brand).slice(0, brand === 'oal' ? 1 : 2)
   const brandName = getBrandMeta(brand).label
+  // Form copy writes the brand as its wordmark: theo grace is all lowercase
+  const brandWordmark = brand === 'tgr' ? 'theo grace' : brandName
 
   // Reward copy, all derived from the brand's percentage
   const discountPercent = DISCOUNT_PERCENT[brand]
@@ -524,11 +526,11 @@ export default function CustomerFeedbackClient({
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    // Every field is mandatory
+    // Every field is mandatory except photos; consent is needed once photos are attached
     const complete = score !== null && products.every((product) => {
       const answers = feedbackFor(product.id)
       return answers.rating > 0 && answers.recommend !== null && answers.review.trim() !== ''
-        && answers.photos.length > 0 && answers.photoConsent
+        && (answers.photos.length === 0 || answers.photoConsent)
     })
     if (!complete) {
       setShowErrors(true)
@@ -710,11 +712,13 @@ export default function CustomerFeedbackClient({
                     const photosId = `cf-product-${product.id}-photos`
                     const photosErrorId = `${photosId}-error`
                     const tooManyPhotos = photoErrors[product.id] ?? false
-                    const photoError = tooManyPhotos || (showErrors && answers.photos.length === 0)
+                    // Photos are optional — the only photo error is picking too many
+                    const photoError = tooManyPhotos
                     const ratingError = showErrors && answers.rating === 0
                     const recommendError = showErrors && answers.recommend === null
                     const reviewError = showErrors && answers.review.trim() === ''
-                    const consentError = showErrors && !answers.photoConsent
+                    // Consent is only needed once photos are attached
+                    const consentError = showErrors && answers.photos.length > 0 && !answers.photoConsent
                     const ratingErrorId = `cf-product-${product.id}-rating-error`
                     const recommendErrorId = `${recommendId}-error`
                     const reviewErrorId = `${reviewId}-error`
@@ -773,7 +777,7 @@ export default function CustomerFeedbackClient({
 
                         <div className={styles.fieldGroup}>
                           <label htmlFor={reviewId} className={styles.fieldLabel}>
-                            We&apos;d love to hear about your experience with {brandName}. Tell us
+                            We&apos;d love to hear about your experience with {brandWordmark}. Tell us
                             what you loved, how it fits, how it looks in real life, or anything
                             you think the other customers would find helpful.
                           </label>
@@ -853,10 +857,8 @@ export default function CustomerFeedbackClient({
                           )}
 
                           {photoError && (
-                            <FieldError id={photosErrorId} announce={tooManyPhotos}>
-                              {tooManyPhotos
-                                ? `You can upload a maximum of ${MAX_PHOTOS} images`
-                                : `Please upload your photos (maximum of ${MAX_PHOTOS} images)`}
+                            <FieldError id={photosErrorId} announce>
+                              You can upload a maximum of {MAX_PHOTOS} images
                             </FieldError>
                           )}
 
@@ -870,7 +872,7 @@ export default function CustomerFeedbackClient({
                             className={styles.consent}
                             onClick={() => updateProduct(product.id, { photoConsent: !answers.photoConsent })}
                           >
-                            <span className={`${styles.consentBox} ${consentError ? styles.consentBoxInvalid : ''}`} aria-hidden="true">
+                            <span className={styles.consentBox} aria-hidden="true">
                               {answers.photoConsent ? (
                                 <span className={styles.consentChecked}>
                                   <CheckmarkIcon size={12} />
@@ -880,8 +882,7 @@ export default function CustomerFeedbackClient({
                               )}
                             </span>
                             <span className={styles.consentLabel}>
-                              I agree to let {brandName} use the photos I upload on this website
-                              and in marketing materials.
+                              I agree to let {brandWordmark} use the photos I upload on this website.
                             </span>
                           </button>
                           {consentError && (

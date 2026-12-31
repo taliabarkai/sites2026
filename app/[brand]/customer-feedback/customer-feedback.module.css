@@ -610,11 +610,8 @@
   border-color: var(--colors-error);
 }
 
-/* No border to turn red here — the checkbox icon itself takes the color. The
-   stars keep their normal color in error; only their message is red. */
-.consentBoxInvalid {
-  color: var(--colors-error);
-}
+/* The checkbox and the stars keep their normal color in error; only their
+   message is red. */
 
 .fieldError {
   margin: 0;
