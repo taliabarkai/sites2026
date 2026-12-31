@@ -808,6 +808,7 @@ export default function CustomerFeedbackClient({
                             type="file"
                             accept="image/*"
                             multiple
+                            disabled={answers.photos.length >= MAX_PHOTOS}
                             className={styles.uploadInput}
                             aria-invalid={photoError || undefined}
                             aria-describedby={photoError ? photosErrorId : undefined}
@@ -826,11 +827,12 @@ export default function CustomerFeedbackClient({
                               </span>
                               <span className={styles.uploadCopy}>
                                 <span className={styles.uploadCta}>Upload your photos</span>
-                                <span className={styles.hint}>Select images from your device</span>
+                                <span className={styles.hint}>Select up to {MAX_PHOTOS} images from your device</span>
                               </span>
                             </label>
                           ) : (
-                            /* With photos — thumbnails, then a square tile to add more.
+                            /* With photos — thumbnails, then a square tile to add more,
+                               hidden once MAX_PHOTOS are attached.
                                Removing the last photo restores the box above. */
                             <ul className={styles.thumbs}>
                               {answers.photos.map((photo) => (
@@ -847,12 +849,14 @@ export default function CustomerFeedbackClient({
                                   </button>
                                 </li>
                               ))}
-                              <li>
-                                <label className={`${styles.thumbAdd} ${photoError ? styles.fieldInvalid : ''}`} htmlFor={photosId}>
-                                  <FileUploadIcon size={24} />
-                                  <span className={styles.srOnly}>Add another photo</span>
-                                </label>
-                              </li>
+                              {answers.photos.length < MAX_PHOTOS && (
+                                <li>
+                                  <label className={`${styles.thumbAdd} ${photoError ? styles.fieldInvalid : ''}`} htmlFor={photosId}>
+                                    <FileUploadIcon size={24} />
+                                    <span className={styles.srOnly}>Add another photo</span>
+                                  </label>
+                                </li>
+                              )}
                             </ul>
                           )}
 

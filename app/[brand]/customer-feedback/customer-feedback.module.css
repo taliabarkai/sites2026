@@ -342,13 +342,13 @@
 /* Remove control — X in a white circle, overlapping the top-right corner */
 .thumbRemove {
   position: absolute;
-  top: calc(-1 * var(--spacing-xxxs));
-  right: calc(-1 * var(--spacing-xxxs));
+  top: calc(-1 * var(--spacing-xxs));
+  right: calc(-1 * var(--spacing-xxs));
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--spacing-md);
-  height: var(--spacing-md);
+  width: calc(var(--spacing-sm) + var(--spacing-xxxs));
+  height: calc(var(--spacing-sm) + var(--spacing-xxxs));
   padding: 0;
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-full);
