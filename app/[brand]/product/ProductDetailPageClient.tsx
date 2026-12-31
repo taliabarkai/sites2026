@@ -2709,6 +2709,15 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
       el.style.transform = overlap < 0 ? `translateY(${overlap}px)` : ''
     }
     update()
+    // The header sliding in or away (the sticky-preview template): the gallery follows its edge
+    const siteHeader = document.querySelector('header')
+    let following = 0
+    const follow = () => { update(); following = requestAnimationFrame(follow) }
+    const startFollow = (e: Event) => { if (e.target === siteHeader && !following) following = requestAnimationFrame(follow) }
+    const stopFollow = (e: Event) => { if (e.target !== siteHeader) return; cancelAnimationFrame(following); following = 0; update() }
+    siteHeader?.addEventListener('transitionrun', startFollow)
+    siteHeader?.addEventListener('transitionend', stopFollow)
+    siteHeader?.addEventListener('transitioncancel', stopFollow)
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     // The keyboard opening and closing, and the gallery's own height changing
@@ -2724,6 +2733,10 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
       vv?.removeEventListener('resize', update)
       vv?.removeEventListener('scroll', update)
       ro.disconnect()
+      cancelAnimationFrame(following)
+      siteHeader?.removeEventListener('transitionrun', startFollow)
+      siteHeader?.removeEventListener('transitionend', stopFollow)
+      siteHeader?.removeEventListener('transitioncancel', stopFollow)
       el.style.top = ''
       el.style.transform = ''
       document.documentElement.style.scrollPaddingTop = ''

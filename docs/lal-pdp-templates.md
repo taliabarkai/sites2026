@@ -25,7 +25,7 @@ On `/lal/product/3`. The page as it was stays at `/lal/product/3a` for compariso
 |---|---|---|
 | Mobile order | Gallery, then breadcrumbs, name, price, reviews | Breadcrumbs, name, price, reviews, then the gallery |
 | Mobile gallery | Scrolls away | Sticks at the top while the form scrolls under it; leaves with the main button |
-| Header | Sticky | Scrolls away at every width |
+| Header | Sticky | Scrolls away at every width; slides back in once the shopper has scrolled up about a screen and a half, and leaves again on any scroll down |
 | Topline (promo bar) | None | Sticky by default; the header's Topline switch sets it to scroll away or off (`?topline=show`, `?topline=hide`) |
 | Desktop | Gallery and form side by side | The same; both hold just under the sticky topline |
 | Frame on load | Black | None picked; the preview is shown in a white frame, as the product photos are |
@@ -47,10 +47,10 @@ every product where we transform the photo: oil painting, watercolor and sketch.
 | 1a | Sticky preview on mobile | Done: the gallery sticks under the topline. |
 | 1b | The image gets smaller as the customer scrolls down | Not started. |
 | 1c | A button on the image opens a popup with the large image | Not started. |
-| 1d | Header not sticky scrolling down, only scrolling up | Open: the template has the header scroll away and the topline stick. Reveal-on-scroll-up exists on category pages if we want it here too. |
+| 1d | Header not sticky scrolling down, only scrolling up | Done: it slides back in after a sustained scroll up, not on the first nudge (`LATE_REVEAL_SCREENS` in `Header.tsx`). |
 | 2 | Photo upload area: button, copy, look | Not started. Needs the agreed copy and layout. |
 | 3a | No frame selected on load | Done. |
-| 3b | Until they choose, the preview shows the painting without a frame, maybe with a note | Different: it is shown in a white frame, with a note under the swatches. To decide with the coworker. |
+| 3b | Until they choose, the preview shows the painting without a frame, maybe with a note | Decided otherwise: always shown in a frame (white) to encourage the upgrade from No Frame, with a note under the swatches. |
 | 3c | A frame or No Frame must be chosen before adding to the bag | Done: an error on the frame field, scrolled into view. From the preview popup the button reads Choose a Frame. |
 | 3d | The preview changes to match the choice | Done, once a preview exists. |
 | 3e | The price updates with the frame | Done, placeholder prices. |

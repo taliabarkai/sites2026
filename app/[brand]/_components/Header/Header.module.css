@@ -919,3 +919,22 @@
     display: none;
   }
 }
+
+/* The sticky-preview template (LAL): the header is parked above the screen by
+   all of it but the sticky topline (measured in Header.tsx), and slides back
+   in — its bar and the topline, not the announcement — once the shopper has
+   scrolled up for a while */
+.wrapperRevealLate.wrapperRevealLate {
+  position: sticky;
+  top: calc(var(--header-hidden-offset, 0px) * -1);
+  transform: none;
+  transition: top var(--transition-base);
+}
+
+.wrapperRevealLateShown.wrapperRevealLateShown {
+  top: calc(var(--header-topline-height, 0px) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapperRevealLate.wrapperRevealLate { transition: none; }
+}

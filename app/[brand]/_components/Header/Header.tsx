@@ -97,6 +97,11 @@ export interface HeaderProps {
   showStateToggle?: boolean
 }
 
+/** The sticky-preview template's header: how far up the shopper scrolls, in screens, before it slides back in */
+const LATE_REVEAL_SCREENS = 1.5
+/** …and scroll steps smaller than this (px) are ignored */
+const LATE_REVEAL_JITTER = 6
+
 export function Header({
   variant = 'white',
   brand,
@@ -191,7 +196,8 @@ export function Header({
     const header = headerRef.current
     const promo = promoRef.current
     const root = document.documentElement
-    if (!promoSticky || !header || !promo) return
+    // (the sticky-preview template publishes these itself, below)
+    if (!promoSticky || isStickyPreviewPdp || !header || !promo) return
     const sync = () => {
       header.style.setProperty('--header-promo-offset', `${header.offsetHeight - promo.offsetHeight}px`)
       root.style.setProperty('--promo-sticky-height', `${promo.offsetHeight}px`)
@@ -205,10 +211,50 @@ export function Header({
       header.style.removeProperty('--header-promo-offset')
       root.style.removeProperty('--promo-sticky-height')
     }
-  }, [promoSticky])
+  }, [promoSticky, isStickyPreviewPdp])
+  // The sticky-preview template: the header scrolls away, and slides back in
+  // only once the shopper has kept scrolling up for a while — not on the first
+  // upward nudge. Any scroll down sends it away again.
+  const [lateShown, setLateShown] = useState(false)
+  useEffect(() => {
+    if (!isStickyPreviewPdp) return
+    let lastY = window.scrollY
+    let up = 0
+    const onScroll = () => {
+      const y = window.scrollY
+      const d = y - lastY
+      if (Math.abs(d) < LATE_REVEAL_JITTER) return
+      lastY = y
+      if (d > 0) { up = 0; setLateShown(false); return }
+      up -= d
+      if (up >= window.innerHeight * LATE_REVEAL_SCREENS) setLateShown(true)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [isStickyPreviewPdp])
+  // …parked above the screen by all of it but the sticky topline; what shows is
+  // published for the page's sticky gallery and columns
+  useEffect(() => {
+    const header = headerRef.current
+    const root = document.documentElement
+    if (!isStickyPreviewPdp || !header) return
+    const sync = () => {
+      const promoHeight = promoSticky ? promoRef.current?.offsetHeight ?? 0 : 0
+      header.style.setProperty('--header-hidden-offset', `${header.offsetHeight - promoHeight}px`)
+      root.style.setProperty('--promo-sticky-height', `${lateShown ? header.offsetHeight - (toplineRef.current?.offsetHeight ?? 0) : promoHeight}px`)
+    }
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      header.style.removeProperty('--header-hidden-offset')
+      root.style.removeProperty('--promo-sticky-height')
+    }
+  }, [isStickyPreviewPdp, promoSticky, lateShown])
   const wrapperClass = `${revealOnScrollUp
     ? `${styles.wrapperReveal} ${headerHidden ? styles.wrapperHidden : ''}`
-    : sticky ? styles.wrapper : styles.wrapperStatic} ${scrollsAwayOnMobile ? styles.wrapperScrollsOnMobile : ''} ${scrollsAway && !promoSticky ? styles.wrapperScrolls : ''} ${promoSticky ? styles.wrapperPromoSticky : ''}`
+    : sticky ? styles.wrapper : styles.wrapperStatic} ${scrollsAwayOnMobile ? styles.wrapperScrollsOnMobile : ''} ${isStickyPreviewPdp ? `${styles.wrapperRevealLate} ${lateShown ? styles.wrapperRevealLateShown : ''}` : `${scrollsAway && !promoSticky ? styles.wrapperScrolls : ''} ${promoSticky ? styles.wrapperPromoSticky : ''}`}`
 
   /* Demo-only controls, on the two pages a phase actually changes. Rendered in
      both slots and switched by media query: the bar has room for them on

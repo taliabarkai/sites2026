@@ -25,6 +25,12 @@
   .pageHeaderScrolls .lalGallery {
     top: var(--sticky-top);
   }
+
+  /* …and they ease with the header when it slides back in (the sticky-preview template) */
+  .pageHeaderScrolls .lalGallery,
+  .pageHeaderScrolls .formPanel {
+    transition: top var(--transition-base);
+  }
 }
 
 /* ── Mobile swipeable gallery ─────────────────────────────────────────────── */
