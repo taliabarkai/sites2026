@@ -1,7 +1,7 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { TOPLINE_PARAM, TOPLINE_MODES, readToplineMode } from '../../_config/demoParams'
+import { TOPLINE_PARAM, TOPLINE_MODES, readToplineMode, type ToplineMode } from '../../_config/demoParams'
 import { Dropdown } from './CartSizeToggle'
 import styles from './Header.module.css'
 
@@ -10,11 +10,11 @@ import styles from './Header.module.css'
  * under the header — scrolling away, sticky at the top of the screen, or
  * hidden (`?topline=sticky`, `?topline=hide`).
  */
-export function ToplineToggle({ className }: { className?: string }) {
+export function ToplineToggle({ className, defaultMode }: { className?: string; /** The mode with nothing on the URL */ defaultMode?: ToplineMode }) {
   const router       = useRouter()
   const pathname     = usePathname()
   const searchParams = useSearchParams()
-  const mode         = readToplineMode(searchParams)
+  const mode         = readToplineMode(searchParams, defaultMode)
 
   /** Rewrites only this key; anything else on the URL survives. */
   const select = (value: string) => {

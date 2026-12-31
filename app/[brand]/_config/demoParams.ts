@@ -339,9 +339,9 @@ export const TOPLINE_MODES = [
 ] as const
 export type ToplineMode = (typeof TOPLINE_MODES)[number]['value']
 
-export function readToplineMode(params: ReadableParams): ToplineMode {
+export function readToplineMode(params: ReadableParams, fallback: ToplineMode = 'show'): ToplineMode {
   const raw = params.get(TOPLINE_PARAM)
-  return TOPLINE_MODES.find((m) => m.value === raw)?.value ?? 'show'
+  return TOPLINE_MODES.find((m) => m.value === raw)?.value ?? fallback
 }
 
 /**

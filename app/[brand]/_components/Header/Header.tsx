@@ -35,6 +35,7 @@ import { readShippingBar } from '../ShippingOptions'
 import { UspStripToggle } from './UspStripToggle'
 import { ArVersionToggle } from './ArVersionToggle'
 import { MUSIC_MEMORIES_PRODUCT_IDS, SHOW_AR_VERSION_TOGGLE } from '../../_config/viewInRoomDemo'
+import { isStickyPreviewProduct } from '../../_config/lalPdpTemplates'
 import { FlowControls } from '../FloatingCart/FlowControls'
 import { Topline, type ToplineProps } from '../Topline'
 import { getBrandFromPathname, getBrandHomePath, resolveBrand, type BrandKey } from '../../_config/brands'
@@ -171,10 +172,14 @@ export function Header({
   const scrollsAwayOnMobile = brandSegment !== 'oal' && flowPage?.flow === 'custom'
   // The final flows (V1–V3): not sticky at any width, on any theme — on mobile
   // the sticky gallery or the preview dock takes the top
-  const scrollsAway = isFinalFlow(flowPage?.flow)
+  // LAL's sticky-preview template (/lal/product/3): the same — the topline is what sticks, not the header
+  const stickyPreviewMatch = /\/product\/(\d+)\/?$/.exec(pathname)
+  const isStickyPreviewPdp = !!stickyPreviewMatch && isStickyPreviewProduct(brandSegment, Number(stickyPreviewMatch[1]))
+  const scrollsAway = isFinalFlow(flowPage?.flow) || isStickyPreviewPdp
   // …and their promo bar under the header: the promo message in the theme's
   // promo colors, shown or hidden (the header's Topline toggle)
-  const toplineMode = scrollsAway ? readToplineMode(searchParams) : 'hide'
+  // (the sticky-preview template: sticky unless switched)
+  const toplineMode = scrollsAway ? readToplineMode(searchParams, isStickyPreviewPdp ? 'sticky' : 'show') : 'hide'
   const promoBarShown = toplineMode !== 'hide'
   // Sticky: the header sticks parked above the screen so only the promo bar
   // stays in view; the page's sticky gallery (it lands under the header's
@@ -231,7 +236,7 @@ export function Header({
   const isViewInRoomPdp = brandSegment === 'lal' && !!productIdMatch && MUSIC_MEMORIES_PRODUCT_IDS.has(Number(productIdMatch[1]))
   // The floating cart carries its own Cart note toggle; the header keeps one only on the bag page
   const showCartNoteToggle = isCartPage && items.some(it => it.cartNote)
-  const demoControls = isCheckout || isCartPage || showTrackOrderToggle || isNestedDrawerDemo || pdpTemplate || showCartNoteToggle || isFreePreviewPdp || isViewInRoomPdp || flowPage ? (
+  const demoControls = isCheckout || isCartPage || showTrackOrderToggle || isNestedDrawerDemo || pdpTemplate || showCartNoteToggle || isFreePreviewPdp || isViewInRoomPdp || flowPage || isStickyPreviewPdp ? (
     <>
       {/* V2 (mobile), first: how the shopper switches between their personalization and the photos */}
       {flowPage?.flow === 'v2' && <GallerySwitchToggle className={`${styles.cartSizeToggle} ${styles.mobileOnlyControl}`} />}
@@ -253,6 +258,7 @@ export function Header({
       {/* The final flows on LAL: Music Memories' options in tabs or one form */}
       {brandSegment === 'lal' && isFinalFlow(flowPage?.flow) && <StepsLayoutToggle className={styles.cartSizeToggle} />}
       {isFinalFlow(flowPage?.flow) && <ToplineToggle className={styles.cartSizeToggle} />}
+      {isStickyPreviewPdp && <ToplineToggle defaultMode="sticky" className={styles.cartSizeToggle} />}
       {isFreePreviewPdp && <UspStripToggle className={styles.cartSizeToggle} />}
       {isViewInRoomPdp && SHOW_AR_VERSION_TOGGLE && <ArVersionToggle className={styles.cartSizeToggle} />}
       {showCartNoteToggle && <CartNoteToggle className={styles.cartSizeToggle} />}

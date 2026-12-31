@@ -1,0 +1,59 @@
+# Lime & Lou PDP templates
+
+What a LAL product page can look like today, which products use each layout, and the plan for the new
+sticky-preview template. The list in code is `app/[brand]/_config/lalPdpTemplates.ts` — move a product
+to another template by changing its id set there.
+
+## Templates in use
+
+| Template | Products | Form component | What it does |
+|---|---|---|---|
+| **Music Memories** | 1, 16, 17, 19 | `MusicMemoriesCustomizer` | Song, artist, occasion, names; two steps (Personalize, Frame Options); a live preview drawn on the page; View in Room. Also the LAL product on the final flows (`/lal/product/final-flow/v1`, `v2`, `v3`, `poc`). |
+| **AI Preview** (Pop Your Memories) | 2 | `AIPreviewCustomizer` | Upload a photo and the page generates the pop-art preview. Draws its own gallery and layout. |
+| **Photo Canvas** | every other product (4–15, 18) | `LalCanvasCustomizer` | Upload a photo, frame, size, two text lines. Customize Now opens the preview popup; the saved preview joins the gallery. Black frame picked on load, one price per size. |
+| **Photo Canvas – Sticky Preview** (new) | 3 | `LalCanvasCustomizer` with `stickyPreview` | Photo Canvas plus the changes below. |
+
+Photo Canvas has three per-product variants, set by id: free preview by email (7: the strip in place of
+the revisions card, single or multiple photos, straight to the bag), size-only View in Room (5), and
+the nested items drawer (15).
+
+## The new template: Photo Canvas – Sticky Preview
+
+On `/lal/product/3`. The page as it was stays at `/lal/product/3a` for comparison.
+
+| | Photo Canvas | Sticky Preview |
+|---|---|---|
+| Mobile order | Gallery, then breadcrumbs, name, price, reviews | Breadcrumbs, name, price, reviews, then the gallery |
+| Mobile gallery | Scrolls away | Sticks at the top while the form scrolls under it; leaves with the main button |
+| Header | Sticky | Scrolls away at every width |
+| Topline (promo bar) | None | Sticky by default; the header's Topline switch sets it to scroll away or off (`?topline=show`, `?topline=hide`) |
+| Desktop | Gallery and form side by side | The same; both hold just under the sticky topline |
+| Frame on load | Black | None picked; the preview is shown in a white frame, as the product photos are |
+| Frames | Black, White, Walnut, Gold, No Frame | Black, White, Walnut, Light Wood, No Frame |
+| Price | Size only | Size plus frame |
+| Before Add to Bag | Photo required | Photo and a frame (or No Frame) required |
+
+Prices are placeholders (`PRICED_FRAME_COLORS` in `LalCanvasCustomizer.tsx`): No Frame +$0, White and
+Light Wood +$25, Black and Walnut +$35, the same at every size. The live site's frame price grows with
+the size, so these need the real table.
+
+To put another product on the template, add its id to `STICKY_PREVIEW_PRODUCT_IDS`. It is planned for
+every product where we transform the photo: oil painting, watercolor and sketch.
+
+## Coworker's requests, one by one
+
+| # | Request | Status |
+|---|---|---|
+| 1a | Sticky preview on mobile | Done: the gallery sticks under the topline. |
+| 1b | The image gets smaller as the customer scrolls down | Not started. |
+| 1c | A button on the image opens a popup with the large image | Not started. |
+| 1d | Header not sticky scrolling down, only scrolling up | Open: the template has the header scroll away and the topline stick. Reveal-on-scroll-up exists on category pages if we want it here too. |
+| 2 | Photo upload area: button, copy, look | Not started. Needs the agreed copy and layout. |
+| 3a | No frame selected on load | Done. |
+| 3b | Until they choose, the preview shows the painting without a frame, maybe with a note | Different: it is shown in a white frame, with a note under the swatches. To decide with the coworker. |
+| 3c | A frame or No Frame must be chosen before adding to the bag | Done: an error on the frame field, scrolled into view. From the preview popup the button reads Choose a Frame. |
+| 3d | The preview changes to match the choice | Done, once a preview exists. |
+| 3e | The price updates with the frame | Done, placeholder prices. |
+| 4a | Edit popup with Horizontal / Vertical | Not started. There is no Edit popup on this page yet. |
+| 4b | The preview follows the orientation | Not started. |
+| 4c | The orientation visible outside the popup, built into the add photo button | Not started. |

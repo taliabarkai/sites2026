@@ -1090,3 +1090,9 @@
         transparent calc(50% + 1px)),
       var(--colors-background);
 }
+
+/* The sticky-preview template (mobile): the header is drawn above the gallery,
+   so the revisions notice opens the form — a gap above it and below it */
+.noticeBelowGallery {
+  margin: var(--spacing-md) 0;
+}

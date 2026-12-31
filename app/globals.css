@@ -92,6 +92,7 @@ html {
   --frame-color-white:  #ffffff;
   --frame-color-walnut: #6b3a2a;
   --frame-color-gold:   #c9a84c;
+  --frame-color-lightwood: #d4a574;
 
   /* ── Delivery-guarantee green compared on /[brand]/shipping-options ──
      (shared, not brand-themed). Dark green is the theme token

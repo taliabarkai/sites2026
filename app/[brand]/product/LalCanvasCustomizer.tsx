@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import type { CartItem } from '../_context/CartContext'
 import type { ProductItem } from '../../../data/products'
@@ -66,10 +67,19 @@ interface LalCanvasCustomizerProps {
   viewInRoomRequest?: number
   /** View in Room's error message, for review (`/product/5/error/camera`): shown instead of opening AR */
   arProblem?: ArProblem
+  /**
+   * The sticky-preview template (docs/lal-pdp-templates.md): no frame is picked
+   * on load — the shopper must choose one, or No Frame, before adding to the
+   * bag — and the frame sets the price. Until they choose, the preview is
+   * shown in a white frame, as the product's own photos are.
+   */
+  stickyPreview?: boolean
+  /** Given an element, the header (breadcrumbs, name, price, reviews) is drawn there — above the gallery on mobile */
+  headerSlot?: HTMLElement | null
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
-interface FrameColor { key: string; label: string; color: string; hasBorder?: boolean; none?: boolean }
+interface FrameColor { key: string; label: string; color: string; hasBorder?: boolean; none?: boolean; /** Added to the size's price (the sticky-preview template) */ priceInCents?: number }
 
 const FRAME_COLORS: FrameColor[] = [
   { key: 'black',  label: 'Black',  color: 'var(--frame-color-black)'  },
@@ -80,6 +90,19 @@ const FRAME_COLORS: FrameColor[] = [
   { key: 'none',   label: 'No Frame', color: 'var(--colors-background)', hasBorder: true, none: true },
 ]
 
+// The sticky-preview template's frames, each with its price over the canvas alone:
+// No Frame the base, white and light wood less, black and walnut more.
+// Placeholder prices — set the real ones here.
+const PRICED_FRAME_COLORS: FrameColor[] = [
+  { key: 'black',     label: 'Black',      color: 'var(--frame-color-black)',     priceInCents: 3500 },
+  { key: 'white',     label: 'White',      color: 'var(--frame-color-white)',     priceInCents: 2500, hasBorder: true },
+  { key: 'walnut',    label: 'Walnut',     color: 'var(--frame-color-walnut)',    priceInCents: 3500 },
+  { key: 'lightwood', label: 'Light Wood', color: 'var(--frame-color-lightwood)', priceInCents: 2500 },
+  { key: 'none',      label: 'No Frame',   color: 'var(--colors-background)',     priceInCents: 0, hasBorder: true, none: true },
+]
+/** The frame the preview is shown in until the shopper picks one — the product photos' own */
+const UNCHOSEN_DISPLAY_FRAME = 'white'
+
 // Photoreal frame mockups used in the AI preview — the selected frame color
 // swaps this background and the artwork sits in the mockup's grey opening.
 // walnut → dark wood, gold → light wood (closest available tones).
@@ -88,6 +111,7 @@ const FRAME_IMAGES: Record<string, string> = {
   white:  '/images/lal/frame-colors/White.jpg',
   walnut: '/images/lal/frame-colors/DarkWood.jpg',
   gold:   '/images/lal/frame-colors/LightWood.jpg',
+  lightwood: '/images/lal/frame-colors/LightWood.jpg',
   none:   '/images/lal/frame-colors/NoFrame.jpg',
 }
 
@@ -263,7 +287,7 @@ async function composeFramedImage(opts: ComposeOpts): Promise<string> {
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
-export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, viewInRoomRequest = 0, arProblem }: LalCanvasCustomizerProps) {
+export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, viewInRoomRequest = 0, arProblem, stickyPreview = false, headerSlot }: LalCanvasCustomizerProps) {
   // Rating shown beside the price — same numbers the category card and the
   // PDP reviews section read from the product registry.
   const productRating = product.rating ?? 0
@@ -289,7 +313,14 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
 
   const [photoUrl, setPhotoUrl]   = useState<string | null>(null)
   const [photoName, setPhotoName] = useState<string>('')
-  const [frameKey, setFrameKey]   = useState<string>('black')
+  const frameColors = stickyPreview ? PRICED_FRAME_COLORS : FRAME_COLORS
+  // The sticky-preview template: nothing picked on load (null)
+  const [chosenFrameKey, setFrameKey] = useState<string | null>(stickyPreview ? null : 'black')
+  /** The frame drawn: the shopper's, or the display frame until they choose */
+  const frameKey = chosenFrameKey ?? UNCHOSEN_DISPLAY_FRAME
+  const [frameError, setFrameError] = useState(false)
+  const frameStepRef = useRef<HTMLDivElement>(null)
+  const chooseFrame = (key: string) => { setFrameKey(key); setFrameError(false) }
   const [sizeKey, setSizeKey]     = useState<string>('XS')
   const [line1, setLine1]         = useState('')
   const [line2, setLine2]         = useState('')
@@ -344,8 +375,10 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   }, [previewGenerated, photoUrl, frameKey, line1, line2, sizeKey])
 
   const selectedSize  = SIZES.find(s => s.key === sizeKey) ?? SIZES[0]
-  const selectedFrame = FRAME_COLORS.find(f => f.key === frameKey) ?? FRAME_COLORS[0]
-  const currentPrice  = selectedSize.priceInCents + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
+  const selectedFrame = frameColors.find(f => f.key === frameKey) ?? frameColors[0]
+  // Until a frame is chosen the price is the canvas alone (No Frame)
+  const framePrice    = chosenFrameKey ? selectedFrame.priceInCents ?? 0 : 0
+  const currentPrice  = selectedSize.priceInCents + framePrice + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
 
   // ── View in Room (no live preview) ─────────────────────────────────────────
   // No live preview here: a sample artwork hangs on the wall, in the frame color
@@ -373,7 +406,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     const p = new URLSearchParams(window.location.search)
     if (p.get('vir') !== '1') return
     const size = SIZES.find((s) => s.key === p.get('size')); if (size) setSizeKey(size.key)
-    const frame = FRAME_COLORS.find((f) => f.key === p.get('frame')); if (frame) setFrameKey(frame.key)
+    const frame = frameColors.find((f) => f.key === p.get('frame')); if (frame) setFrameKey(frame.key)
     setLine1(p.get('line1') ?? '')
     setLine2(p.get('line2') ?? '')
     setArFromQr(true)
@@ -420,7 +453,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   // In AR: every frame color, as #rrggbb (the 3D model and the iPhone file can't read CSS variables)
   const [arFrames, setArFrames] = useState<ArChoice[] | null>(null)
   useEffect(() => {
-    if (arArt) setArFrames(FRAME_COLORS.map((f) => ({ value: f.key, label: f.label, hex: frameHex(f.none ? 'white' : f.key), none: f.none })))
+    if (arArt) setArFrames(frameColors.map((f) => ({ value: f.key, label: f.label, hex: frameHex(f.none ? 'white' : f.key), none: f.none })))
   }, [arArt])
   const wallArt = { src: arArt ?? null, widthIn: arW, heightIn: arH, material: 'canvas' as const, edgeHex: arEdgeHex, frameless: frameKey === 'none' }
 
@@ -467,7 +500,17 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     setModalOpen(true)
   }
 
+  /** No frame chosen yet: say so on the frame field and bring it into view */
+  const askForFrame = () => {
+    setModalOpen(false)
+    setFrameError(true)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // After the popup has gone (it locks the page's scroll while open)
+    requestAnimationFrame(() => frameStepRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }))
+  }
+
   const handleAddToBag = async () => {
+    if (!chosenFrameKey) { askForFrame(); return }
     const l1 = line1.trim()
     const l2 = line2.trim()
     const selectedOptions = [
@@ -519,8 +562,10 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
 
   return (
     <section ref={sectionRef} className={pdp.formPanel} aria-label="Product options">
-      {/* Header */}
-      <div className={pdp.productHeader}>
+      {/* Header — given a slot (mobile, the sticky-preview template), drawn there, above the gallery */}
+      {(() => {
+      const info = (
+      <>
         <nav className={pdp.breadcrumb} aria-label="Breadcrumb">
           <ol className={pdp.breadcrumbList}>
             <li><Link href={`/${brand}`} className={pdp.breadcrumbLink}>Home</Link></li>
@@ -551,7 +596,10 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
             onClick={e => { e.preventDefault(); document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
           >{productReviewCount} Reviews</a>
         </div>
-
+      </>
+      )
+      const notice = (
+      <>
         {/* Unlimited Revisions info card — above the header divider
             (free-preview products show the preview strip in its place) */}
         {FREE_PREVIEW_PRODUCT_IDS.has(product.id) && uspStyle !== 'static' ? (
@@ -565,7 +613,17 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         ) : (
           <RevisionsNotice icon={<RevisionsGlyph size={24} />} />
         )}
-      </div>
+      </>
+      )
+      return headerSlot ? (
+        <>
+          {createPortal(<div className={pdp.productHeader}>{info}</div>, headerSlot)}
+          <div className={styles.noticeBelowGallery}>{notice}</div>
+        </>
+      ) : (
+        <div className={pdp.productHeader}>{info}{notice}</div>
+      )
+      })()}
 
       {/* Number of photos — priced apart: one photo, or several painted together */}
       {askPhotoCount && (
@@ -648,13 +706,16 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       </div>
 
       {/* Select frame */}
-      <div className={styles.step}>
-        <p className={styles.stepLabel}>
-          Select frame &ndash; <span className={styles.stepValue}>{selectedFrame.label}</span>
+      <div className={styles.step} ref={frameStepRef} role="group" aria-labelledby="lal-frame-label" aria-describedby={stickyPreview ? 'lal-frame-note' : undefined}>
+        <p className={styles.stepLabel} id="lal-frame-label">
+          Select frame
+          {chosenFrameKey && <> &ndash; <span className={styles.stepValue}>{selectedFrame.label}</span></>}
+          {/* The sticky-preview template: what the pick adds to the price */}
+          {stickyPreview && chosenFrameKey && !!selectedFrame.priceInCents && <span className={styles.stepValue}> (+{formatPrice(selectedFrame.priceInCents)})</span>}
         </p>
         <div className={styles.frameSwatchRow}>
-          {FRAME_COLORS.map(f => {
-            const isSel = f.key === frameKey
+          {frameColors.map(f => {
+            const isSel = f.key === chosenFrameKey
             return (
               <button
                 key={f.key}
@@ -662,7 +723,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
                 className={`${styles.frameSwatch} ${isSel ? styles.frameSwatchActive : ''}`}
                 aria-pressed={isSel}
                 aria-label={f.label}
-                onClick={() => setFrameKey(f.key)}
+                onClick={() => chooseFrame(f.key)}
               >
                 <span
                   className={`${styles.frameSwatchCircle} ${f.hasBorder ? styles.frameSwatchCircleBordered : ''} ${f.none ? styles.frameSwatchCircleNone : ''}`}
@@ -673,6 +734,14 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
             )
           })}
         </div>
+        {stickyPreview && (
+          frameError
+            ? <p className={styles.fieldError} id="lal-frame-note" role="alert">Please choose a frame or No Frame to continue.</p>
+            : <p className={styles.photoModeHint} id="lal-frame-note">
+                {!chosenFrameKey ? 'Shown in a white frame. Choose a frame or No Frame – the price updates with your choice.'
+                  : selectedFrame.none ? 'Canvas only, no frame.' : `${selectedFrame.label} frame added.`}
+              </p>
+        )}
       </div>
 
       {/* Choose size */}
@@ -749,6 +818,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       <button
         type="button"
         className={styles.customizeBtn}
+        data-main-cta
         // Free-preview products skip the on-page preview (it arrives by email
         // in 24 hours), so the CTA adds straight to the bag
         onClick={previewGenerated || freePreview ? handleAddToBag : handleCustomize}
@@ -784,6 +854,8 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
           onClose={() => setModalOpen(false)}
           onAddToBag={handleAddToBag}
           onContinueShopping={handleContinueShopping}
+          // No frame chosen yet: the popup's button sends the shopper to the frames, keeping the preview
+          onChooseFrame={chosenFrameKey ? undefined : () => { setPreviewGenerated(true); askForFrame() }}
         />
       )}
 
@@ -971,11 +1043,13 @@ interface CanvasPreviewModalProps {
   onClose: () => void
   onAddToBag: () => void
   onContinueShopping: () => void
+  /** Set while no frame is chosen: the main button reads "Choose a Frame" and calls this */
+  onChooseFrame?: () => void
 }
 
 function CanvasPreviewModal({
   photoUrl, frameKey, line1, line2, icons, initialReady = false,
-  onClose, onAddToBag, onContinueShopping,
+  onClose, onAddToBag, onContinueShopping, onChooseFrame,
 }: CanvasPreviewModalProps) {
   const { XIcon, CheckmarkIcon } = icons
   const [phase, setPhase]       = useState<'loading' | 'ready'>(initialReady ? 'ready' : 'loading')
@@ -1181,8 +1255,8 @@ function CanvasPreviewModal({
         {/* Ready CTAs */}
         {isReady && (
           <>
-            <button type="button" className={styles.customizeBtn} onClick={onAddToBag}>
-              Add to Bag
+            <button type="button" className={styles.customizeBtn} onClick={onChooseFrame ?? onAddToBag}>
+              {onChooseFrame ? 'Choose a Frame' : 'Add to Bag'}
             </button>
             <button type="button" className={styles.continueLink} onClick={onContinueShopping}>
               Continue Shopping

@@ -51,6 +51,8 @@ import { useIsMobile } from '../_components/CustomizerPanel'
 import { StickyProductBar } from '../_components/StickyProductBar'
 import { ViewInRoomButton } from '../_components/ViewInRoom'
 import { MUSIC_MEMORIES_PRODUCT_IDS, SIZE_ONLY_AR_ART, readArVersion } from '../_config/viewInRoomDemo'
+// LAL's PDP templates and which products use each (docs/lal-pdp-templates.md)
+import { AI_PREVIEW_PRODUCT_IDS, isStickyPreviewProduct } from '../_config/lalPdpTemplates'
 import type { ArProblem } from '../_components/ViewInRoom'
 import { TranslationAdvisor } from '../_components/TranslationAdvisor'
 import type { TranslationAdvisorVariant } from '../_components/TranslationAdvisor'
@@ -71,8 +73,6 @@ import type { DiamondSetting, PersonalizeFields, PersonalizeFlow } from '../_con
 // LAL products that use the song-based Music Memories customizer
 // (Custom Canvas, Acrylic Wall Art, Metal Wall Art, Square Custom Canvas)
 
-// LAL products that use the AI-preview customizer (Pop Your Memories)
-const AI_PREVIEW_PRODUCT_IDS = new Set([2])
 import styles from './ProductDetailPage.module.css'
 import { Great_Vibes } from 'next/font/google'
 import { NecklacePreview, metalForMaterial } from '../_components/NecklacePreview'
@@ -2643,6 +2643,9 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   // Size-only View in Room (LAL, no live preview): the gallery's View in Room button opens it too
   const sizeOnlyAr = !template && brand === 'lal' && !!SIZE_ONLY_AR_ART[product.id]
   const galleryVir = isMusicMemories || sizeOnlyAr
+  // LAL's sticky-preview template (Watercolor Dream, 3): on mobile the info sits above the gallery,
+  // the gallery sticks under the sticky topline, and the header scrolls away. `/product/3a`: as it was
+  const stickyPreview = !template && !withoutTemplate && isStickyPreviewProduct(brand, product.id)
   const isMobile = useIsMobile()
   const isNarrow = useIsMobile('(max-width: 1023px)')
   // Every version leads with the product's own photo; the preview is pushed in
@@ -2656,9 +2659,9 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   // at (under 1024px) — tablets included — so it always sticks there
   // V2 (mobile): the product header above the gallery — not on the flows, which lead with the gallery
   // Final flow V2: the header above the gallery on mobile, Music Memories too
-  const headerAbove = isMobile && (isV2Flow(finalFlow)
+  const headerAbove = isMobile && (stickyPreview || (isV2Flow(finalFlow)
     ? !!template || isMusicMemories
-    : !finalPreview && !simpleFlow && placement === 'page')
+    : !finalPreview && !simpleFlow && placement === 'page'))
   const [headerSlot, setHeaderSlot] = useState<HTMLDivElement | null>(null)
   // The mobile gallery's box (it lands just under the site header when scrolled to)
   const mobileGalleryRef = useRef<HTMLDivElement>(null)
@@ -2675,7 +2678,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
     ? [...template.fields.filter((f) => f.type === 'text').map((f) => f.fieldId), ...(template.finalPreviewEntryFieldIds ?? [])]
     : [], [template])
   // Final flows V1 and V2: sticky on Music Memories too
-  const stickyGallery = previewDock ? false
+  const stickyGallery = stickyPreview ? isMobile
+    : previewDock ? false
     : finalPreview ? isNarrow && (!!template || isMusicMemories)
     : finalFlow ? isMobile && (!!template || isMusicMemories)
     : placement === 'page' && isMobile && !!template
@@ -2695,6 +2699,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
       // Memories' is its own CTA button
       const cta = document.querySelector('#buy-box [data-main-cta]')
         ?? document.querySelector('section[aria-label="Product options"] button[class*="ctaButton"]')
+        // …and the photo canvas's (the sticky-preview template)
+        ?? document.querySelector('section[aria-label="Product options"] [data-main-cta]')
       if (!cta) { el.style.transform = ''; return }
       // Once the button comes within the form's own gap of the gallery's bottom
       // edge, they scroll away together — keeping that gap between them
@@ -3030,7 +3036,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   }
 
   return (
-    <div className={`${styles.page} ${finalFlow ? styles.pageHeaderScrolls : ''}`}>
+    <div className={`${styles.page} ${finalFlow || stickyPreview ? styles.pageHeaderScrolls : ''}`}>
       <Header variant="white" brand={brand} navLinks={navLinks} topline={topline} />
 
       <main id="main-content">
@@ -3213,6 +3219,9 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
               onLivePreviewChange={setLivePreview}
               viewInRoomRequest={viewInRoomRequest}
               arProblem={arProblem}
+              stickyPreview={stickyPreview}
+              // Mobile: its header (breadcrumbs, name, price, reviews) goes above the gallery
+              headerSlot={headerAbove ? headerSlot : null}
             />
           ) : (
             <ProductForm
