@@ -29,13 +29,24 @@ On `/lal/product/3`. The page as it was stays at `/lal/product/3a` for compariso
 | Topline (promo bar) | None | Sticky by default; the header's Topline switch sets it to scroll away or off (`?topline=show`, `?topline=hide`) |
 | Desktop | Gallery and form side by side | The same; both hold just under the sticky topline |
 | Frame on load | Black | None picked; the preview is shown in a white frame, as the product photos are |
-| Frames | Black, White, Walnut, Gold, No Frame | Black, White, Walnut, Light Wood, No Frame |
+| Frames | Black, White, Walnut, Gold, No Frame | Black, Natural, Walnut, White, No Frame (the live site's names and order) |
 | Price | Size only | Size plus frame |
 | Before Add to Bag | Photo required | Photo and a frame (or No Frame) required |
 
-Prices are placeholders (`PRICED_FRAME_COLORS` in `LalCanvasCustomizer.tsx`): No Frame +$0, White and
-Light Wood +$25, Black and Walnut +$35, the same at every size. The live site's frame price grows with
-the size, so these need the real table.
+Prices (`PRICED_SIZES` in `LalCanvasCustomizer.tsx`) are the live Canvas print prices of Custom Oil
+Painting-Style Canvas – Beyond The Brush, read on 31 Dec 2026, before promo codes. All four frames cost
+the same; what a frame adds depends on the size.
+
+| Size | No Frame | Any frame | Frame adds |
+|---|---|---|---|
+| XS | $111 | $136 | $25 |
+| S | $121 | $176 | $55 |
+| M | $141 | $216 | $75 |
+| L | $176 | $271 | $95 |
+| XL | $286 | $326 | $40 |
+
+Not on the template yet: the finish choice (Hand-Painted Brushstrokes, +$40, a separate product page
+on the live site) and the brushstrokes upgrade checkbox (+$50).
 
 To put another product on the template, add its id to `STICKY_PREVIEW_PRODUCT_IDS`. It is planned for
 every product where we transform the photo: oil painting, watercolor and sketch.
@@ -53,7 +64,7 @@ every product where we transform the photo: oil painting, watercolor and sketch.
 | 3b | Until they choose, the preview shows the painting without a frame, maybe with a note | Decided otherwise: always shown in a frame (white) to encourage the upgrade from No Frame, with a note under the swatches. |
 | 3c | A frame or No Frame must be chosen before adding to the bag | Done: an error on the frame field, scrolled into view. From the preview popup the button reads Choose a Frame. |
 | 3d | The preview changes to match the choice | Done, once a preview exists. |
-| 3e | The price updates with the frame | Done, placeholder prices. |
+| 3e | The price updates with the frame | Done, with the live site's prices. |
 | 4a | Edit popup with Horizontal / Vertical | Not started. There is no Edit popup on this page yet. |
 | 4b | The preview follows the orientation | Not started. |
 | 4c | The orientation visible outside the popup, built into the add photo button | Not started. |

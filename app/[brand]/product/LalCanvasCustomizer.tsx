@@ -79,7 +79,7 @@ interface LalCanvasCustomizerProps {
 }
 
 // ─── Data ───────────────────────────────────────────────────────────────────
-interface FrameColor { key: string; label: string; color: string; hasBorder?: boolean; none?: boolean; /** Added to the size's price (the sticky-preview template) */ priceInCents?: number }
+interface FrameColor { key: string; label: string; color: string; hasBorder?: boolean; none?: boolean }
 
 const FRAME_COLORS: FrameColor[] = [
   { key: 'black',  label: 'Black',  color: 'var(--frame-color-black)'  },
@@ -90,16 +90,24 @@ const FRAME_COLORS: FrameColor[] = [
   { key: 'none',   label: 'No Frame', color: 'var(--colors-background)', hasBorder: true, none: true },
 ]
 
-// The sticky-preview template's frames, each with its price over the canvas alone:
-// No Frame the base, white and light wood less, black and walnut more.
-// Placeholder prices — set the real ones here.
+// The sticky-preview template's frames, named and ordered as on the live site.
+// Every frame costs the same; what it adds depends on the size (below).
 const PRICED_FRAME_COLORS: FrameColor[] = [
-  { key: 'black',     label: 'Black',      color: 'var(--frame-color-black)',     priceInCents: 3500 },
-  { key: 'white',     label: 'White',      color: 'var(--frame-color-white)',     priceInCents: 2500, hasBorder: true },
-  { key: 'walnut',    label: 'Walnut',     color: 'var(--frame-color-walnut)',    priceInCents: 3500 },
-  { key: 'lightwood', label: 'Light Wood', color: 'var(--frame-color-lightwood)', priceInCents: 2500 },
-  { key: 'none',      label: 'No Frame',   color: 'var(--colors-background)',     priceInCents: 0, hasBorder: true, none: true },
+  { key: 'black',     label: 'Black',    color: 'var(--frame-color-black)' },
+  { key: 'lightwood', label: 'Natural',  color: 'var(--frame-color-lightwood)' },
+  { key: 'walnut',    label: 'Walnut',   color: 'var(--frame-color-walnut)' },
+  { key: 'white',     label: 'White',    color: 'var(--frame-color-white)', hasBorder: true },
+  { key: 'none',      label: 'No Frame', color: 'var(--colors-background)', hasBorder: true, none: true },
 ]
+// …and its prices per size, in cents: the canvas alone, and with any frame.
+// From the live Canvas print PDP (Beyond The Brush), 31 Dec 2026, before promo codes.
+const PRICED_SIZES: Record<string, { noFrame: number; framed: number }> = {
+  XS: { noFrame: 11100, framed: 13600 },
+  S:  { noFrame: 12100, framed: 17600 },
+  M:  { noFrame: 14100, framed: 21600 },
+  L:  { noFrame: 17600, framed: 27100 },
+  XL: { noFrame: 28600, framed: 32600 },
+}
 /** The frame the preview is shown in until the shopper picks one — the product photos' own */
 const UNCHOSEN_DISPLAY_FRAME = 'white'
 
@@ -377,8 +385,11 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   const selectedSize  = SIZES.find(s => s.key === sizeKey) ?? SIZES[0]
   const selectedFrame = frameColors.find(f => f.key === frameKey) ?? frameColors[0]
   // Until a frame is chosen the price is the canvas alone (No Frame)
-  const framePrice    = chosenFrameKey ? selectedFrame.priceInCents ?? 0 : 0
-  const currentPrice  = selectedSize.priceInCents + framePrice + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
+  const priced        = stickyPreview ? PRICED_SIZES[selectedSize.key] : undefined
+  /** What a frame adds at this size (the sticky-preview template) */
+  const frameUpcharge = priced ? priced.framed - priced.noFrame : 0
+  const framed        = !!chosenFrameKey && !selectedFrame.none
+  const currentPrice  = (priced ? (framed ? priced.framed : priced.noFrame) : selectedSize.priceInCents) + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
 
   // ── View in Room (no live preview) ─────────────────────────────────────────
   // No live preview here: a sample artwork hangs on the wall, in the frame color
@@ -711,7 +722,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
           Select frame
           {chosenFrameKey && <> &ndash; <span className={styles.stepValue}>{selectedFrame.label}</span></>}
           {/* The sticky-preview template: what the pick adds to the price */}
-          {stickyPreview && chosenFrameKey && !!selectedFrame.priceInCents && <span className={styles.stepValue}> (+{formatPrice(selectedFrame.priceInCents)})</span>}
+          {stickyPreview && framed && <span className={styles.stepValue}> (+{formatPrice(frameUpcharge)})</span>}
         </p>
         <div className={styles.frameSwatchRow}>
           {frameColors.map(f => {
