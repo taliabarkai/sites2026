@@ -2720,14 +2720,20 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
       // It sticks with its top part above the edge — so the page under it
       // never jumps — and what's inside is scaled into the part still showing
       const full = el.offsetHeight
-      const maxHide = shrinks ? full * (1 - STICKY_PREVIEW_MIN_SCALE) : 0
+      // Shrunk, the image keeps a strip of the band's gray above and below it
+      const padMax = shrinks ? parseFloat(getComputedStyle(el).getPropertyValue('--gallery-pad-max')) || 0 : 0
+      const maxHide = shrinks ? Math.max(0, full * (1 - STICKY_PREVIEW_MIN_SCALE) - 2 * padMax) : 0
       const top = edge - maxHide
       el.style.top = `${top}px`
       const inner = shrinks ? el.firstElementChild as HTMLElement | null : null
       if (inner && full) {
         const hidden = Math.min(maxHide, Math.max(0, edge - (el.getBoundingClientRect().top - shift)))
         inner.style.transformOrigin = 'bottom center'
-        inner.style.transform = hidden ? `scale(${(full - hidden) / full})` : ''
+        // (the strips ease in over the first of the shrinking)
+        const pad = Math.min(padMax, hidden / 2)
+        inner.style.transform = hidden ? `translateY(${-pad}px) scale(${(full - hidden - 2 * pad) / full})` : ''
+        el.style.setProperty('--gallery-pad', `${pad}px`)
+        el.style.setProperty('--gallery-image', `${full - hidden - 2 * pad}px`)
         // Shrunk at all: the progress line under the image steps aside
         if (hidden) el.dataset.shrunk = 'true'; else delete el.dataset.shrunk
         // …and what the gallery draws over the image at its own size follows the part still showing

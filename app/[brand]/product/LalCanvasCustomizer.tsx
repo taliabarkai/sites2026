@@ -115,9 +115,10 @@ const PRICED_SIZES: Record<string, { noFrame: number; framed: number }> = {
 }
 // …and its finishes. Live prices, 31 Dec 2026: the hand-painted finish adds $40 at every size.
 type Finish = LalFinish
-const FINISHES: { key: Finish; title: string; priceInCents: number; image: string }[] = [
-  { key: 'canvas', title: 'Canvas Print',              priceInCents: 0,    image: '/images/lal/finish/canvas-print.png' },
-  { key: 'hand',   title: 'Hand-Painted Brushstrokes', priceInCents: 4000, image: '/images/lal/finish/hand-painted.png' },
+// Each finish is its own product on the live site, so each carries its own product name
+const FINISHES: { key: Finish; title: string; productName: string; priceInCents: number; image: string }[] = [
+  { key: 'canvas', title: 'Canvas Print',              productName: 'Printed Oil Painting Canvas',          priceInCents: 0,    image: '/images/lal/finish/canvas-print.png' },
+  { key: 'hand',   title: 'Hand-Painted Brushstrokes', productName: 'Hand-Embellished Oil Painting Canvas', priceInCents: 4000, image: '/images/lal/finish/hand-painted.png' },
 ]
 
 /** The frame the preview is shown in until the shopper picks one — the product photos' own */
@@ -493,6 +494,8 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   // The sticky-preview template: the finish
   const [finish, setFinish] = useState<Finish>('canvas')
   const selectedFinish = FINISHES.find(f => f.key === finish) ?? FINISHES[0]
+  // The sticky-preview template: the page's title (and the bag line) is the chosen finish's product name
+  const productName = stickyPreview ? selectedFinish.productName : product.name
   const frameStepRef = useRef<HTMLDivElement>(null)
   const chooseFrame = (key: string) => { setFrameKey(key); setFrameError(false) }
   const [sizeKey, setSizeKey]     = useState<string>('XS')
@@ -740,7 +743,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
 
     addItem({
       id: `${product.id}-${frameKey}-${sizeKey}-${Date.now()}`,
-      name: product.name,
+      name: productName,
       price: currentPrice,
       originalPrice: undefined,
       image,
@@ -819,17 +822,17 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         </nav>
 
         <div className={pdp.productTitlePriceGroup}>
-          <h1 className={pdp.productTitle}>{product.name}</h1>
+          <h1 className={pdp.productTitle}>{productName}</h1>
           <div className={pdp.priceRow}>
             <span className={pdp.priceCurrent} style={{ color: 'var(--colors-text)' }}>{formatPrice(currentPrice)}</span>
           </div>
         </div>
 
         <div className={pdp.ratingRow}>
-          <div className={pdp.stars} aria-label={`${productRating} out of 5 stars`}>
+          <div className={`${pdp.stars} ${stickyPreview ? pdp.starsCompact : ''}`} aria-label={`${productRating} out of 5 stars`}>
             {[1, 2, 3, 4, 5].map(i => (
               <span key={i} className={i <= filledStars ? pdp.starFilled : pdp.starEmpty}>
-                <StarIcon size={20} />
+                <StarIcon size={stickyPreview ? 16 : 20} />
               </span>
             ))}
           </div>

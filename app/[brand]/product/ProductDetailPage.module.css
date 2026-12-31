@@ -3123,12 +3123,12 @@
   position: absolute;
   left: var(--spacing-sm);
   right: var(--spacing-sm);
-  bottom: 0;
+  bottom: var(--gallery-pad, 0px);
   z-index: var(--z-raised);
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc((100vw - var(--gallery-hidden, 0px)) * 0.24);
+  height: calc(var(--gallery-image, 100vw) * 0.24);
   pointer-events: none;
 }
 
@@ -3149,9 +3149,21 @@
    band of the photos' own light gray, not on white sides */
 .mobileGalleryShrinks.mobileGallerySticky {
   background: var(--colors-surface-primary);
+  /* …with this much of it above and below the shrunk image (read by the page's script) */
+  --gallery-pad-max: var(--spacing-xs);
 }
 
 /* …and once it has shrunk at all, the progress line under the image is gone */
 .mobileGalleryShrinks[data-shrunk] {
   --carousel-progress-opacity: 0;
+}
+
+/* The sticky-preview template: smaller rating stars (16px, set on the icon),
+   a hairline apart, level with the rating's text */
+.starsCompact {
+  gap: var(--border-width);
+}
+
+.starsCompact > span {
+  display: inline-flex;
 }
