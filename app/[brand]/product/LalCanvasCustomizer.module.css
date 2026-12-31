@@ -1091,15 +1091,42 @@
       var(--colors-background);
 }
 
+/* The sticky-preview template: square swatches, their corners as the size
+   pills'; the selection ring follows them */
+.frameSwatchRowSquare .frameSwatchCircle {
+  border-radius: var(--radius-sm);
+}
+
+.frameSwatchRowSquare .frameSwatch {
+  /* 2px between the swatch and its selection ring */
+  padding: calc(var(--spacing-xxxs) / 2);
+  /* The swatch's corner, plus the gap and the ring around it */
+  border-radius: calc(var(--radius-sm) + var(--spacing-xxxs));
+}
+
+/* Hover: a thin line at the selection ring's distance from the swatch (the
+   round swatches' line sits outside the ring's own width, a wider gap) */
+.frameSwatchRowSquare .frameSwatch:not(.frameSwatchActive):hover {
+  box-shadow: none;
+}
+
+.frameSwatchRowSquare .frameSwatch:not(.frameSwatchActive):hover .frameSwatchCircle {
+  outline: var(--border-width) solid var(--colors-text);
+  outline-offset: calc(var(--spacing-xxxs) / 2);
+}
+
 /* The sticky-preview template (mobile): the header is drawn above the gallery,
    so the revisions notice opens the form — a gap above it and below it */
 .noticeBelowGallery {
   margin: var(--spacing-md) 0;
 }
 
-/* ─── The sticky-preview template: finish and brushstrokes upgrade ───────────── */
-/* A finish tile: its round swatch, then its name and what it adds */
+/* ─── The sticky-preview template: finish ────────────────────────────────────── */
+/* A finish tile: its round swatch, then its name */
 .finishImage {
+  /* 30px */
+  width: calc(var(--spacing-md) * 1.25);
+  height: calc(var(--spacing-md) * 1.25);
   border-radius: var(--radius-full);
   object-fit: cover;
 }
@@ -1110,68 +1137,140 @@
   gap: var(--spacing-xxxs);
 }
 
-.finishPrice,
-.upgradePrice {
-  color: var(--colors-text);
-  font-family:    var(--typography-rules-text2-font-family);
-  font-size:      var(--typography-rules-text2-font-size);
-  line-height:    var(--typography-rules-text2-line-height);
-  font-weight:    var(--typography-rules-text2-font-weight, 600);
-  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+/* ─── The sticky-preview template: numbered steps ────────────────────────────── */
+/* "1. Choose your finish", "2. Add photo"… — counted, so a step that isn't
+   shown leaves no gap in the numbers */
+.numberedSteps {
+  counter-reset: lal-step;
 }
 
-/* A new section after the fields, as the nested items are */
-.upgradeBlock {
+.numberedSteps .stepLabel::before {
+  counter-increment: lal-step;
+  content: counter(lal-step) ". ";
+}
+
+/* ─── The sticky-preview template: where the title sits on the photo ─────────── */
+.textPosition {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-lg);
+  gap: var(--spacing-xxs);
+  margin-top: var(--spacing-xs);
 }
 
-.upgradeCard {
+.textPositionLabel {
+  color: var(--colors-text-secondary);
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+}
+
+/* ─── The sticky-preview template: the size dropdown ─────────────────────────── */
+.sizeSelect {
+  position: relative;
+}
+
+.sizeSelectButton,
+.sizeSelectOption {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-sm);
   width: 100%;
-  padding: var(--spacing-sm);
+  min-height: var(--spacing-2xl);
+  padding: 0 var(--spacing-sm);
   background: var(--colors-background);
+  border: none;
+  color: var(--colors-text);
+  cursor: pointer;
+  text-align: left;
+  font-family:    var(--typography-rules-text1-font-family);
+  font-size:      var(--typography-rules-text1-font-size);
+  line-height:    var(--typography-rules-text1-line-height);
+  font-weight:    var(--typography-rules-text1-font-weight, normal);
+  letter-spacing: var(--typography-rules-text1-letter-spacing, normal);
+}
+
+.sizeSelectButton {
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-md);
-  color: var(--colors-text);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
 
-.upgradeCard:hover {
-  border-color: var(--form-field-border-color-hover, var(--colors-text));
-}
-
-.upgradeCardOn {
-  background: var(--colors-surface-primary);
+.sizeSelectButton:hover,
+.sizeSelectOpen .sizeSelectButton {
   border-color: var(--border-strong);
 }
 
-.upgradeCopy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxxs);
+.sizeSelectOpen .sizeSelectButton {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
-.upgradeCheck {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* The brand's chevron points right: turned down, and up while open */
+.sizeSelectChevron {
   flex-shrink: 0;
-  width: var(--spacing-md);
-  height: var(--spacing-md);
-  border: var(--border-width) solid var(--border-strong, var(--colors-text));
-  border-radius: var(--radius-full);
-  background: var(--colors-background);
-  color: var(--colors-text-inverse);
+  transform: rotate(90deg);
+  transition: transform var(--transition-fast);
 }
 
-.upgradeCardOn .upgradeCheck {
-  background: var(--colors-text);
+.sizeSelectOpen .sizeSelectChevron {
+  transform: rotate(-90deg);
+}
+
+.sizeSelectList {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--z-raised);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: var(--colors-background);
+  border: var(--border-width) solid var(--border-strong);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.sizeSelectList li + li {
+  border-top: var(--border-width) solid var(--border-color);
+}
+
+.sizeSelectOption:hover,
+.sizeSelectOptionActive {
+  background: var(--colors-surface-primary);
+}
+
+.sizeSelectOptionActive {
+  font-family: var(--typography-rules-text2-font-family);
+  font-weight: var(--typography-rules-text2-font-weight, 600);
+}
+
+/* The sticky-preview template: a frame swatch shows the frame's material — its
+   mockup, enlarged until the face of the bottom rail alone fills the swatch */
+.frameSwatchMaterial {
+  background-size: 6250%;
+  background-position-x: 50%;
+  background-repeat: no-repeat;
+}
+
+/* …or, where the frame has one, its own texture image, filling the swatch */
+.frameSwatchTexture {
+  background-size: cover;
+  background-position: center;
+}
+
+/* The sticky-preview template: No Frame, its slash and its outline one gray,
+   one thickness */
+.frameSwatchRowSquare .frameSwatchCircleNone {
+  background:
+      linear-gradient(to top right,
+        transparent calc(50% - var(--border-width) / 2),
+        var(--form-option-border-color) calc(50% - var(--border-width) / 2),
+        var(--form-option-border-color) calc(50% + var(--border-width) / 2),
+        transparent calc(50% + var(--border-width) / 2)),
+      var(--colors-background);
+  box-shadow: inset 0 0 0 var(--border-width) var(--form-option-border-color);
 }

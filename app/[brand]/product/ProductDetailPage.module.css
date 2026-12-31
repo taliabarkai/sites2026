@@ -227,6 +227,78 @@
 .galleryViewInRoom { bottom: calc(var(--spacing-sm) + var(--spacing-xxs)); }
 @media (min-width: 1024px) { .galleryViewInRoom { display: none; } }
 
+/* The sticky-preview template: Enlarge, over the mobile gallery's bottom right
+   (above the progress bar). It keeps its size while the gallery shrinks, and
+   then sits to the image's right. Desktop: the image is large already */
+.galleryZoom {
+  position: absolute;
+  right: var(--spacing-sm);
+  bottom: var(--spacing-sm);
+  z-index: var(--z-raised);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--colors-background);
+  color: var(--colors-text);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+@media (min-width: 1024px) { .galleryZoom { display: none; } }
+
+/* …and the full-screen image it opens (the Modal, edge to edge) */
+.galleryZoomOverlay.galleryZoomOverlay {
+  padding: 0;
+  align-items: stretch;
+}
+
+.galleryZoomPanel.galleryZoomPanel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border-radius: 0;
+  overflow: auto;
+}
+
+/* The close button stays in the corner while a zoomed image is panned */
+.galleryZoomPanel > button:first-of-type {
+  position: fixed;
+  z-index: var(--z-raised);
+  border-radius: var(--radius-full);
+  background: var(--colors-background);
+}
+
+/* Fitted: the whole image, in the middle of the screen */
+.galleryZoomStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+/* Zoomed: twice the screen's width, panned by scrolling */
+.galleryZoomStageIn {
+  width: 200%;
+  cursor: zoom-out;
+}
+
+.galleryZoomImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* V2 (mobile): the product header above the gallery */
 .headerAbove {
   padding: 0 var(--layout-page-margin) var(--spacing-md);
@@ -392,6 +464,51 @@
   }
   @container mm-gallery (width < 874px) {
     .lalThumbCol:has(> :nth-child(8)) { display: none; }
+  }
+}
+
+/* ── The sticky-preview template (LAL 3): a finish has 8 photos — the
+   thumbnails stay beside the image at every width and scroll within its
+   height, in place of setting the image's minimum or leaving ── */
+@media (min-width: 1024px) {
+  .layout.layoutScrollThumbs .lalThumbCol {
+    display: flex;
+    /* .lalMainCell's height */
+    max-height: min(calc(100dvh - 160px), 940px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  /* …64px, smaller than the other galleries' 90px, and not squeezed to fit */
+  .layout.layoutScrollThumbs .lalThumbCol {
+    width: var(--spacing-3xl);
+  }
+
+  .layout.layoutScrollThumbs .lalThumb {
+    flex-shrink: 0;
+    width: var(--spacing-3xl);
+    height: var(--spacing-3xl);
+  }
+}
+
+@media (min-width: 1200px) {
+  /* The Music Memories layout sizes its tracks from the thumbnail */
+  [data-theme="lal"] .layout.layoutMusicMemories.layoutScrollThumbs {
+    --mm-thumb: var(--spacing-3xl);
+    /* As Music Memories', less the sale bar under the header (about 60px), so
+       the whole image — and the note over its foot — shows on load */
+    --mm-image: min(
+      900px,
+      max(
+        var(--mm-thumb-col),
+        calc(100dvh - var(--layout-header-height) - var(--topline-height) - 2 * var(--spacing-md) - var(--spacing-xxl))
+      )
+    );
+  }
+
+  .layout.layoutScrollThumbs .lalThumbCol {
+    /* The square image beside the rail: the gallery's width less the rail */
+    max-height: calc(100cqw - var(--mm-thumb-rail));
   }
 }
 
@@ -2886,3 +3003,155 @@
    DOM twice), so it can resolve to a hidden copy and clip the arrows away */
 .previewExpand svg [fill="white"] { display: none; }
 .previewExpand svg g { clip-path: none; }
+
+/* ── The sticky-preview template: the instant preview, just after an upload ──
+   For a moment the preview is out of focus under "Painting your photo…", then
+   it clears — the gallery showing that something was made from their photo */
+.previewPainting .lalMainCell img,
+.previewPainting .mobileGallery img {
+  filter: blur(var(--spacing-xs));
+}
+
+.lalMainCell img,
+.mobileGallery img {
+  transition: filter var(--transition-base);
+}
+
+.paintingNote {
+  margin: 0 auto;
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  border-radius: var(--radius-full);
+  background: var(--colors-background);
+  color: var(--colors-text);
+  box-shadow: var(--shadow-md);
+  font-family:    var(--typography-rules-text2-font-family);
+  font-size:      var(--typography-rules-text2-font-size);
+  line-height:    var(--typography-rules-text2-line-height);
+  font-weight:    var(--typography-rules-text2-font-weight, 600);
+  letter-spacing: var(--typography-rules-text2-letter-spacing, normal);
+  animation: paintingPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes paintingPulse {
+  50% { opacity: 0.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paintingNote { animation: none; }
+}
+
+/* ── The sticky-preview template: Hand-finished, over the instant preview's
+   foot (the mockup is drawn smaller to leave it room) ── */
+.handFinished {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  justify-content: center;
+  width: 100%;
+  text-align: left;
+}
+
+.handFinishedIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  border-radius: var(--radius-full);
+  background: var(--colors-brand-default-primary);
+  color: var(--colors-text);
+}
+
+.handFinishedCopy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxxs);
+}
+
+.handFinishedTitle {
+  margin: 0;
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-headline8-font-family);
+  font-size:      var(--typography-rules-headline8-font-size);
+  line-height:    var(--typography-rules-headline8-line-height);
+  font-weight:    var(--typography-rules-headline8-font-weight, 700);
+  letter-spacing: var(--typography-rules-headline8-letter-spacing, normal);
+  text-transform: var(--typography-rules-headline8-text-transform, uppercase);
+}
+
+.handFinishedText {
+  margin: 0;
+  color: var(--colors-text);
+  font-family:    var(--typography-rules-text3-font-family);
+  font-size:      var(--typography-rules-text3-font-size);
+  line-height:    var(--typography-rules-text3-line-height);
+  font-weight:    var(--typography-rules-text3-font-weight, normal);
+  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
+}
+
+/* Mobile: the note leaves its right end to the Enlarge button, which sits over it */
+.stickyNote .handFinished {
+  padding-right: calc(var(--spacing-xl) + var(--spacing-sm));
+}
+
+/* ── The sticky-preview template: the Instant Preview ribbon in the brand
+   color, and the note under the frame centered in the room the smaller mockup
+   leaves (the frame and its shadow end about 76% down the image) ── */
+.layoutScrollThumbs .lalMainCell .livePreviewRibbonThemed {
+  background: var(--colors-brand-default-primary);
+  color: var(--colors-text);
+}
+
+.layoutScrollThumbs .lalMainCell .livePreviewNote {
+  top: 76%;
+  bottom: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile: the ribbon and the note are the gallery's own, outside the image
+   that shrinks, so they keep their size. --gallery-hidden (set in the page's
+   script) is how much of the gallery has gone above the edge. The ribbon holds
+   the top left of the part still showing… */
+.stickyRibbon {
+  top: calc(var(--gallery-hidden, 0px) + var(--spacing-sm));
+}
+
+/* …and the note the same band under the frame (24% of the image as it is drawn) */
+.stickyNote {
+  position: absolute;
+  left: var(--spacing-sm);
+  right: var(--spacing-sm);
+  bottom: 0;
+  z-index: var(--z-raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc((100vw - var(--gallery-hidden, 0px)) * 0.24);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .stickyRibbon,
+  .stickyNote {
+    display: none;
+  }
+}
+
+/* The full-screen view's Reduce button: the Enlarge button, held in the
+   screen's corner while a zoomed image is panned */
+.galleryZoomReduce {
+  position: fixed;
+}
+
+/* The sticky-preview template (mobile): the shrunk gallery sits on a full-width
+   band of the photos' own light gray, not on white sides */
+.mobileGalleryShrinks.mobileGallerySticky {
+  background: var(--colors-surface-primary);
+}
+
+/* …and once it has shrunk at all, the progress line under the image is gone */
+.mobileGalleryShrinks[data-shrunk] {
+  --carousel-progress-opacity: 0;
+}

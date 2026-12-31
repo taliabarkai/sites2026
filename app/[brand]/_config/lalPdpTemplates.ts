@@ -26,6 +26,21 @@ export const AI_PREVIEW_PRODUCT_IDS = new Set([2])
  */
 export const STICKY_PREVIEW_PRODUCT_IDS = new Set([3])
 
+/** The sticky-preview template's finishes */
+export type LalFinish = 'canvas' | 'hand'
+
+/**
+ * The sticky-preview template's gallery: each finish has its own photos, and
+ * the gallery follows the finish picked. Files: public/images/lal/gallery/.
+ */
+const finishGallery = (folder: string): string[] =>
+  Array.from({ length: 8 }, (_, i) => `/images/lal/gallery/${folder}/${String(i + 1).padStart(2, '0')}.jpg`)
+
+export const STICKY_PREVIEW_GALLERY: Record<LalFinish, string[]> = {
+  canvas: finishGallery('canvas-print'),
+  hand:   finishGallery('hand-painted'),
+}
+
 export const LAL_PDP_TEMPLATES: LalPdpTemplate[] = [
   {
     id: 'music-memories',

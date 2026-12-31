@@ -116,3 +116,39 @@
   text-align: center;
   white-space: nowrap;
 }
+
+/* Sale variant (LAL's sticky-preview PDP): the promo bar as a sale — a title
+   line over the offer and its code, in the theme's sale colors */
+.bar.saleBar {
+  background: var(--layout-sale-bar-background, var(--layout-promo-bar-background));
+  color:      var(--layout-sale-bar-text, var(--layout-promo-bar-text));
+}
+
+.saleInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  min-height: 44px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.saleTitle {
+  margin: 0;
+  color: var(--layout-sale-bar-title, inherit);
+  font-family: var(--typography-rules-text2-font-family);
+  font-weight: var(--typography-rules-text2-font-weight, 600);
+}
+
+.saleOffer {
+  margin: 0;
+}
+
+.saleCode {
+  font-family: var(--typography-rules-text2-font-family);
+  font-weight: var(--typography-rules-text2-font-weight, 600);
+}

@@ -24,6 +24,8 @@
   --lal-stone-grey:  #cccccc;
   --lal-graphite:    #707070;
   --lal-sky-blue:    #c8d9e6; /* cart messaging banner */
+  --lal-burgundy:    #66000e; /* sale topline */
+  --lal-sale-yellow: #fdf53a; /* sale topline title */
 }
 
 /* ── Semantic tokens ──────────────────────────────────────────────────────── */
@@ -80,6 +82,10 @@
   /* Promo topline (the final flows' marketing message) */
   --layout-promo-bar-background: var(--lal-black);
   --layout-promo-bar-text:       var(--lal-white);
+  /* Sale topline (the sticky-preview PDP): a title line over the offer */
+  --layout-sale-bar-background: var(--lal-burgundy);
+  --layout-sale-bar-text:       var(--lal-white);
+  --layout-sale-bar-title:      var(--lal-sale-yellow);
 
   /* Ribbon */
   --ribbon-background: var(--lal-black);

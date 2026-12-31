@@ -12,6 +12,7 @@ import { UspTicker, type UspMessage } from '../_components/UspTicker'
 // Free-preview products (Royal Romance, 7): the strip replaces the revisions
 // card, the CTA adds straight to the bag, and the bag line carries a note
 import { FREE_PREVIEW_PRODUCT_IDS, FREE_PREVIEW_CART_NOTE, readUspStripStyle } from '../_config/demoParams'
+import type { LalFinish } from '../_config/lalPdpTemplates'
 import { useNestedItems } from '../_components/NestedItems/useNestedItems'
 import type { NestedItemsDisplay } from '../_components/NestedItems'
 import type { QuickAddProduct } from '../_components/QuickAddPanel'
@@ -63,6 +64,8 @@ interface LalCanvasCustomizerProps {
   addItem: (item: CartItem) => void
   openCart: (added?: boolean) => void
   onLivePreviewChange?: (image: string | null) => void
+  /** The sticky-preview template: true for the moment after an upload while the preview "paints" */
+  onLivePreviewLoadingChange?: (loading: boolean) => void
   /** Size-only View in Room: a press of the gallery's View in Room button (counts up) */
   viewInRoomRequest?: number
   /** View in Room's error message, for review (`/product/5/error/camera`): shown instead of opening AR */
@@ -74,6 +77,8 @@ interface LalCanvasCustomizerProps {
    * shown in a white frame, as the product's own photos are.
    */
   stickyPreview?: boolean
+  /** The sticky-preview template: the finish picked — the gallery shows that finish's photos */
+  onFinishChange?: (finish: LalFinish) => void
   /** Given an element, the header (breadcrumbs, name, price, reviews) is drawn there — above the gallery on mobile */
   headerSlot?: HTMLElement | null
 }
@@ -108,14 +113,12 @@ const PRICED_SIZES: Record<string, { noFrame: number; framed: number }> = {
   L:  { noFrame: 17600, framed: 27100 },
   XL: { noFrame: 28600, framed: 32600 },
 }
-// …its finishes, and the upgrade offered on the canvas print. Live prices, 31 Dec 2026:
-// the hand-painted finish adds $40 at every size; the upgrade adds $50 to the subtotal.
-type Finish = 'canvas' | 'hand'
+// …and its finishes. Live prices, 31 Dec 2026: the hand-painted finish adds $40 at every size.
+type Finish = LalFinish
 const FINISHES: { key: Finish; title: string; priceInCents: number; image: string }[] = [
   { key: 'canvas', title: 'Canvas Print',              priceInCents: 0,    image: '/images/lal/finish/canvas-print.png' },
   { key: 'hand',   title: 'Hand-Painted Brushstrokes', priceInCents: 4000, image: '/images/lal/finish/hand-painted.png' },
 ]
-const BRUSHSTROKES_UPGRADE = { title: 'Real Oil Paint Texture, Applied by Hand', priceInCents: 5000 }
 
 /** The frame the preview is shown in until the shopper picks one — the product photos' own */
 const UNCHOSEN_DISPLAY_FRAME = 'white'
@@ -131,6 +134,25 @@ const FRAME_IMAGES: Record<string, string> = {
   lightwood: '/images/lal/frame-colors/LightWood.jpg',
   none:   '/images/lal/frame-colors/NoFrame.jpg',
 }
+
+// Where the face of each mockup's bottom rail sits (measured: 32px of the
+// 2000px image, from y 1825 on the wood frames, 1803 black, 1806 white), as
+// the frame swatch's background position with the mockup enlarged until that
+// face alone fills the swatch — no inner lip above it, no wall shadow below
+const FRAME_RAIL_Y: Record<string, string> = {
+  black: '91.6%', white: '91.77%', walnut: '92.73%', gold: '92.73%', lightwood: '92.73%',
+}
+
+// A frame with its own swatch texture image uses that, not the mockup crop
+const FRAME_SWATCH_IMAGES: Record<string, string> = {
+  black:     '/images/lal/frame-swatches/black.png',
+  walnut:    '/images/lal/frame-swatches/walnut.png',
+  lightwood: '/images/lal/frame-swatches/natural.png',
+  white:     '/images/lal/frame-swatches/white.png',
+}
+// The white image has a gray outline drawn into its edge: enlarged past the
+// swatch so only its inside shows (the swatch draws its own outline)
+const FRAME_SWATCH_SIZE: Record<string, string> = { white: '130%' }
 
 // Grey canvas window inside the (square) frame mockups, as fractions of the image.
 const CANVAS_WINDOW = { x: 0.2065, y: 0.1135, w: 0.584, h: 0.774 }
@@ -149,6 +171,8 @@ const SIZES: SizeOption[] = [
 // Size-only View in Room: each size on the wall, in inches (width × height, portrait)
 const AR_SIZE_INCHES: Record<string, string> = { XS: '9x12', S: '12x16', M: '18x24', L: '24x32', XL: '30x40' }
 const AR_SIZES: ArChoice[] = SIZES.map((s) => ({ value: AR_SIZE_INCHES[s.key], label: AR_SIZE_INCHES[s.key].replace('x', '×') + '"' }))
+/** A size as the dropdown reads it: XS - 9" x 12" */
+const sizeLabel = (key: string) => `${key} - ${AR_SIZE_INCHES[key].replace('x', '" x ')}"`
 // The QR code's link to the phone: these keys carry the shopper's picks
 const VIR_PARAMS = ['vir', 'size', 'frame', 'line1', 'line2'] as const
 
@@ -215,11 +239,81 @@ function drawImageCover(
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
 }
 
+/** The sticky-preview template: where on the photo the personal title sits */
+type TextPosition = 'top' | 'middle' | 'bottom'
+const TEXT_POSITIONS: { key: TextPosition; label: string }[] = [
+  { key: 'top',    label: 'Top' },
+  { key: 'middle', label: 'Middle' },
+  { key: 'bottom', label: 'Bottom' },
+]
+
 interface ComposeOpts {
   photoUrl: string
   frameKey: string
   line1: string
   line2: string
+  /** The sticky-preview template: the photo redrawn in brush strokes (a rough stand-in for the painting) */
+  painted?: boolean
+  /** …with its title over the photo, at this place, not under it */
+  textPosition?: TextPosition
+  /** …and the whole mockup drawn smaller, toward the top, leaving room under the frame for the gallery's Hand-finished note */
+  roomBelow?: boolean
+}
+
+/** A small repeatable random source, so the same photo paints the same way each time */
+function seededRandom(seed: number): () => number {
+  let s = seed >>> 0
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 }
+}
+
+/**
+ * The photo as a rough painting, for the prototype: its colors are read from a
+ * small copy, then laid back down as short slanted brush strokes — broad ones
+ * first, finer ones over them. Not the real artwork, only a sense of it.
+ */
+function paintStrokes(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const SAMPLE = 3
+  const sw = Math.max(1, Math.round(w / SAMPLE)), sh = Math.max(1, Math.round(h / SAMPLE))
+  const small = document.createElement('canvas')
+  small.width = sw; small.height = sh
+  const sctx = small.getContext('2d', { willReadFrequently: true })
+  if (!sctx) { drawImageCover(ctx, img, x, y, w, h); return }
+  sctx.filter = 'saturate(1.35) contrast(1.1)'
+  drawImageCover(sctx, img, 0, 0, sw, sh)
+  let data: Uint8ClampedArray
+  try { data = sctx.getImageData(0, 0, sw, sh).data } catch { drawImageCover(ctx, img, x, y, w, h); return }
+
+  ctx.save()
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip()
+  // A soft base, so no canvas shows between strokes
+  ctx.imageSmoothingEnabled = true
+  ctx.drawImage(small, x, y, w, h)
+  const rand = seededRandom(sw * 31 + sh)
+  ctx.lineCap = 'round'
+  const passes = [
+    { count: 3500,  length: w * 0.032, width: w * 0.012, alpha: 0.8 },
+    { count: 9000,  length: w * 0.018, width: w * 0.006, alpha: 0.9 },
+    { count: 16000, length: w * 0.01,  width: w * 0.0035, alpha: 0.95 },
+  ]
+  for (const pass of passes) {
+    for (let i = 0; i < pass.count; i++) {
+      const px = rand() * w, py = rand() * h
+      const ix = Math.min(sw - 1, Math.floor(px / SAMPLE)), iy = Math.min(sh - 1, Math.floor(py / SAMPLE))
+      const o = (iy * sw + ix) * 4
+      // Each stroke a touch lighter or darker than the photo, as paint is
+      const shade = 0.9 + rand() * 0.22
+      ctx.strokeStyle = `rgba(${Math.min(255, data[o] * shade) | 0},${Math.min(255, data[o + 1] * shade) | 0},${Math.min(255, data[o + 2] * shade) | 0},${pass.alpha})`
+      ctx.lineWidth = pass.width * (0.7 + rand() * 0.6)
+      const angle = -0.75 + (rand() - 0.5) * 1.3
+      const len = pass.length * (0.6 + rand() * 0.8)
+      const cx = x + px, cy = y + py
+      ctx.beginPath()
+      ctx.moveTo(cx - Math.cos(angle) * len / 2, cy - Math.sin(angle) * len / 2)
+      ctx.lineTo(cx + Math.cos(angle) * len / 2, cy + Math.sin(angle) * len / 2)
+      ctx.stroke()
+    }
+  }
+  ctx.restore()
 }
 
 // Draws the selected frame mockup, then lays the photo + watermark +
@@ -258,14 +352,15 @@ async function composeFramedImage(opts: ComposeOpts): Promise<string> {
 
   // Photo (cover) — leaves room at the bottom for the personalization text
   const pad = ww * 0.07
-  const hasText = !!(opts.line1 || opts.line2)
+  const hasText = !opts.textPosition && !!(opts.line1 || opts.line2)
   const textReserve = hasText ? wh * 0.15 : pad
   const ibx = wx + pad, iby = wy + pad
   const ibw = ww - pad * 2
   const ibh = wh - pad - textReserve
   try {
     const img = await loadImage(opts.photoUrl)
-    drawImageCover(ctx, img, ibx, iby, ibw, ibh)
+    if (opts.painted) paintStrokes(ctx, img, ibx, iby, ibw, ibh)
+    else drawImageCover(ctx, img, ibx, iby, ibw, ibh)
   } catch { /* leave mat blank if the image fails to load */ }
 
   // Watermark over the photo
@@ -284,7 +379,31 @@ async function composeFramedImage(opts: ComposeOpts): Promise<string> {
   }
   ctx.restore()
 
+  // The title over the photo (the sticky-preview template): white, shrunk to
+  // fit the width, with a soft shadow so it reads on any photo
+  if (opts.textPosition && opts.line1) {
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    let size = ww * 0.075
+    ctx.font = `600 ${size}px Poppins, system-ui, sans-serif`
+    const fit = (ibw * 0.86) / ctx.measureText(opts.line1).width
+    if (fit < 1) { size *= fit; ctx.font = `600 ${size}px Poppins, system-ui, sans-serif` }
+    const inset = ibh * 0.12
+    const cy = opts.textPosition === 'top' ? iby + inset
+      : opts.textPosition === 'bottom' ? iby + ibh - inset
+      : iby + ibh / 2
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'
+    ctx.shadowBlur = size * 0.35
+    ctx.shadowOffsetY = size * 0.05
+    ctx.fillStyle = '#ffffff'
+    ctx.fillText(opts.line1, ibx + ibw / 2, cy)
+    ctx.restore()
+    if (!opts.roomBelow) return canvas.toDataURL('image/jpeg', 0.9)
+  }
+
   // Personalization lines below the photo
+  if (!opts.textPosition) {
   let ty = iby + ibh + ww * 0.06
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
@@ -299,12 +418,46 @@ async function composeFramedImage(opts: ComposeOpts): Promise<string> {
     ctx.font = `400 ${ww * 0.038}px Poppins, system-ui, sans-serif`
     ctx.fillText(opts.line2, wx + ww / 2, ty)
   }
+  }
 
-  return canvas.toDataURL('image/jpeg', 0.9)
+  if (!opts.roomBelow) return canvas.toDataURL('image/jpeg', 0.9)
+
+  // Room below: the mockup at 80%, top centre, over a soft copy of itself (its
+  // backdrop, without the frame), its edges feathered so no seam shows
+  const out = document.createElement('canvas')
+  out.width = SIZE
+  out.height = SIZE
+  const octx = out.getContext('2d')
+  if (!octx) return canvas.toDataURL('image/jpeg', 0.9)
+  octx.filter = `blur(${SIZE * 0.08}px)`
+  octx.drawImage(canvas, 0, 0, SIZE * 0.12, SIZE * 0.12, -SIZE * 0.2, -SIZE * 0.2, SIZE * 1.4, SIZE * 1.4)
+  octx.filter = 'none'
+  const feather = SIZE * 0.06
+  for (const [x0, y0, x1, y1] of [[0, 0, feather, 0], [SIZE, 0, SIZE - feather, 0], [0, SIZE, 0, SIZE - feather]] as const) {
+    const fade = ctx.createLinearGradient(x0, y0, x1, y1)
+    fade.addColorStop(0, 'rgba(0,0,0,0)')
+    fade.addColorStop(1, 'rgba(0,0,0,1)')
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.fillStyle = fade
+    ctx.fillRect(0, 0, SIZE, SIZE)
+  }
+  ctx.globalCompositeOperation = 'source-over'
+  const scaled = SIZE * ROOM_BELOW_SCALE
+  octx.drawImage(canvas, (SIZE - scaled) / 2, 0, scaled, scaled)
+  return out.toDataURL('image/jpeg', 0.9)
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
-export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, viewInRoomRequest = 0, arProblem, stickyPreview = false, headerSlot }: LalCanvasCustomizerProps) {
+/** The sticky-preview template offers no nested items */
+const NO_NESTED_ITEMS: QuickAddProduct[] = []
+
+/** The sticky-preview template: the gallery preview's mockup, drawn at this share of the image (see `roomBelow`) */
+const ROOM_BELOW_SCALE = 0.8
+
+/** The sticky-preview template: how long the gallery preview "paints" after an upload */
+const INSTANT_PREVIEW_MS = 1800
+
+export function LalCanvasCustomizer({ brand, product, icons, items, previewId, nestedItems: nestedItemsProp = [], nestedDisplay = 'inline', nestedDescription, addItem, openCart, onLivePreviewChange, onLivePreviewLoadingChange, viewInRoomRequest = 0, arProblem, stickyPreview = false, onFinishChange, headerSlot }: LalCanvasCustomizerProps) {
   // Rating shown beside the price — same numbers the category card and the
   // PDP reviews section read from the product registry.
   const productRating = product.rating ?? 0
@@ -325,7 +478,8 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     { Icon: ShieldIcon,   lead: 'Money back', rest: 'if preview not approved' },
   ]
 
-  // Nested Items — companion products staged above the Subtotal.
+  // Nested Items — companion products staged above the Subtotal (none on the sticky-preview template).
+  const nestedItems = stickyPreview ? NO_NESTED_ITEMS : nestedItemsProp
   const nested = useNestedItems(brand, nestedItems, undefined, { display: nestedDisplay, description: nestedDescription })
 
   const [photoUrl, setPhotoUrl]   = useState<string | null>(null)
@@ -336,19 +490,37 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
   /** The frame drawn: the shopper's, or the display frame until they choose */
   const frameKey = chosenFrameKey ?? UNCHOSEN_DISPLAY_FRAME
   const [frameError, setFrameError] = useState(false)
-  // The sticky-preview template: the finish, and the brushstrokes upgrade (canvas print only)
+  // The sticky-preview template: the finish
   const [finish, setFinish] = useState<Finish>('canvas')
-  const [upgradePicked, setUpgradePicked] = useState(false)
   const selectedFinish = FINISHES.find(f => f.key === finish) ?? FINISHES[0]
-  const upgradeOn = stickyPreview && finish === 'canvas' && upgradePicked
   const frameStepRef = useRef<HTMLDivElement>(null)
   const chooseFrame = (key: string) => { setFrameKey(key); setFrameError(false) }
   const [sizeKey, setSizeKey]     = useState<string>('XS')
+  // The sticky-preview template's size dropdown: closes on a click outside it
+  const [sizeOpen, setSizeOpen]   = useState(false)
+  const sizeSelectRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!sizeOpen) return
+    const close = (e: PointerEvent) => { if (!sizeSelectRef.current?.contains(e.target as Node)) setSizeOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [sizeOpen])
   const [line1, setLine1]         = useState('')
   const [line2, setLine2]         = useState('')
+  const [textPosition, setTextPosition] = useState<TextPosition>('bottom')
   const [photoError, setPhotoError] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [previewGenerated, setPreviewGenerated] = useState(false)
+  // The sticky-preview template: no popup — the preview goes straight into the
+  // gallery after the upload, blurred for a moment while it "paints"
+  const [painting, setPainting] = useState(false)
+  useEffect(() => {
+    onLivePreviewLoadingChange?.(painting)
+    if (!painting) return
+    const t = setTimeout(() => setPainting(false), INSTANT_PREVIEW_MS)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [painting])
   const freePreview = FREE_PREVIEW_PRODUCT_IDS.has(product.id)
   const askPhotoCount = PHOTO_COUNT_PRODUCT_IDS.has(product.id)
   const [photoMode, setPhotoMode] = useState<PhotoMode>('single')
@@ -389,23 +561,24 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         frameKey,
         line1: line1.trim(),
         line2: line2.trim(),
+        painted: stickyPreview,
+        roomBelow: stickyPreview,
+        textPosition: stickyPreview ? textPosition : undefined,
       })
       if (!cancelled) onLivePreviewChange?.(image)
     })()
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewGenerated, photoUrl, frameKey, line1, line2, sizeKey])
+  }, [previewGenerated, photoUrl, frameKey, line1, line2, sizeKey, textPosition])
 
   const selectedSize  = SIZES.find(s => s.key === sizeKey) ?? SIZES[0]
   const selectedFrame = frameColors.find(f => f.key === frameKey) ?? frameColors[0]
   // Until a frame is chosen the price is the canvas alone (No Frame)
-  // (below currentPrice: bagPrice adds the upgrade — the subtotal and the bag carry it, the price by the name doesn't, as on the live site)
   const priced        = stickyPreview ? PRICED_SIZES[selectedSize.key] : undefined
   /** What a frame adds at this size (the sticky-preview template) */
   const frameUpcharge = priced ? priced.framed - priced.noFrame : 0
   const framed        = !!chosenFrameKey && !selectedFrame.none
   const currentPrice  = (priced ? (framed ? priced.framed : priced.noFrame) + selectedFinish.priceInCents : selectedSize.priceInCents) + (multiplePhotos ? MULTI_PHOTO_UPCHARGE_CENTS : 0)
-  const bagPrice      = currentPrice + (upgradeOn ? BRUSHSTROKES_UPGRADE.priceInCents : 0)
 
   // ── View in Room (no live preview) ─────────────────────────────────────────
   // No live preview here: a sample artwork hangs on the wall, in the frame color
@@ -435,7 +608,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     const size = SIZES.find((s) => s.key === p.get('size')); if (size) setSizeKey(size.key)
     const frame = frameColors.find((f) => f.key === p.get('frame')); if (frame) setFrameKey(frame.key)
     setLine1(p.get('line1') ?? '')
-    setLine2(p.get('line2') ?? '')
+    setLine2(stickyPreview ? '' : p.get('line2') ?? '')
     setArFromQr(true)
     setArOpen(true)
     // The link has done its job: a reload shouldn't open it again
@@ -506,7 +679,10 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       setPhotoUrl(typeof reader.result === 'string' ? reader.result : null)
       setPhotoName(files.length > 1 ? `${files.length} photos selected` : file.name)
       setPhotoError(false)
-      setPreviewGenerated(false) // new photo → previous preview is stale
+      // new photo → previous preview is stale (the sticky-preview template: its
+      // preview is made right away, in the gallery)
+      setPreviewGenerated(stickyPreview)
+      if (stickyPreview) setPainting(true)
     }
     reader.readAsDataURL(file)
   }
@@ -516,12 +692,15 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     setPhotoName('')
     setPhotoCount(0)
     setPreviewGenerated(false)
+    setPainting(false)
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const handleCustomize = () => {
     if (!photoUrl) {
       setPhotoError(true)
+      // The sticky-preview template: the photo field may be out of view above
+      if (stickyPreview) fileInputRef.current?.parentElement?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
       return
     }
     setModalOpen(true)
@@ -542,10 +721,9 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     const l2 = line2.trim()
     const selectedOptions = [
       ...(stickyPreview ? [{ label: 'Finish', value: selectedFinish.title }] : []),
-      ...(upgradeOn ? [{ label: 'Upgrade', value: BRUSHSTROKES_UPGRADE.title }] : []),
       { label: 'Frame', value: selectedFrame.label },
       { label: 'Size', value: selectedSize.key },
-      ...(l1 ? [{ label: 'First Line', value: l1 }] : []),
+      ...(l1 ? [{ label: stickyPreview ? 'Personal Title' : 'First Line', value: l1 }] : []),
       ...(l2 ? [{ label: 'Second Line', value: l2 }] : []),
       ...(askPhotoCount ? [{ label: 'Photos', value: multiplePhotos ? `Multiple${photoCount ? ` (${photoCount})` : ''}` : 'Single' }] : []),
       // Several photos are counted on the Photos line above, not named one by one
@@ -556,14 +734,14 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
     let image = photoUrl ?? product.image
     if (photoUrl) {
       try {
-        image = await composeFramedImage({ photoUrl, frameKey, line1: l1, line2: l2 })
+        image = await composeFramedImage({ photoUrl, frameKey, line1: l1, line2: l2, painted: stickyPreview, textPosition: stickyPreview ? textPosition : undefined })
       } catch { /* keep the raw photo on failure */ }
     }
 
     addItem({
       id: `${product.id}-${frameKey}-${sizeKey}-${Date.now()}`,
       name: product.name,
-      price: bagPrice,
+      price: currentPrice,
       originalPrice: undefined,
       image,
       isPersonalized: l1.length > 0 || l2.length > 0,
@@ -589,8 +767,45 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
 
   const filledStars = Math.round(productRating)
 
+  // First Line — on the sticky-preview template the only text, an optional
+  // title, drawn right under Add photo; elsewhere after the size
+  const firstLineField = (
+    <div className={styles.step}>
+      <label className={styles.stepLabel} htmlFor="lal-line1">{stickyPreview ? 'Write a personal title (optional)' : 'First Line'}</label>
+      <input
+        id="lal-line1"
+        type="text"
+        value={line1}
+        onChange={e => setLine1(e.target.value)}
+        placeholder={stickyPreview ? 'e.g. My Love' : 'e.g. Claudia & Johnny'}
+        autoComplete="off"
+        className={styles.persInput}
+      />
+      {/* …and where on the photo it sits, once there is a title */}
+      {stickyPreview && line1.trim() && (
+        <div className={styles.textPosition} role="radiogroup" aria-label="Title position">
+          <span className={styles.textPositionLabel}>Position on photo</span>
+          <div className={styles.sizeRow}>
+            {TEXT_POSITIONS.map(p => (
+              <button
+                key={p.key}
+                type="button"
+                role="radio"
+                aria-checked={textPosition === p.key}
+                onClick={() => setTextPosition(p.key)}
+                className={`${styles.sizePill} ${textPosition === p.key ? styles.sizePillActive : ''}`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+
   return (
-    <section ref={sectionRef} className={pdp.formPanel} aria-label="Product options">
+    <section ref={sectionRef} className={`${pdp.formPanel} ${stickyPreview ? styles.numberedSteps : ''}`} aria-label="Product options">
       {/* Header — given a slot (mobile, the sticky-preview template), drawn there, above the gallery */}
       {(() => {
       const info = (
@@ -654,7 +869,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       )
       })()}
 
-      {/* Finish (the sticky-preview template) — the hand-painted one priced above the print */}
+      {/* Finish (the sticky-preview template) — titles only; the hand-painted one adds to the price by the name */}
       {stickyPreview && (
         <div className={styles.step}>
           <p className={styles.stepLabel} id="lal-finish">Choose your finish</p>
@@ -668,13 +883,12 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
                   role="radio"
                   aria-checked={isSel}
                   className={`${styles.photoModeTile} ${isSel ? styles.photoModeTileActive : ''}`}
-                  onClick={() => setFinish(f.key)}
+                  onClick={() => { setFinish(f.key); onFinishChange?.(f.key) }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={f.image} alt="" className={`${styles.photoModeImage} ${styles.finishImage}`} />
                   <span className={styles.finishCopy}>
                     <span className={styles.photoModeTitle}>{f.title}</span>
-                    {!!f.priceInCents && <span className={styles.finishPrice}>+{formatPrice(f.priceInCents)}</span>}
                   </span>
                 </button>
               )
@@ -761,17 +975,22 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
           onChange={handleFile}
         />
         {photoError && <p className={styles.fieldError}>{multiplePhotos ? 'Please upload your photos to continue.' : 'Please upload a photo to continue.'}</p>}
+        {/* The sticky-preview template: said for screen readers while the preview paints… */}
+        {stickyPreview && <p className="sr-only" role="status">{painting ? 'Painting your photo…' : previewGenerated ? 'Your instant preview is ready, shown in the gallery.' : ''}</p>}
       </div>
 
+      {/* The sticky-preview template: the title, right under the photo */}
+      {stickyPreview && firstLineField}
+
       {/* Select frame */}
-      <div className={styles.step} ref={frameStepRef} role="group" aria-labelledby="lal-frame-label" aria-describedby={stickyPreview ? 'lal-frame-note' : undefined}>
+      <div className={styles.step} ref={frameStepRef} role="group" aria-labelledby="lal-frame-label" aria-describedby={stickyPreview && frameError ? 'lal-frame-note' : undefined}>
         <p className={styles.stepLabel} id="lal-frame-label">
           Select frame
           {chosenFrameKey && <> &ndash; <span className={styles.stepValue}>{selectedFrame.label}</span></>}
           {/* The sticky-preview template: what the pick adds to the price */}
           {stickyPreview && framed && <span className={styles.stepValue}> (+{formatPrice(frameUpcharge)})</span>}
         </p>
-        <div className={styles.frameSwatchRow}>
+        <div className={`${styles.frameSwatchRow} ${stickyPreview ? styles.frameSwatchRowSquare : ''}`}>
           {frameColors.map(f => {
             const isSel = f.key === chosenFrameKey
             return (
@@ -784,26 +1003,26 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
                 onClick={() => chooseFrame(f.key)}
               >
                 <span
-                  className={`${styles.frameSwatchCircle} ${f.hasBorder ? styles.frameSwatchCircleBordered : ''} ${f.none ? styles.frameSwatchCircleNone : ''}`}
-                  style={{ backgroundColor: f.color }}
+                  className={`${styles.frameSwatchCircle} ${f.hasBorder ? styles.frameSwatchCircleBordered : ''} ${f.none ? styles.frameSwatchCircleNone : ''} ${stickyPreview && FRAME_SWATCH_IMAGES[f.key] ? styles.frameSwatchTexture : stickyPreview && !f.none && FRAME_IMAGES[f.key] ? styles.frameSwatchMaterial : ''}`}
+                  // The sticky-preview template: the frame's own material, a close crop of its mockup's bottom rail
+                  style={stickyPreview && FRAME_SWATCH_IMAGES[f.key]
+                    ? { backgroundColor: f.color, backgroundImage: `url(${FRAME_SWATCH_IMAGES[f.key]})`, backgroundSize: FRAME_SWATCH_SIZE[f.key] }
+                    : stickyPreview && !f.none && FRAME_IMAGES[f.key]
+                    ? { backgroundColor: f.color, backgroundImage: `url(${FRAME_IMAGES[f.key]})`, backgroundPositionY: FRAME_RAIL_Y[f.key] ?? FRAME_RAIL_Y.walnut }
+                    : { backgroundColor: f.color }}
                   aria-hidden="true"
                 />
               </button>
             )
           })}
         </div>
-        {stickyPreview && (
-          frameError
-            ? <p className={styles.fieldError} id="lal-frame-note" role="alert">Please choose a frame or No Frame to continue.</p>
-            : <p className={styles.photoModeHint} id="lal-frame-note">
-                {!chosenFrameKey ? 'Shown in a white frame. Choose a frame or No Frame – the price updates with your choice.'
-                  : selectedFrame.none ? 'Canvas only, no frame.' : `${selectedFrame.label} frame added.`}
-              </p>
+        {stickyPreview && frameError && (
+          <p className={styles.fieldError} id="lal-frame-note" role="alert">Please choose a frame or No Frame to continue.</p>
         )}
       </div>
 
-      {/* Choose size */}
-      <div className={styles.step}>
+      {/* Choose size — the last field on the sticky-preview template */}
+      <div className={`${styles.step} ${stickyPreview ? styles.stepLast : ''}`}>
         <div className={styles.stepHeaderRow}>
           <p className={styles.stepLabel}>Choose size</p>
           {/* Size-only AR products: View in Room takes the Size guide's place */}
@@ -816,6 +1035,46 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
             <button type="button" className={styles.sizeGuideLink}>Size guide</button>
           )}
         </div>
+        {/* The sticky-preview template: a dropdown, each size with its inches */}
+        {stickyPreview ? (
+          <div ref={sizeSelectRef} className={`${styles.sizeSelect} ${sizeOpen ? styles.sizeSelectOpen : ''}`}>
+            <button
+              type="button"
+              className={styles.sizeSelectButton}
+              aria-haspopup="listbox"
+              aria-expanded={sizeOpen}
+              aria-label={`Size: ${sizeLabel(sizeKey)}`}
+              onClick={() => setSizeOpen(o => !o)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') { setSizeOpen(false); return }
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+                e.preventDefault()
+                const i = SIZES.findIndex(s => s.key === sizeKey) + (e.key === 'ArrowDown' ? 1 : -1)
+                if (SIZES[i]) setSizeKey(SIZES[i].key)
+              }}
+            >
+              <span>{sizeLabel(sizeKey)}</span>
+              <ChevronIcon size={24} className={styles.sizeSelectChevron} />
+            </button>
+            {sizeOpen && (
+              <ul className={styles.sizeSelectList} role="listbox" aria-label="Size">
+                {SIZES.map(s => (
+                  <li key={s.key} role="presentation">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={s.key === sizeKey}
+                      className={`${styles.sizeSelectOption} ${s.key === sizeKey ? styles.sizeSelectOptionActive : ''}`}
+                      onClick={() => { setSizeKey(s.key); setSizeOpen(false) }}
+                    >
+                      {sizeLabel(s.key)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
         <div className={styles.sizeRow}>
           {SIZES.map(s => {
             const isSel = s.key === sizeKey
@@ -832,55 +1091,25 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
             )
           })}
         </div>
+        )}
       </div>
 
-      {/* First Line */}
-      <div className={styles.step}>
-        <p className={styles.stepLabel}>First Line</p>
-        <input
-          id="lal-line1"
-          type="text"
-          value={line1}
-          onChange={e => setLine1(e.target.value)}
-          placeholder="e.g. Claudia & Johnny"
-          autoComplete="off"
-          className={styles.persInput}
-        />
-      </div>
+      {/* First Line (on the sticky-preview template it sits under Add photo) */}
+      {!stickyPreview && firstLineField}
 
       {/* Second Line */}
-      <div className={`${styles.step} ${styles.stepLast}`}>
-        <p className={styles.stepLabel}>Second Line</p>
-        <input
-          id="lal-line2"
-          type="text"
-          value={line2}
-          onChange={e => setLine2(e.target.value)}
-          placeholder="e.g. Luckiest kids on earth right now"
-          autoComplete="off"
-          className={styles.persInput}
-        />
-      </div>
-
-      {/* Brushstrokes upgrade (the sticky-preview template) — on the canvas print only;
-          the hand-painted finish already has it */}
-      {stickyPreview && finish === 'canvas' && (
-        <div className={styles.upgradeBlock}>
-          <p className={styles.stepLabel} id="lal-upgrade">Upgrade to hand-painted brushstrokes?</p>
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={upgradePicked}
-            aria-describedby="lal-upgrade"
-            className={`${styles.upgradeCard} ${upgradePicked ? styles.upgradeCardOn : ''}`}
-            onClick={() => setUpgradePicked(on => !on)}
-          >
-            <span className={styles.upgradeCopy}>
-              <span className={styles.photoModeTitle}>{BRUSHSTROKES_UPGRADE.title}</span>
-              <span className={styles.upgradePrice}>{formatPrice(BRUSHSTROKES_UPGRADE.priceInCents)}</span>
-            </span>
-            <span className={styles.upgradeCheck} aria-hidden="true">{upgradePicked && <CheckmarkIcon size={16} />}</span>
-          </button>
+      {!stickyPreview && (
+        <div className={`${styles.step} ${styles.stepLast}`}>
+          <p className={styles.stepLabel}>Second Line</p>
+          <input
+            id="lal-line2"
+            type="text"
+            value={line2}
+            onChange={e => setLine2(e.target.value)}
+            placeholder="e.g. Luckiest kids on earth right now"
+            autoComplete="off"
+            className={styles.persInput}
+          />
         </div>
       )}
 
@@ -893,7 +1122,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
       {/* Subtotal + CTA */}
       <div className={styles.subtotalRow}>
         <span className={styles.subtotalLabel}>Subtotal:</span>
-        <span className={styles.subtotalValue}>{formatPrice(bagPrice + nested.nestedTotal)}</span>
+        <span className={styles.subtotalValue}>{formatPrice(currentPrice + nested.nestedTotal)}</span>
       </div>
       <button
         type="button"
@@ -903,7 +1132,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         // in 24 hours), so the CTA adds straight to the bag
         onClick={previewGenerated || freePreview ? handleAddToBag : handleCustomize}
       >
-        {previewGenerated || freePreview
+        {previewGenerated || freePreview || stickyPreview
           ? (nested.stagedCount === 0 ? 'Add to Bag' : `Add ${1 + nested.stagedCount} Items to bag`)
           : 'Customize Now'}
       </button>

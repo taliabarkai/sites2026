@@ -23,6 +23,7 @@ import { NestedItems, NestedItemsDrawer, nestedItemKey, withBundleDiscount } fro
 import type { NestedItemsDisplay } from '../_components/NestedItems'
 import { ProductImageCarousel } from '../_components/ProductImageCarousel'
 import { ReviewPhotoLightbox } from '../_components/ReviewPhotoLightbox'
+import { Modal } from '../_components/Modal'
 import type { ReviewPhoto } from '../_components/ReviewPhotoLightbox'
 import { getBrandFromPathname, materialLabel } from '../_config/brands'
 import { prefixFooterColumns, prefixNavLinks, withBrandPrefix } from '../_config/brandPaths'
@@ -52,7 +53,7 @@ import { StickyProductBar } from '../_components/StickyProductBar'
 import { ViewInRoomButton } from '../_components/ViewInRoom'
 import { MUSIC_MEMORIES_PRODUCT_IDS, SIZE_ONLY_AR_ART, readArVersion } from '../_config/viewInRoomDemo'
 // LAL's PDP templates and which products use each (docs/lal-pdp-templates.md)
-import { AI_PREVIEW_PRODUCT_IDS, isStickyPreviewProduct } from '../_config/lalPdpTemplates'
+import { AI_PREVIEW_PRODUCT_IDS, STICKY_PREVIEW_GALLERY, isStickyPreviewProduct, type LalFinish } from '../_config/lalPdpTemplates'
 import type { ArProblem } from '../_components/ViewInRoom'
 import { TranslationAdvisor } from '../_components/TranslationAdvisor'
 import type { TranslationAdvisorVariant } from '../_components/TranslationAdvisor'
@@ -697,8 +698,8 @@ interface GallerySwitchProps {
 }
 
 /** Mobile PDP image gallery — the shared carousel, hidden on desktop via CSS. */
-function MobileGallery({ images, modelImages, livePreview, ribbons, previewNote, previewHint, previewContent, floatingProgress, gallerySwitch, dotsBelow, hideDots, PlayIcon: DotsPlayIcon }: {
-  images: string[]; modelImages: string[]; livePreview?: string | null; ribbons?: string[]; previewNote?: React.ReactNode; floatingProgress?: boolean; gallerySwitch?: GallerySwitchProps
+function MobileGallery({ images, modelImages, livePreview, ribbons, ribbonsTone, previewNote, previewHint, previewContent, floatingProgress, gallerySwitch, dotsBelow, hideDots, PlayIcon: DotsPlayIcon, onActiveIndexChange, jumpToPreview }: {
+  images: string[]; modelImages: string[]; livePreview?: string | null; ribbons?: string[]; ribbonsTone?: 'ribbon' | 'brand'; previewNote?: React.ReactNode; floatingProgress?: boolean; gallerySwitch?: GallerySwitchProps
   /** Over the preview, bottom centre — Final-Poc and V3's "Drag to move" */
   previewHint?: React.ReactNode
   /** In place of the preview image — Final-Poc and V3's moving name necklace */
@@ -708,6 +709,10 @@ function MobileGallery({ images, modelImages, livePreview, ribbons, previewNote,
   /** …hidden while the gallery is a strip for typing */
   hideDots?: boolean
   PlayIcon?: React.ComponentType<{ size?: number }>
+  /** The plain carousel (no switch): the slide in view — the sticky-preview template enlarges it */
+  onActiveIndexChange?: (index: number) => void
+  /** …and swipes back to the preview when it first arrives */
+  jumpToPreview?: boolean
 }) {
   const ribbonIcon = useContext(RibbonIconContext)
   // V2: the preview never sits in the swipe — the shopper's design can be
@@ -773,7 +778,7 @@ function MobileGallery({ images, modelImages, livePreview, ribbons, previewNote,
     )
   }
   if (!gallerySwitch) {
-    return <ProductImageCarousel images={images} modelImages={modelImages} livePreview={livePreview} livePreviewRibbons={ribbons} ribbonIcon={ribbonIcon} saleRibbons={ribbonIcon?.sale} livePreviewOverlay={previewNote} progressPlacement={floatingProgress ? 'floating' : 'below'} className={styles.mobileGallery} />
+    return <ProductImageCarousel images={images} modelImages={modelImages} livePreview={livePreview} livePreviewRibbons={ribbons} livePreviewRibbonsTone={ribbonsTone} ribbonIcon={ribbonIcon} saleRibbons={ribbonIcon?.sale} livePreviewOverlay={previewNote} progressPlacement={floatingProgress ? 'floating' : 'below'} className={styles.mobileGallery} onActiveIndexChange={onActiveIndexChange} jumpToPreview={jumpToPreview} />
   }
   const { style, previewLabel, photoRibbons, PreviewIcon, PlayIcon, poc, GalleryIcon, dotsBelow: b2DotsBelow } = gallerySwitch
   const showPreview = hasPreview && view === 'preview'
@@ -1349,6 +1354,10 @@ function LALDesktopGallery({ images, modelImages, name, livePreview, rootRef, ri
     if (!livePreview) hadPreview.current = false
   }, [livePreview])
 
+  // A new set of photos (the sticky-preview template: another finish) starts at its first
+  const firstImage = images[0]
+  useEffect(() => { setActiveIdx(0) }, [firstImage])
+
   const showRibbon = !!livePreview && activeIdx === 0
 
   return (
@@ -1604,7 +1613,10 @@ interface ProductFormProps {
  * `new` — the price stays at the catalog's own; only the subtotal follows the options.
  */
 /** The sticky-preview template (mobile): how small the pinned gallery gets as the page scrolls, as a share of its full size */
-const STICKY_PREVIEW_MIN_SCALE = 0.5
+const STICKY_PREVIEW_MIN_SCALE = 0.75
+/** …and the ribbon on its preview: an instant mockup, not the artist's preview that follows by email */
+const INSTANT_PREVIEW_RIBBONS = ['Instant Preview']
+const NO_RIBBONS: string[] = []
 
 export interface ProductFormPricing {
   mode: 'current' | 'new'
@@ -2574,6 +2586,12 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   const icons = BRAND_ICONS[brand]
 
   const [livePreview, setLivePreview] = useState<string | null>(null)
+  // The sticky-preview template: the finish picked in the form — its photos fill the gallery
+  const [lalFinish, setLalFinish] = useState<LalFinish>('canvas')
+  // …and (mobile) the gallery image in view, opened full screen from the button on it
+  const [zoomIndex, setZoomIndex] = useState(0)
+  const [zoomOpen, setZoomOpen] = useState(false)
+  const [zoomedIn, setZoomedIn] = useState(false)
   // Music Memories, desktop: each press of View in Room on the gallery preview opens the QR code
   const [viewInRoomRequest, setViewInRoomRequest] = useState(0)
   const [livePreviewLoading, setLivePreviewLoading] = useState(false)
@@ -2710,6 +2728,10 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
         const hidden = Math.min(maxHide, Math.max(0, edge - (el.getBoundingClientRect().top - shift)))
         inner.style.transformOrigin = 'bottom center'
         inner.style.transform = hidden ? `scale(${(full - hidden) / full})` : ''
+        // Shrunk at all: the progress line under the image steps aside
+        if (hidden) el.dataset.shrunk = 'true'; else delete el.dataset.shrunk
+        // …and what the gallery draws over the image at its own size follows the part still showing
+        el.style.setProperty('--gallery-hidden', `${hidden}px`)
       }
       // A focused field scrolls into view below the gallery, not behind it
       document.documentElement.style.scrollPaddingTop = `${top + full}px`
@@ -2929,7 +2951,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [])
   // The product's photos stay in place; the preview is added in front of them
-  const galleryImages = images
+  // (the sticky-preview template: the picked finish's own photos)
+  const galleryImages = stickyPreview ? STICKY_PREVIEW_GALLERY[lalFinish] : images
   const slotPreview = behindRow ? (previewPersonalized ? livePreview : null) : livePreview
   // With a sample (a name, Inez's initials), the badge waits for the shopper's own.
   // The final flows: their own text, typed in — a first pick that brings in
@@ -2966,6 +2989,20 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   const heroRibbons = finalFlow ? template?.gallery.badges : heroPreview ? previewRibbons : template?.gallery.badges
   const heroCornerRibbon = finalFlow && heroPreview && previewRibbon ? previewRibbon : undefined
 
+  // The sticky-preview template: while the preview "paints" after an upload, a
+  // line over it (the image itself is blurred — .previewPainting)
+  // …and once it clears, what the real artwork will be, over the image's foot
+  const paintingNote = !stickyPreview ? undefined
+    : livePreviewLoading ? <span className={styles.paintingNote}>Painting your photo…</span>
+    : (
+      <div className={styles.handFinished}>
+        <span className={styles.handFinishedIcon} aria-hidden="true"><icons.PersonIcon size={24} /></span>
+        <div className={styles.handFinishedCopy}>
+          <p className={styles.handFinishedTitle}>Hand-finished</p>
+          <p className={styles.handFinishedText}>Final artwork will be finished by a real artist and may differ slightly.</p>
+        </div>
+      </div>
+    )
   const previewNote = template
     ? <LivePreviewNote disclaimer={template.livePreview.disclaimer} loading={livePreviewLoading} />
     : undefined
@@ -3092,7 +3129,7 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
 
         {/* Mobile gallery — hidden on desktop */}
         {/* Template PDPs: the pagination bar floats over the image */}
-        <div ref={mobileGalleryRef} className={`${styles.mobileGalleryAnchor} ${stickyGallery ? styles.mobileGallerySticky : ''} ${galleryCompact ? styles.mobileGalleryTyping : ''}`}>
+        <div ref={mobileGalleryRef} className={`${styles.mobileGalleryAnchor} ${stickyGallery ? styles.mobileGallerySticky : ''} ${stickyPreview ? styles.mobileGalleryShrinks : ''} ${galleryCompact ? styles.mobileGalleryTyping : ''} ${stickyPreview && livePreviewLoading ? styles.previewPainting : ''}`}>
           <MobileGallery
             images={galleryImages}
             modelImages={modelImages}
@@ -3101,8 +3138,9 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
             // first keystroke
             livePreview={previewDock && !dockReady ? null : slotPreview}
             // The personalization badge only on the preview — on the photo, the product's own badges
-            ribbons={slotPreview ? previewRibbons : template?.gallery.badges}
-            previewNote={previewNote}
+            // (the sticky-preview template draws its ribbon and note itself, below, outside the image that shrinks)
+            ribbons={slotPreview ? (stickyPreview ? NO_RIBBONS : previewRibbons) : template?.gallery.badges}
+            previewNote={stickyPreview ? undefined : previewNote}
             previewHint={previewHint}
             previewContent={previewContent}
             floatingProgress={!!template}
@@ -3137,7 +3175,26 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
                 .map((g) => g.src)
                 .filter((src) => ![product.image, product.hoverImage, ...(product.galleryImages ?? []).filter((g) => !g.repeat).map((g) => g.src)].includes(src)),
             } : undefined}
+            onActiveIndexChange={stickyPreview ? setZoomIndex : undefined}
+            jumpToPreview={stickyPreview}
           />
+          {/* The sticky-preview template: the preview's ribbon and note, at their own
+              size while the image shrinks — the ribbon at the band's left, the note
+              in the room under the frame. Only while the preview is the slide in view */}
+          {stickyPreview && slotPreview && zoomIndex === 0 && (
+            <>
+              <span className={`${styles.livePreviewRibbon} ${styles.stickyRibbon}`}>{INSTANT_PREVIEW_RIBBONS[0]}</span>
+              <div className={styles.stickyNote}>{paintingNote}</div>
+            </>
+          )}
+          {/* The sticky-preview template: the image in view, full screen — the gallery
+              shrinks as the page scrolls, so this stays its own size, to its right */}
+          {/* (there from the moment the preview shows, not before) */}
+          {stickyPreview && slotPreview && !livePreviewLoading && (
+            <button type="button" className={styles.galleryZoom} aria-label="Enlarge image" onClick={() => { setZoomedIn(false); setZoomOpen(true) }}>
+              <icons.ExpandIcon size={24} />
+            </button>
+          )}
           {/* Music Memories: View in Room on the gallery from the start, before any personalization
               (V1 and Final alike; Final also has it on the preview panel). Size-only AR products too */}
           {galleryVir && (
@@ -3149,15 +3206,16 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
         )}
 
         {/* Two-column layout on desktop, single column on mobile */}
-        {/* Music Memories (desktop ≥1200px): its own sticky-gallery layout; the
-            thumbnail count (photos + the live preview) sets the image's minimum */}
+        {/* Music Memories and the sticky-preview template (desktop ≥1200px): their
+            own sticky-gallery layout; the thumbnail count (photos + the live preview) sets the image's minimum */}
         <div
-          className={`${styles.layout} ${!template && desktopGallery !== 'heroGridPhotoFirst' ? '' : desktopGallery === 'slider' ? styles.layoutSlider : styles.layoutLivePreview} ${(template || desktopGallery === 'heroGridPhotoFirst') && (desktopGallery === 'heroGrid' || desktopGallery === 'heroGridPhotoFirst' || desktopGallery === 'overlayThumbs') ? styles.layoutCenteredForm : ''} ${desktopGallery === 'overlayThumbs' ? styles.layoutOverlay : ''} ${isMusicMemories && !isOptionsShowcase ? styles.layoutMusicMemories : ''}`}
-          style={isMusicMemories && !isOptionsShowcase ? ({ '--mm-thumbs': galleryImages.length + (slotPreview ? 1 : 0) } as React.CSSProperties) : undefined}
+          className={`${styles.layout} ${!template && desktopGallery !== 'heroGridPhotoFirst' ? '' : desktopGallery === 'slider' ? styles.layoutSlider : styles.layoutLivePreview} ${(template || desktopGallery === 'heroGridPhotoFirst') && (desktopGallery === 'heroGrid' || desktopGallery === 'heroGridPhotoFirst' || desktopGallery === 'overlayThumbs') ? styles.layoutCenteredForm : ''} ${desktopGallery === 'overlayThumbs' ? styles.layoutOverlay : ''} ${(isMusicMemories || stickyPreview) && !isOptionsShowcase ? styles.layoutMusicMemories : ''} ${stickyPreview ? styles.layoutScrollThumbs : ''} ${stickyPreview && livePreviewLoading ? styles.previewPainting : ''}`}
+          // (the sticky-preview template: its thumbnails scroll, so they set no minimum)
+          style={(isMusicMemories || stickyPreview) && !isOptionsShowcase ? ({ '--mm-thumbs': stickyPreview ? 1 : galleryImages.length + (slotPreview ? 1 : 0) } as React.CSSProperties) : undefined}
         >
           {/* Left: gallery — sideScroll (LAL): thumbnails left; heroGrid (template PDPs): one full-width image, then two across; stickyHero (OAL): sticky+scroll; grid/default (TGR, others): 2×2 */}
           {desktopGallery === 'sideScroll'
-            ? <LALDesktopGallery images={galleryImages} modelImages={modelImages} name={product.name} livePreview={slotPreview} rootRef={galleryRef} ribbons={template ? previewRibbons : undefined} previewNote={template ? previewNote : undefined}
+            ? <LALDesktopGallery images={galleryImages} modelImages={modelImages} name={product.name} livePreview={slotPreview} rootRef={galleryRef} ribbons={stickyPreview ? INSTANT_PREVIEW_RIBBONS : template ? previewRibbons : undefined} previewNote={stickyPreview ? paintingNote : template ? previewNote : undefined}
                 previewAction={galleryVir ? <ViewInRoomButton Icon={'ViewInRoomIcon' in icons ? icons.ViewInRoomIcon : undefined} collapse={false} onClick={() => setViewInRoomRequest((n) => n + 1)} /> : undefined} />
             : desktopGallery === 'slider'
               ? <SliderGallery images={galleryImages} modelImages={modelImages} name={product.name} rootRef={galleryRef} livePreview={slotPreview} ribbons={previewRibbons} ribbonIcon={ribbonIcon} previewNote={previewNote} skipTo="buy-box" icons={icons} />
@@ -3254,6 +3312,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
               viewInRoomRequest={viewInRoomRequest}
               arProblem={arProblem}
               stickyPreview={stickyPreview}
+              onFinishChange={setLalFinish}
+              onLivePreviewLoadingChange={setLivePreviewLoading}
               // Mobile: its header (breadcrumbs, name, price, reviews) goes above the gallery
               headerSlot={headerAbove ? headerSlot : null}
             />
@@ -3309,6 +3369,32 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
         onContinueToCheckout={() => router.push(`/${brand}/checkout`)}
         onGenerateGiftNote={async () => 'Wishing you a wonderful day filled with joy!'}
       />
+
+      {/* The sticky-preview template (mobile): the gallery image in view, full
+          screen. A tap on it doubles its size, to pan around; another fits it again */}
+      {stickyPreview && (() => {
+        const zoomImages = slotPreview ? [slotPreview, ...galleryImages] : galleryImages
+        const src = zoomImages[zoomIndex] ?? zoomImages[0]
+        return (
+          <Modal open={zoomOpen} onClose={() => setZoomOpen(false)} labelledBy="gallery-zoom-title" closeIcon={<icons.XIcon size={24} />} className={styles.galleryZoomPanel} overlayClassName={styles.galleryZoomOverlay}>
+            <h2 id="gallery-zoom-title" className="sr-only">{product.name}, enlarged</h2>
+            <button
+              type="button"
+              className={`${styles.galleryZoomStage} ${zoomedIn ? styles.galleryZoomStageIn : ''}`}
+              aria-label={zoomedIn ? 'Zoom out' : 'Zoom in'}
+              aria-pressed={zoomedIn}
+              onClick={() => setZoomedIn((on) => !on)}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={product.name} className={styles.galleryZoomImage} />
+            </button>
+            {/* The Enlarge button, reversed: back to the page, in the same corner */}
+            <button type="button" className={`${styles.galleryZoom} ${styles.galleryZoomReduce}`} aria-label="Reduce image" onClick={() => setZoomOpen(false)}>
+              <icons.CollapseIcon size={24} />
+            </button>
+          </Modal>
+        )
+      })()}
     </div>
   )
 }

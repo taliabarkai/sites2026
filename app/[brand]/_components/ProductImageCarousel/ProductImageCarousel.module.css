@@ -64,6 +64,9 @@
 }
 
 .progressTrack {
+  /* A parent can fade the line out (the sticky-preview PDP, once its gallery shrinks) */
+  opacity: var(--carousel-progress-opacity, 1);
+  transition: opacity var(--transition-fast);
   position: relative;
   width: 100%;
   height: 2px;

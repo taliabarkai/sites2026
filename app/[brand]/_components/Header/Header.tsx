@@ -419,7 +419,14 @@ export function Header({
           </div>
         </div>
         {/* The final flows: the promo bar under the header bar, in the theme's promo colors */}
-        {promoBarShown && <div ref={promoRef}><Topline promoCenter={TOPLINE_PROMO} variant="promo" /></div>}
+        {/* (LAL's sticky-preview PDP: the sale bar — a title over the offer and its code) */}
+        {promoBarShown && (
+          <div ref={promoRef}>
+            {isStickyPreviewPdp
+              ? <Topline variant="sale" saleTitle="End of Year Sale" saleOffer="Extra 30% off" saleCode="NEW30" />
+              : <Topline promoCenter={TOPLINE_PROMO} variant="promo" />}
+          </div>
+        )}
         {/* The bag page: the Christmas shipping promise, in the delivery-guarantee green */}
         {isCartPage && (
           <div

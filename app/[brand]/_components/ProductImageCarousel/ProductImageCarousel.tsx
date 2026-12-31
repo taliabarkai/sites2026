@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import styles from './ProductImageCarousel.module.css'
 
 export interface ProductImageCarouselProps {
@@ -14,6 +14,8 @@ export interface ProductImageCarouselProps {
   livePreviewRibbonTone?: 'brand' | 'ribbon'
   /** Template PDPs: ribbons stacked top left in the theme's ribbon colors, in place of the single ribbon. */
   livePreviewRibbons?: string[]
+  /** `brand`: those ribbons in the brand color (as the single Live Preview ribbon), not the theme's ribbon colors */
+  livePreviewRibbonsTone?: 'ribbon' | 'brand'
   /** An icon before one of those ribbons (the personalization badge's wand). */
   ribbonIcon?: { on: string; icon: ReactNode }
   /** Ribbons drawn in the sale color (a promotion's badge). */
@@ -40,6 +42,8 @@ export interface ProductImageCarouselProps {
   paginationExtra?: ReactNode
   /** The slide in view, as the shopper swipes — for a pagination drawn outside (V2's B) */
   onActiveIndexChange?: (index: number) => void
+  /** Swipe back to the first slide when the live preview first arrives (the LAL sticky-preview template) */
+  jumpToPreview?: boolean
   /** With dots: `over` (default) the image's bottom; `below` a row of their own under it (LAL's final flows) */
   dotsPlacement?: 'over' | 'below'
 }
@@ -48,7 +52,7 @@ export interface ProductImageCarouselProps {
  * Horizontally scrollable image carousel with snap slides and a progress bar.
  * Shared between the PDP mobile gallery and the QuickAdd panel's ≤4-image variant.
  */
-export function ProductImageCarousel({ images, livePreview, livePreviewRibbon = 'Live Preview', livePreviewRibbonTone = 'brand', livePreviewRibbons, ribbonIcon, saleRibbons, livePreviewOverlay, livePreviewHint, livePreviewContent, className, peek = false, showProgress = true, progressPlacement = 'below', modelImages = [], pagination = 'bar', paginationExtra, onActiveIndexChange, dotsPlacement = 'over' }: ProductImageCarouselProps) {
+export function ProductImageCarousel({ images, livePreview, livePreviewRibbon = 'Live Preview', livePreviewRibbonTone = 'brand', livePreviewRibbons, livePreviewRibbonsTone = 'ribbon', ribbonIcon, saleRibbons, livePreviewOverlay, livePreviewHint, livePreviewContent, className, peek = false, showProgress = true, progressPlacement = 'below', modelImages = [], pagination = 'bar', paginationExtra, onActiveIndexChange, jumpToPreview = false, dotsPlacement = 'over' }: ProductImageCarouselProps) {
   const [activeIdx, setActiveIdx] = useState(0)
   const trackRef = useRef<HTMLDivElement>(null)
   const allImages = livePreview ? [livePreview, ...images] : images
@@ -60,6 +64,11 @@ export function ProductImageCarousel({ images, livePreview, livePreviewRibbon = 
     setActiveIdx(i)
     onActiveIndexChange?.(i)
   }, [onActiveIndexChange])
+
+  const hasPreview = !!livePreview
+  useEffect(() => {
+    if (jumpToPreview && hasPreview) trackRef.current?.scrollTo({ left: 0 })
+  }, [jumpToPreview, hasPreview])
 
   const rootClass = [styles.carousel, peek ? styles.peek : '', className]
     .filter(Boolean)
@@ -74,7 +83,7 @@ export function ProductImageCarousel({ images, livePreview, livePreviewRibbon = 
             {i === 0 && livePreviewRibbons && livePreviewRibbons.length > 0 && (
               <div className={styles.ribbonStack}>
                 {livePreviewRibbons.map((text) => (
-                  <span key={text} className={`${styles.livePreviewRibbon} ${styles.livePreviewRibbonThemed} ${ribbonIcon?.on === text ? styles.ribbonWithIcon : ''} ${saleRibbons?.includes(text) ? styles.ribbonSale : ''}`}>
+                  <span key={text} className={`${styles.livePreviewRibbon} ${livePreviewRibbonsTone === 'ribbon' ? styles.livePreviewRibbonThemed : ''} ${ribbonIcon?.on === text ? styles.ribbonWithIcon : ''} ${saleRibbons?.includes(text) ? styles.ribbonSale : ''}`}>
                     {ribbonIcon?.on === text && ribbonIcon.icon}
                     {text}
                   </span>

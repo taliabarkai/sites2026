@@ -23,7 +23,15 @@ export interface ToplineProps {
    * theme's promo colors (--layout-promo-bar-*) — the final flows' promo bar,
    * under the header bar.
    */
-  variant?: 'default' | 'promo'
+  variant?: 'default' | 'promo' | 'sale'
+  /**
+   * `sale`: the promo bar as a sale — a title line over the offer and its
+   * code, in the theme's sale colors (--layout-sale-bar-*). LAL's
+   * sticky-preview PDP.
+   */
+  saleTitle?: string
+  saleOffer?: string
+  saleCode?: string
 }
 
 export function Topline({
@@ -38,7 +46,20 @@ export function Topline({
   actionLabel,
   onAction,
   variant = 'default',
+  saleTitle,
+  saleOffer,
+  saleCode,
 }: ToplineProps) {
+  if (variant === 'sale') {
+    return (
+      <div className={`${styles.bar} ${styles.saleBar}`} role="region" aria-label="Announcement">
+        <div className={styles.saleInner}>
+          <p className={styles.saleTitle}><span aria-hidden="true">✨</span>{saleTitle}</p>
+          <p className={styles.saleOffer}>{saleOffer} | Code: <strong className={styles.saleCode}>{saleCode}</strong></p>
+        </div>
+      </div>
+    )
+  }
   if (variant === 'promo') {
     return (
       <div className={`${styles.bar} ${styles.promoBar}`} role="region" aria-label="Announcement">
