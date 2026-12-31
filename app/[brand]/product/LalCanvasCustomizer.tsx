@@ -38,6 +38,7 @@ interface CustomizerIcons {
   GiftIcon: IconCmp
   MapPinIcon: IconCmp
   PersonIcon: IconCmp
+  PaintbrushIcon: IconCmp
   ClipboardCopyIcon: IconCmp
   EnvelopeIcon: IconCmp
   RotateIcon: IconCmp
@@ -466,7 +467,7 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
 
   const {
     ChevronIcon, StarIcon, FileUploadIcon, XIcon, ShippingIcon, CheckmarkIcon,
-    MapPinIcon, PersonIcon, ClipboardCopyIcon, RevisionsIcon,
+    MapPinIcon, PersonIcon, PaintbrushIcon, ClipboardCopyIcon, RevisionsIcon,
     EnvelopeIcon, RotateIcon, ShieldIcon, EyeOpenIcon, ViewInRoomIcon, ArrowIcon,
   } = icons
   const RevisionsGlyph = RevisionsIcon ?? ClipboardCopyIcon
@@ -565,7 +566,6 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         line1: line1.trim(),
         line2: line2.trim(),
         painted: stickyPreview,
-        roomBelow: stickyPreview,
         textPosition: stickyPreview ? textPosition : undefined,
       })
       if (!cancelled) onLivePreviewChange?.(image)
@@ -858,7 +858,10 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
             className={styles.previewStrip}
           />
         ) : (
-          <RevisionsNotice icon={<RevisionsGlyph size={24} />} />
+          // The sticky-preview template: the free preview leads, the revisions follow
+          stickyPreview
+            ? <RevisionsNotice icon={<RevisionsGlyph size={24} />} title="Free Preview by Email within 24 Hours">Unlimited revisions • Approve before we print</RevisionsNotice>
+            : <RevisionsNotice icon={<RevisionsGlyph size={24} />} />
         )}
       </>
       )
@@ -980,6 +983,16 @@ export function LalCanvasCustomizer({ brand, product, icons, items, previewId, n
         {photoError && <p className={styles.fieldError}>{multiplePhotos ? 'Please upload your photos to continue.' : 'Please upload a photo to continue.'}</p>}
         {/* The sticky-preview template: said for screen readers while the preview paints… */}
         {stickyPreview && <p className="sr-only" role="status">{painting ? 'Painting your photo…' : previewGenerated ? 'Your instant preview is ready, shown in the gallery.' : ''}</p>}
+        {/* …and once it shows, what the real artwork will be */}
+        {stickyPreview && previewGenerated && !painting && (
+          <div className={styles.handFinished}>
+            <span className={styles.handFinishedIcon} aria-hidden="true"><PaintbrushIcon size={16} /></span>
+            <div className={styles.handFinishedCopy}>
+              <p className={styles.handFinishedTitle}>Hand-finished</p>
+              <p className={styles.handFinishedText}>Final artwork will be finished by a real artist and may differ slightly.</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* The sticky-preview template: the title, right under the photo */}

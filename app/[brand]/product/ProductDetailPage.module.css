@@ -250,6 +250,18 @@
 }
 @media (min-width: 1024px) { .galleryZoom { display: none; } }
 
+/* On the gallery it is for the shrunk image only: it dissolves in as the
+   gallery shrinks and out as the page scrolls back up (--gallery-shrink, 0 to 1,
+   is set in the page's script). At full width it is not there to tap or tab to */
+.mobileGalleryShrinks > .galleryZoom {
+  opacity: var(--gallery-shrink, 0);
+  visibility: hidden;
+}
+
+.mobileGalleryShrinks[data-shrunk] > .galleryZoom {
+  visibility: visible;
+}
+
 /* …and the full-screen image it opens (the Modal, edge to edge) */
 .galleryZoomOverlay.galleryZoomOverlay {
   padding: 0;
@@ -3040,74 +3052,10 @@
   .paintingNote { animation: none; }
 }
 
-/* ── The sticky-preview template: Hand-finished, over the instant preview's
-   foot (the mockup is drawn smaller to leave it room) ── */
-.handFinished {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  justify-content: center;
-  width: 100%;
-  text-align: left;
-}
-
-.handFinishedIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--spacing-xl);
-  height: var(--spacing-xl);
-  border-radius: var(--radius-full);
-  background: var(--colors-brand-default-primary);
-  color: var(--colors-text);
-}
-
-.handFinishedCopy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xxxs);
-}
-
-.handFinishedTitle {
-  margin: 0;
-  color: var(--colors-text);
-  font-family:    var(--typography-rules-headline8-font-family);
-  font-size:      var(--typography-rules-headline8-font-size);
-  line-height:    var(--typography-rules-headline8-line-height);
-  font-weight:    var(--typography-rules-headline8-font-weight, 700);
-  letter-spacing: var(--typography-rules-headline8-letter-spacing, normal);
-  text-transform: var(--typography-rules-headline8-text-transform, uppercase);
-}
-
-.handFinishedText {
-  margin: 0;
-  color: var(--colors-text);
-  font-family:    var(--typography-rules-text3-font-family);
-  font-size:      var(--typography-rules-text3-font-size);
-  line-height:    var(--typography-rules-text3-line-height);
-  font-weight:    var(--typography-rules-text3-font-weight, normal);
-  letter-spacing: var(--typography-rules-text3-letter-spacing, normal);
-}
-
-/* Mobile: the note leaves its right end to the Enlarge button, which sits over it */
-.stickyNote .handFinished {
-  padding-right: calc(var(--spacing-xl) + var(--spacing-sm));
-}
-
-/* ── The sticky-preview template: the Instant Preview ribbon in the brand
-   color, and the note under the frame centered in the room the smaller mockup
-   leaves (the frame and its shadow end about 76% down the image) ── */
+/* ── The sticky-preview template: the Instant Preview ribbon in the brand color ── */
 .layoutScrollThumbs .lalMainCell .livePreviewRibbonThemed {
   background: var(--colors-brand-default-primary);
   color: var(--colors-text);
-}
-
-.layoutScrollThumbs .lalMainCell .livePreviewNote {
-  top: 76%;
-  bottom: 0;
-  align-items: center;
-  justify-content: center;
 }
 
 /* Mobile: the ribbon and the note are the gallery's own, outside the image
@@ -3118,17 +3066,16 @@
   top: calc(var(--gallery-hidden, 0px) + var(--spacing-sm));
 }
 
-/* …and the note the same band under the frame (24% of the image as it is drawn) */
+/* …and the painting pill the foot of the image as it is drawn */
 .stickyNote {
   position: absolute;
   left: var(--spacing-sm);
   right: var(--spacing-sm);
-  bottom: var(--gallery-pad, 0px);
+  bottom: calc(var(--gallery-pad, 0px) + var(--spacing-sm));
   z-index: var(--z-raised);
   display: flex;
   align-items: center;
   justify-content: center;
-  height: calc(var(--gallery-image, 100vw) * 0.24);
   pointer-events: none;
 }
 

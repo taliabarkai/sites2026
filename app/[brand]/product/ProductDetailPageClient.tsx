@@ -2738,6 +2738,8 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
         if (hidden) el.dataset.shrunk = 'true'; else delete el.dataset.shrunk
         // …and what the gallery draws over the image at its own size follows the part still showing
         el.style.setProperty('--gallery-hidden', `${hidden}px`)
+        // …and Enlarge comes in with the shrinking (0 at full width, 1 fully shrunk)
+        el.style.setProperty('--gallery-shrink', maxHide ? `${hidden / maxHide}` : '0')
       }
       // A focused field scrolls into view below the gallery, not behind it
       document.documentElement.style.scrollPaddingTop = `${top + full}px`
@@ -2998,17 +3000,9 @@ function ProductDetailPageInner({ productId, previewId, withoutTemplate = false,
   // The sticky-preview template: while the preview "paints" after an upload, a
   // line over it (the image itself is blurred — .previewPainting)
   // …and once it clears, what the real artwork will be, over the image's foot
-  const paintingNote = !stickyPreview ? undefined
-    : livePreviewLoading ? <span className={styles.paintingNote}>Painting your photo…</span>
-    : (
-      <div className={styles.handFinished}>
-        <span className={styles.handFinishedIcon} aria-hidden="true"><icons.PersonIcon size={24} /></span>
-        <div className={styles.handFinishedCopy}>
-          <p className={styles.handFinishedTitle}>Hand-finished</p>
-          <p className={styles.handFinishedText}>Final artwork will be finished by a real artist and may differ slightly.</p>
-        </div>
-      </div>
-    )
+  const paintingNote = stickyPreview && livePreviewLoading
+    ? <span className={styles.paintingNote}>Painting your photo…</span>
+    : undefined
   const previewNote = template
     ? <LivePreviewNote disclaimer={template.livePreview.disclaimer} loading={livePreviewLoading} />
     : undefined
